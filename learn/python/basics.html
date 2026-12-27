@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python basics | Learn Code</title>
+<meta name="description" content="Variables, control flow, functions and formatted output, for someone who already thinks in equations.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="python/basics">
+<p class="crumb"><a href="../../lessons.html#python">Python</a>, lesson 1 of 8</p>
+<h1>Python basics</h1>
+<p class="lead">Variables, control flow, functions and formatted output, for someone who already thinks in equations.</p>
+<p class="meta">About 40 minutes, 6 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="running-python">Running Python</h2>
+<p>Install <a href="https://conda-forge.org/download/" rel="noopener">Miniforge</a> or use <code>uv</code> or your system&#39;s Python. Keep one <strong>environment</strong> for each project so that versions do not clash:</p>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>python3 <span class="hljs-attr">-m</span> venv .venv
+<span class="hljs-built_in">source</span> .venv/bin/activate
+pip install numpy scipy matplotlib pandas jupyterlab
+python script.py</code></pre></div>
+<p>Use scripts for work you will repeat and Jupyter notebooks for exploring. Every example here runs in this page: press Run, or Edit and change it.</p>
+<h2 id="values-and-names">Values and names</h2>
+<div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code>mach = <span class="hljs-number">6.0</span>
+<span class="hljs-keyword">case</span> = <span class="hljs-string">&quot;cone&quot;</span>
+nose_radius_mm = <span class="hljs-number">0.1</span>
+steady = <span class="hljs-literal">True</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">type</span>(mach), <span class="hljs-built_in">type</span>(<span class="hljs-keyword">case</span>), <span class="hljs-built_in">type</span>(steady))
+<span class="hljs-built_in">print</span>(mach**<span class="hljs-number">2</span>, <span class="hljs-number">7</span> / <span class="hljs-number">2</span>, <span class="hljs-number">7</span> // <span class="hljs-number">2</span>, <span class="hljs-number">7</span> % <span class="hljs-number">2</span>)
+x, y = <span class="hljs-number">1</span>, <span class="hljs-number">2</span>
+x, y = y, x
+<span class="hljs-built_in">print</span>(x, y)
+big = <span class="hljs-number">2</span>**<span class="hljs-number">100</span>
+<span class="hljs-built_in">print</span>(big)</code></pre><div class="out" hidden><pre></pre></div></div>
+<p>You do not declare types: a name can refer to anything. <code>/</code> always gives a decimal number, <code>//</code> rounds down, and <code>**</code> is power. Integers never overflow.</p>
+<h2 id="blocks-are-set-by-indentation">Blocks are set by indentation</h2>
+<div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">def</span> <span class="hljs-title function_">regime</span>(<span class="hljs-params">M</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Return the flow regime for a Mach number.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">if</span> M &lt; <span class="hljs-number">0.8</span>:
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;subsonic&quot;</span>
+    <span class="hljs-keyword">elif</span> M &lt; <span class="hljs-number">1.2</span>:
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;transonic&quot;</span>
+    <span class="hljs-keyword">elif</span> M &lt; <span class="hljs-number">5</span>:
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;supersonic&quot;</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;hypersonic&quot;</span>
+
+<span class="hljs-keyword">for</span> M <span class="hljs-keyword">in</span> [<span class="hljs-number">0.3</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">2.5</span>, <span class="hljs-number">7</span>]:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{M:<span class="hljs-number">4.1</span>f}</span>  <span class="hljs-subst">{regime(M)}</span>&quot;</span>)</code></pre><div class="out" hidden><pre></pre></div></div>
+<p>Use four spaces. Python has <code>and</code>, <code>or</code>, <code>not</code>, and chained comparisons: <code>0 &lt; x &lt; 1</code> means what it says.</p>
+<h2 id="loops">Loops</h2>
+<div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">3</span>):
+    <span class="hljs-built_in">print</span>(i, end=<span class="hljs-string">&quot; &quot;</span>)
+<span class="hljs-built_in">print</span>()
+<span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">10</span>, <span class="hljs-number">0</span>, -<span class="hljs-number">3</span>):
+    <span class="hljs-built_in">print</span>(i, end=<span class="hljs-string">&quot; &quot;</span>)
+<span class="hljs-built_in">print</span>()
+names = [<span class="hljs-string">&quot;cl&quot;</span>, <span class="hljs-string">&quot;cd&quot;</span>, <span class="hljs-string">&quot;cm&quot;</span>]
+values = [<span class="hljs-number">0.45</span>, <span class="hljs-number">0.012</span>, -<span class="hljs-number">0.05</span>]
+<span class="hljs-keyword">for</span> i, (n, v) <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(<span class="hljs-built_in">zip</span>(names, values)):
+    <span class="hljs-built_in">print</span>(i, n, v)
+
+err, it = <span class="hljs-number">1.0</span>, <span class="hljs-number">0</span>
+x = <span class="hljs-number">1.0</span>
+<span class="hljs-keyword">while</span> err &gt; <span class="hljs-number">1e-12</span> <span class="hljs-keyword">and</span> it &lt; <span class="hljs-number">50</span>:
+    new = <span class="hljs-number">0.5</span> * (x + <span class="hljs-number">2</span> / x)
+    err = <span class="hljs-built_in">abs</span>(new - x)
+    x = new
+    it += <span class="hljs-number">1</span>
+<span class="hljs-built_in">print</span>(x, it)</code></pre><div class="out" hidden><pre></pre></div></div>
+<p><code>range(a, b, s)</code> stops before <code>b</code>. Loop over the things themselves, not over indices, whenever you can.</p>
+<h2 id="functions">Functions</h2>
+<div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> math
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">isentropic</span>(<span class="hljs-params">M, gamma=<span class="hljs-number">1.4</span></span>):
+    <span class="hljs-string">&quot;&quot;&quot;Return T0/T and p0/p.&quot;&quot;&quot;</span>
+    T = <span class="hljs-number">1</span> + (gamma - <span class="hljs-number">1</span>) / <span class="hljs-number">2</span> * M**<span class="hljs-number">2</span>
+    <span class="hljs-keyword">return</span> T, T**(gamma / (gamma - <span class="hljs-number">1</span>))
+
+T, p = isentropic(<span class="hljs-number">6</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">round</span>(T, <span class="hljs-number">3</span>), <span class="hljs-built_in">round</span>(p, <span class="hljs-number">1</span>))
+<span class="hljs-built_in">print</span>(isentropic(<span class="hljs-number">6</span>, gamma=<span class="hljs-number">1.3</span>))
+area = <span class="hljs-keyword">lambda</span> d: math.<span class="hljs-property">pi</span> * d**<span class="hljs-number">2</span> / <span class="hljs-number">4</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{area(<span class="hljs-number">0.24</span>):<span class="hljs-number">.5</span>f}</span>&quot;</span>)</code></pre><div class="out" hidden><pre></pre></div></div>
+<p>Arguments may be given by position or by name. A function can return several values as a tuple.</p>
+<aside class="note warn"><b class="nt">Watch out</b><p>Never use a list as a default argument: <code>def f(x, log=[])</code>. The same list is shared by every call. Write <code>log=None</code> and create it inside.</p>
+</aside>
+<h2 id="f-strings">f-strings</h2>
+<div class="tw"><table><thead><tr><th>Write</th><th>Get</th></tr></thead><tbody><tr><td><code>f&quot;{x}&quot;</code></td><td>the value</td></tr><tr><td><code>f&quot;{x:.3f}&quot;</code></td><td>3 decimals</td></tr><tr><td><code>f&quot;{x:.2e}&quot;</code></td><td>scientific</td></tr><tr><td><code>f&quot;{x:8.2f}&quot;</code></td><td>width 8</td></tr><tr><td><code>f&quot;{n:,}&quot;</code></td><td>1,234,567</td></tr><tr><td><code>f&quot;{x:.1%}&quot;</code></td><td>percent</td></tr><tr><td><code>f&quot;{x=}&quot;</code></td><td><code>x=3.2</code>, handy for debugging</td></tr></tbody></table></div>
+<h2 id="errors">Errors</h2>
+<div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">def</span> <span class="hljs-title function_">read_mach</span>(<span class="hljs-params">s</span>):
+    <span class="hljs-keyword">try</span>:
+        M = <span class="hljs-built_in">float</span>(s)
+    <span class="hljs-keyword">except</span> ValueError:
+        <span class="hljs-keyword">return</span> <span class="hljs-string">f&quot;<span class="hljs-subst">{s!r}</span> is not a number&quot;</span>
+    <span class="hljs-keyword">if</span> M &lt;= <span class="hljs-number">0</span>:
+        <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">&quot;Mach number must be positive&quot;</span>)
+    <span class="hljs-keyword">return</span> M
+
+<span class="hljs-built_in">print</span>(read_mach(<span class="hljs-string">&quot;6.0&quot;</span>), read_mach(<span class="hljs-string">&quot;fast&quot;</span>))
+<span class="hljs-keyword">try</span>:
+    read_mach(<span class="hljs-string">&quot;-1&quot;</span>)
+<span class="hljs-keyword">except</span> ValueError <span class="hljs-keyword">as</span> e:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;caught:&quot;</span>, e)</code></pre><div class="out" hidden><pre></pre></div></div>
+<p>Read a traceback from the bottom: the last line says what went wrong, and the lines above say where. Catch only the errors you expect; a bare <code>except:</code> hides bugs.</p>
+<div class="chal" data-c="python/basics!oblique-shock-angle" data-lang="python"><h3 id="oblique-shock-angle">Exercise: Oblique shock angle</h3><p>Write <code>beta(M, theta)</code>, which returns the weak shock angle in degrees for a wedge angle <code>theta</code> in degrees and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mn>1.4</mn></mrow><annotation encoding="application/x-tex">\gamma=1.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1.4</span></span></span></span>. Solve</p>
+<div class="eq"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>tan</mi><mo>⁡</mo><mi>θ</mi><mo>=</mo><mn>2</mn><mi>cot</mi><mo>⁡</mo><mi>β</mi><mtext> </mtext><mfrac><mrow><msup><mi>M</mi><mn>2</mn></msup><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>β</mi><mo>−</mo><mn>1</mn></mrow><mrow><msup><mi>M</mi><mn>2</mn></msup><mo stretchy="false">(</mo><mi>γ</mi><mo>+</mo><mi>cos</mi><mo>⁡</mo><mn>2</mn><mi>β</mi><mo stretchy="false">)</mo><mo>+</mo><mn>2</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">\tan\theta = 2\cot\beta\,\frac{M^2\sin^2\beta-1}{M^2(\gamma+\cos2\beta)+2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mop">tan</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.4849em;vertical-align:-0.936em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">cot</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5489em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0556em;">γ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">sin</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8719em;"><span style="top:-3.1208em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+<p>by bisection between the Mach angle <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><mn>1</mn><mi mathvariant="normal">/</mi><mi>M</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\sin^{-1}(1/M)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1219em;vertical-align:-0.25em;"></span><span class="mop"><span class="mop">sin</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8719em;"><span style="top:-3.1208em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">1/</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mclose">)</span></span></span></span> and 60 degrees. The left end gives a smaller deflection than <code>theta</code> and the right end a larger one in the tested cases.</p>
+<details><summary>Hint</summary><p>Work in radians inside the function. At each step keep the half where the deflection crosses <code>theta</code>.</p>
+</details><div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-keyword">import</span> math
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">beta</span>(<span class="hljs-params">M, theta, g=<span class="hljs-number">1.4</span></span>):
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">turn</span>(<span class="hljs-params">b</span>):
+        <span class="hljs-keyword">return</span> math.<span class="hljs-title function_ invoke__">degrees</span>(math.<span class="hljs-title function_ invoke__">atan</span>(<span class="hljs-number">2</span> / math.<span class="hljs-title function_ invoke__">tan</span>(b) * (M**<span class="hljs-number">2</span> * math.<span class="hljs-title function_ invoke__">sin</span>(b)**<span class="hljs-number">2</span> - <span class="hljs-number">1</span>)
+                                      / (M**<span class="hljs-number">2</span> * (g + math.<span class="hljs-title function_ invoke__">cos</span>(<span class="hljs-number">2</span>*b)) + <span class="hljs-number">2</span>)))
+    lo, hi = math.<span class="hljs-title function_ invoke__">asin</span>(<span class="hljs-number">1</span> / M), math.<span class="hljs-title function_ invoke__">radians</span>(<span class="hljs-number">60</span>)
+    <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">60</span>):
+        mid = (lo + hi) / <span class="hljs-number">2</span>
+        <span class="hljs-keyword">if</span> turn(mid) &lt; theta:
+            lo = mid
+        <span class="hljs-keyword">else</span>:
+            hi = mid
+    <span class="hljs-keyword">return</span> math.<span class="hljs-title function_ invoke__">degrees</span>(lo)</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="python/basics#a0fde"></div>
+<div class="q" data-q="python/basics#ba52c"></div>
+<div class="q" data-q="python/basics#7e7d4"></div>
+<div class="q" data-q="python/basics#82826"></div>
+<div class="q" data-q="python/basics#b7bb5"></div>
+<div class="q" data-q="python/basics#c1ec8"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/cpp/project-euler.html"><span>Previous</span>&quot;Project: a 1-D Euler solver in C++&quot;</a><a class="next" href="../../learn/python/collections.html"><span>Next lesson</span>Lists, dictionaries and comprehensions</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#running-python">Running Python</a></li><li><a href="#values-and-names">Values and names</a></li><li><a href="#blocks-are-set-by-indentation">Blocks are set by indentation</a></li><li><a href="#loops">Loops</a></li><li><a href="#functions">Functions</a></li><li><a href="#f-strings">f-strings</a></li><li><a href="#errors">Errors</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"python/basics#a0fde","q":"Write the first line of a function \u003ccode>drag\u003c/code> with parameters \u003ccode>q\u003c/code>, \u003ccode>S\u003c/code> and \u003ccode>cd\u003c/code>, where \u003ccode>cd\u003c/code> defaults to 0.02.","e":"Parameters with defaults come last.","t":["def drag(q, S, cd=0.02):"]},{"id":"python/basics#ba52c","q":"Write the f-string that shows \u003ccode>T\u003c/code> with one decimal followed by a space and the letter K.","e":"The part after the colon is the format.","t":["f\"{T:.1f} K\""]},{"id":"python/basics#7e7d4","q":"Write the header of a loop that gives both the index \u003ccode>i\u003c/code> and the item \u003ccode>x\u003c/code> of the list \u003ccode>data\u003c/code>.","e":"Clearer than \u003ccode>range(len(data))\u003c/code>.","t":["for i, x in enumerate(data):","for (i, x) in enumerate(data):"]},{"id":"python/basics#82826","q":"What is \u003ccode>sum(range(1, 10, 3))\u003c/code>?","e":"1 + 4 + 7. The stop value 10 is not included.","n":12,"tol":0,"u":""},{"id":"python/basics#b7bb5","q":"Write a statement that raises a \u003ccode>ValueError\u003c/code> with the message \u003ccode>bad mesh\u003c/code>.","e":"The caller can catch it with \u003ccode>except ValueError\u003c/code>.","t":["raise ValueError(\"bad mesh\")"]},{"id":"python/basics#c1ec8","q":"\u003cp>Fix this function so that each call starts with an empty log:\u003c/p>\n\u003cdiv class=\"code\">\u003cdiv class=\"cb\">\u003cspan>Python\u003c/span>\u003cbutton class=\"cp\" type=\"button\">Copy\u003c/button>\u003c/div>\u003cpre>\u003ccode>\u003cspan class=\"hljs-keyword\">def\u003c/span> \u003cspan class=\"hljs-title function_\">run\u003c/span>(\u003cspan class=\"hljs-params\">x, log=[]\u003c/span>):\n    log.\u003cspan class=\"hljs-title function_ invoke__\">append\u003c/span>(x)\n    \u003cspan class=\"hljs-keyword\">return\u003c/span> log\u003c/code>\u003c/pre>\u003c/div>\n","e":"","m":"Use \u003ccode>def run(x, log=None):\u003c/code> and put \u003ccode>if log is None: log = []\u003c/code> as the first line of the body. The default list is created once, when the function is defined, so all calls share it.","r":["The default becomes \u003ccode>None\u003c/code>","A new list is created inside the function","The reason: defaults are evaluated once"]}]</script>
+<script type="application/json" id="cdata">{"python/basics!oblique-shock-angle":{"lang":"python","start":"import math\n\ndef beta(M, theta, g=1.4):\n    ...","test":"for M, th, b in [(3, 20, 37.7636), (2, 10, 39.3139), (6, 15, 22.6726)]:\n    r = beta(M, th)\n    assert r is not None and abs(r - b) \u003c 0.01, f\"beta({M}, {th}) gave {r}, expected {b}\"\nprint(\"shock angles are right\")","expect":""}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

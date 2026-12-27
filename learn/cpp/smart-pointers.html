@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart pointers, moves and errors | Learn Code</title>
+<meta name="description" content="Own memory without delete, move big objects instead of copying them, and report failure well.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="cpp/smart-pointers">
+<p class="crumb"><a href="../../lessons.html#cpp">C++</a>, lesson 6 of 8</p>
+<h1>Smart pointers, moves and errors</h1>
+<p class="lead">Own memory without delete, move big objects instead of copying them, and report failure well.</p>
+<p class="meta">About 35 minutes, 5 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="ownership">Ownership</h2>
+<p>Raw <code>new</code> and <code>delete</code> have the same problems as <code>malloc</code> and <code>free</code>. Modern C++ hardly uses them.</p>
+<div class="tw"><table><thead><tr><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td>a plain value or <code>std::vector</code></td><td>the default. Use this first</td></tr><tr><td><code>std::unique_ptr&lt;T&gt;</code></td><td>one owner. No cost over a raw pointer</td></tr><tr><td><code>std::shared_ptr&lt;T&gt;</code></td><td>several owners, counted. The last one frees</td></tr><tr><td><code>T*</code> or <code>T&amp;</code></td><td>looks, does not own</td></tr></tbody></table></div>
+<div class="code runs" data-lang="cpp"><div class="cb"><span>C++</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;memory&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Solver</span> {
+    std::string name;
+    <span class="hljs-function"><span class="hljs-keyword">explicit</span> <span class="hljs-title">Solver</span><span class="hljs-params">(std::string n)</span> : name(std::move(n)) {</span> std::cout &lt;&lt; <span class="hljs-string">&quot;make &quot;</span> &lt;&lt; name &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>; }
+    ~<span class="hljs-built_in">Solver</span>() { std::cout &lt;&lt; <span class="hljs-string">&quot;free &quot;</span> &lt;&lt; name &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>; }
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">run</span><span class="hljs-params">()</span> <span class="hljs-type">const</span> </span>{ std::cout &lt;&lt; <span class="hljs-string">&quot;run  &quot;</span> &lt;&lt; name &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>; }
+};
+
+<span class="hljs-function">std::unique_ptr&lt;Solver&gt; <span class="hljs-title">choose</span><span class="hljs-params">(<span class="hljs-type">bool</span> viscous)</span>
+</span>{
+    <span class="hljs-keyword">if</span> (viscous) <span class="hljs-keyword">return</span> std::<span class="hljs-built_in">make_unique</span>&lt;Solver&gt;(<span class="hljs-string">&quot;navier-stokes&quot;</span>);
+    <span class="hljs-keyword">return</span> std::<span class="hljs-built_in">make_unique</span>&lt;Solver&gt;(<span class="hljs-string">&quot;euler&quot;</span>);
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span>
+</span>{
+    <span class="hljs-keyword">auto</span> s = <span class="hljs-built_in">choose</span>(<span class="hljs-literal">true</span>);
+    s-&gt;<span class="hljs-built_in">run</span>();
+    <span class="hljs-keyword">auto</span> t = std::<span class="hljs-built_in">move</span>(s);               <span class="hljs-comment">// ownership moves</span>
+    std::cout &lt;&lt; (s == <span class="hljs-literal">nullptr</span> ? <span class="hljs-string">&quot;s is empty&quot;</span> : <span class="hljs-string">&quot;s still owns&quot;</span>) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}                                        <span class="hljs-comment">// t frees it here</span></code></pre><div class="out"><pre>make navier-stokes
+run  navier-stokes
+s is empty
+free navier-stokes</pre></div></div>
+<p>Use <code>unique_ptr</code> for objects chosen at run time (a base class pointer), and for optional or very large parts. Use <code>shared_ptr</code> only when ownership really is shared; two that point at each other never free, which <code>std::weak_ptr</code> solves. OpenFOAM predates these and has its own <code>autoPtr</code>, <code>tmp</code> and <code>refPtr</code>.</p>
+<h2 id="move-semantics">Move semantics</h2>
+<p>Copying a vector copies every element. <strong>Moving</strong> it hands over the pointer and leaves the source empty: three assignments, whatever the size.</p>
+<div class="code runs" data-lang="cpp"><div class="cb"><span>C++</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span>
+</span>{
+    <span class="hljs-function">std::vector&lt;<span class="hljs-type">double</span>&gt; <span class="hljs-title">a</span><span class="hljs-params">(<span class="hljs-number">1&#x27;000&#x27;000</span>, <span class="hljs-number">1.0</span>)</span></span>;
+    <span class="hljs-type">const</span> <span class="hljs-type">double</span>* where = a.<span class="hljs-built_in">data</span>();
+    std::vector&lt;<span class="hljs-type">double</span>&gt; b = std::<span class="hljs-built_in">move</span>(a);
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; (b.<span class="hljs-built_in">data</span>() == where) &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; a.<span class="hljs-built_in">size</span>() &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; b.<span class="hljs-built_in">size</span>() &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+    <span class="hljs-function">std::vector&lt;<span class="hljs-type">double</span>&gt; <span class="hljs-title">next</span><span class="hljs-params">(<span class="hljs-number">5</span>, <span class="hljs-number">2.0</span>)</span>, <span class="hljs-title">now</span><span class="hljs-params">(<span class="hljs-number">5</span>, <span class="hljs-number">1.0</span>)</span></span>;
+    std::<span class="hljs-built_in">swap</span>(now, next);                    <span class="hljs-comment">// swaps pointers, not data</span>
+    std::cout &lt;&lt; now[<span class="hljs-number">0</span>] &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}</code></pre><div class="out"><pre>true 0 1000000
+2</pre></div></div>
+<ul>
+<li>Returning a local vector from a function does not copy. Return large results by value.</li>
+<li><code>std::swap(u, unew)</code> at the end of a time step is free. Copying is not.</li>
+<li>After <code>std::move(a)</code>, do not use <code>a</code> until you assign to it again.</li>
+<li><code>T&amp;&amp;</code> is an rvalue reference: a parameter that binds to temporaries and moved objects.</li>
+</ul>
+<h2 id="exceptions">Exceptions</h2>
+<div class="code runs" data-lang="cpp"><div class="cb"><span>C++</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdexcept&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">double</span> <span class="hljs-title">read_mach</span><span class="hljs-params">(<span class="hljs-type">const</span> std::string&amp; s)</span>
+</span>{
+    <span class="hljs-type">double</span> M = std::<span class="hljs-built_in">stod</span>(s);                 <span class="hljs-comment">// throws std::invalid_argument on junk</span>
+    <span class="hljs-keyword">if</span> (M &lt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">throw</span> std::<span class="hljs-built_in">domain_error</span>(<span class="hljs-string">&quot;Mach number must be positive, got &quot;</span> + s);
+    <span class="hljs-keyword">return</span> M;
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span>
+</span>{
+    <span class="hljs-keyword">for</span> (std::string s : {<span class="hljs-string">&quot;6.0&quot;</span>, <span class="hljs-string">&quot;-2&quot;</span>, <span class="hljs-string">&quot;fast&quot;</span>}) {
+        <span class="hljs-keyword">try</span> {
+            std::cout &lt;&lt; <span class="hljs-built_in">read_mach</span>(s) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+        } <span class="hljs-keyword">catch</span> (<span class="hljs-type">const</span> std::domain_error&amp; e) {
+            std::cout &lt;&lt; <span class="hljs-string">&quot;domain: &quot;</span> &lt;&lt; e.<span class="hljs-built_in">what</span>() &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+        } <span class="hljs-keyword">catch</span> (<span class="hljs-type">const</span> std::exception&amp; e) {
+            std::cout &lt;&lt; <span class="hljs-string">&quot;other: &quot;</span> &lt;&lt; e.<span class="hljs-built_in">what</span>() &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+        }
+    }
+}</code></pre><div class="out"><pre>6
+domain: Mach number must be positive, got -2
+other: stod</pre></div></div>
+<p>Throw by value and catch by const reference. Use exceptions for problems the function cannot fix: a missing file, a bad configuration. Use <code>assert</code> for bugs. Do not throw from inner loops or destructors. Many flight-software standards forbid exceptions and use return codes, or <code>std::expected</code> in C++23.</p>
+<div class="chal" data-c="cpp/smart-pointers!a-factory" data-lang="cpp"><h3 id="a-factory">Exercise: A factory</h3><p>Write <code>make_flux(name)</code>, which returns a <code>std::unique_ptr&lt;Flux&gt;</code> holding an <code>Upwind</code> for <code>&quot;upwind&quot;</code>, a <code>Central</code> for <code>&quot;central&quot;</code>, and throws <code>std::invalid_argument</code> for anything else.</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cassert&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;memory&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdexcept&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Flux</span> { <span class="hljs-keyword">virtual</span> ~<span class="hljs-built_in">Flux</span>() = <span class="hljs-keyword">default</span>; <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">double</span> <span class="hljs-title">f</span><span class="hljs-params">(<span class="hljs-type">double</span> l, <span class="hljs-type">double</span> r)</span> <span class="hljs-type">const</span> </span>= <span class="hljs-number">0</span>; };
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Upwind</span> : Flux { <span class="hljs-function"><span class="hljs-type">double</span> <span class="hljs-title">f</span><span class="hljs-params">(<span class="hljs-type">double</span> l, <span class="hljs-type">double</span>)</span> <span class="hljs-type">const</span> <span class="hljs-keyword">override</span> </span>{ <span class="hljs-keyword">return</span> l; } };
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Central</span> : Flux { <span class="hljs-function"><span class="hljs-type">double</span> <span class="hljs-title">f</span><span class="hljs-params">(<span class="hljs-type">double</span> l, <span class="hljs-type">double</span> r)</span> <span class="hljs-type">const</span> <span class="hljs-keyword">override</span> </span>{ <span class="hljs-keyword">return</span> (l + r) / <span class="hljs-number">2</span>; } };
+
+<span class="hljs-function">std::unique_ptr&lt;Flux&gt; <span class="hljs-title">make_flux</span><span class="hljs-params">(<span class="hljs-type">const</span> std::string&amp; name)</span>
+</span>{
+    <span class="hljs-keyword">if</span> (name == <span class="hljs-string">&quot;upwind&quot;</span>) <span class="hljs-keyword">return</span> std::<span class="hljs-built_in">make_unique</span>&lt;Upwind&gt;();
+    <span class="hljs-keyword">if</span> (name == <span class="hljs-string">&quot;central&quot;</span>) <span class="hljs-keyword">return</span> std::<span class="hljs-built_in">make_unique</span>&lt;Central&gt;();
+    <span class="hljs-keyword">throw</span> std::<span class="hljs-built_in">invalid_argument</span>(<span class="hljs-string">&quot;unknown flux &quot;</span> + name);
+}</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="cpp/smart-pointers#8e3a6"></div>
+<div class="q" data-q="cpp/smart-pointers#98873"></div>
+<div class="q" data-q="cpp/smart-pointers#c926d"></div>
+<div class="q" data-q="cpp/smart-pointers#14b94"></div>
+<div class="q" data-q="cpp/smart-pointers#b8661"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/cpp/stl-lambdas.html"><span>Previous</span>Standard algorithms, containers and lambdas</a><a class="next" href="../../learn/cpp/cmake-eigen.html"><span>Next lesson</span>CMake and Eigen</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#ownership">Ownership</a></li><li><a href="#move-semantics">Move semantics</a></li><li><a href="#exceptions">Exceptions</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"cpp/smart-pointers#8e3a6","q":"Create a \u003ccode>std::unique_ptr\u003c/code> named \u003ccode>m\u003c/code> to a new \u003ccode>Mesh\u003c/code> built with the argument \u003ccode>n\u003c/code>, using \u003ccode>auto\u003c/code> and the standard helper.","e":"No \u003ccode>new\u003c/code>, no \u003ccode>delete\u003c/code>.","t":["auto m = std::make_unique\u003cMesh>(n);"],"sq":1},{"id":"cpp/smart-pointers#98873","q":"\u003ccode>a\u003c/code> and \u003ccode>b\u003c/code> are vectors. Give \u003ccode>b\u003c/code> the contents of \u003ccode>a\u003c/code> without copying; \u003ccode>a\u003c/code> is not needed again.","e":"\u003ccode>std::move\u003c/code> itself moves nothing. It permits the assignment to take the data.","t":["b = std::move(a);"],"sq":1},{"id":"cpp/smart-pointers#c926d","q":"At the end of a time step, exchange the vectors \u003ccode>u\u003c/code> and \u003ccode>unew\u003c/code> without copying.","e":"Only the internal pointers change places.","t":["std::swap(u, unew);","u.swap(unew);","std::swap(unew, u);"],"sq":1},{"id":"cpp/smart-pointers#14b94","q":"Write a statement that throws a \u003ccode>std::runtime_error\u003c/code> with the message \u003ccode>diverged\u003c/code>.","e":"Catch it with \u003ccode>catch (const std::runtime_error&amp; e)\u003c/code>.","t":["throw std::runtime_error(\"diverged\");"],"sq":1},{"id":"cpp/smart-pointers#b8661","q":"Which pointer type should hold an object that has exactly one owner?","e":"It cannot be copied, only moved, so the rule is enforced by the compiler.","t":["std::unique_ptr","unique_ptr","std::unique_ptr\u003cT>"],"sq":1}]</script>
+<script type="application/json" id="cdata">{"cpp/smart-pointers!a-factory":{"lang":"cpp","start":"#include \u003ccassert>\n#include \u003ciostream>\n#include \u003cmemory>\n#include \u003cstdexcept>\n#include \u003cstring>\n\nstruct Flux { virtual ~Flux() = default; virtual double f(double l, double r) const = 0; };\nstruct Upwind : Flux { double f(double l, double) const override { return l; } };\nstruct Central : Flux { double f(double l, double r) const override { return (l + r) / 2; } };\n\n// write make_flux","test":"int main()\n{\n    assert(make_flux(\"upwind\")->f(1, 3) == 1);\n    assert(make_flux(\"central\")->f(1, 3) == 2);\n    bool threw = false;\n    try { make_flux(\"magic\"); } catch (const std::invalid_argument&) { threw = true; }\n    assert(threw);\n    std::cout \u003c\u003c \"factory works\\n\";\n}","expect":"factory works"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

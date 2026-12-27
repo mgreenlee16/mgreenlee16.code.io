@@ -1,0 +1,1 @@
+module.exports={Shell:[["ls","list"]]};

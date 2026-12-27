@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pointers | Learn Code</title>
+<meta name="description" content="What an address is, how &amp; and  work, and the four mistakes behind most crashes.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="c/pointers">
+<p class="crumb"><a href="../../lessons.html#c">C</a>, lesson 4 of 9</p>
+<h1>Pointers</h1>
+<p class="lead">What an address is, how &amp; and * work, and the four mistakes behind most crashes.</p>
+<p class="meta">About 45 minutes, 6 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="a-variable-is-a-box-with-an-address">A variable is a box with an address</h2>
+<p>Memory is one long row of numbered bytes. A variable is a box there. A <strong>pointer</strong> is a variable that holds the address of another box.</p>
+<div class="code runs" data-lang="c"><div class="cb"><span>C</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span>
+{
+    <span class="hljs-type">double</span> T = <span class="hljs-number">300</span>;
+    <span class="hljs-type">double</span> *p = &amp;T;       <span class="hljs-comment">/* p holds the address of T */</span>
+
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;T  = %g\n&quot;</span>, T);
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;*p = %g\n&quot;</span>, *p);
+    *p = <span class="hljs-number">450</span>;             <span class="hljs-comment">/* write through the pointer */</span>
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;T  = %g\n&quot;</span>, T);
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;a pointer takes %zu bytes\n&quot;</span>, <span class="hljs-keyword">sizeof</span> p);
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><div class="out"><pre>T  = 300
+*p = 300
+T  = 450
+a pointer takes 8 bytes</pre></div></div>
+<div class="tw"><table><thead><tr><th>Expression</th><th>Read it as</th></tr></thead><tbody><tr><td><code>&amp;x</code></td><td>the address of <code>x</code></td></tr><tr><td><code>*p</code></td><td>the thing <code>p</code> points to</td></tr><tr><td><code>double *p</code></td><td>declares <code>p</code> as a pointer to double</td></tr><tr><td><code>p = &amp;x</code></td><td>make <code>p</code> point to <code>x</code></td></tr><tr><td><code>*p = 3</code></td><td>store 3 in the thing <code>p</code> points to</td></tr></tbody></table></div>
+<p>The star does two jobs: in a declaration it makes a pointer, in an expression it follows one.</p>
+<div class="lab" data-lab="memory" data-opts="{&quot;p&quot;:&quot;ptr&quot;}"></div>
+<h2 id="why-pointers-exist">Why pointers exist</h2>
+<ol>
+<li>A function can change its caller&#39;s variables: <code>scanf(&quot;%lf&quot;, &amp;x)</code>.</li>
+<li>Large data is passed without copying.</li>
+<li>Memory whose size is known only at run time comes from <code>malloc</code>, which returns a pointer.</li>
+<li>Linked structures: trees, lists, meshes.</li>
+</ol>
+<h2 id="pointers-and-arrays">Pointers and arrays</h2>
+<p>Used in an expression, an array name becomes a pointer to its first element. Adding 1 to a pointer moves it one <em>element</em>, not one byte.</p>
+<div class="code runs" data-lang="c"><div class="cb"><span>C</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span>
+{
+    <span class="hljs-type">double</span> v[] = {<span class="hljs-number">10</span>, <span class="hljs-number">20</span>, <span class="hljs-number">30</span>, <span class="hljs-number">40</span>};
+    <span class="hljs-type">double</span> *p = v;                       <span class="hljs-comment">/* same as &amp;v[0] */</span>
+
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%g %g\n&quot;</span>, v[<span class="hljs-number">2</span>], *(v + <span class="hljs-number">2</span>));   <span class="hljs-comment">/* identical by definition */</span>
+    p++;
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%g\n&quot;</span>, *p);
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%g\n&quot;</span>, p[<span class="hljs-number">1</span>]);                <span class="hljs-comment">/* p[1] is *(p + 1) */</span>
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%td elements apart\n&quot;</span>, &amp;v[<span class="hljs-number">3</span>] - p);
+
+    <span class="hljs-type">double</span> sum = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">const</span> <span class="hljs-type">double</span> *q = v; q &lt; v + <span class="hljs-number">4</span>; q++)
+        sum += *q;
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%g\n&quot;</span>, sum);
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><div class="out"><pre>30 30
+20
+30
+2 elements apart
+100</pre></div></div>
+<p>An array is not a pointer, though. <code>sizeof v</code> is 32 here; <code>sizeof p</code> is 8. Inside a function that receives <code>double *x</code>, the length is gone.</p>
+<p><code>*p++</code> returns what <code>p</code> points to and then moves <code>p</code>. <code>(*p)++</code> adds one to the value.</p>
+<h2 id="const">const</h2>
+<p>Read declarations from right to left:</p>
+<div class="tw"><table><thead><tr><th>Declaration</th><th>Meaning</th></tr></thead><tbody><tr><td><code>const double *p</code></td><td>pointer to const double: you cannot change <code>*p</code></td></tr><tr><td><code>double *const p</code></td><td>const pointer: you cannot change where it points</td></tr><tr><td><code>const double *const p</code></td><td>neither</td></tr></tbody></table></div>
+<h2 id="pointers-to-pointers-and-void">Pointers to pointers and void</h2>
+<p><code>double **a</code> points to a pointer. It is used for tables of rows and to let a function change a pointer. <code>void *</code> holds an address of unknown type. <code>malloc</code> returns one, and C converts it for you.</p>
+<p><code>NULL</code> is the pointer to nothing. Following it crashes at once, which is much better than a random address, so set pointers to <code>NULL</code> when they have nothing to point to.</p>
+<h2 id="the-four-classic-mistakes">The four classic mistakes</h2>
+<div class="code"><div class="cb"><span>C</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-type">int</span> *p;          *p = <span class="hljs-number">5</span>;                 <span class="hljs-comment">// 1. uninitialized: writes to a random place</span>
+<span class="hljs-type">int</span> *<span class="hljs-title function_">f</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> { <span class="hljs-type">int</span> x = <span class="hljs-number">5</span>; <span class="hljs-keyword">return</span> &amp;x; }   <span class="hljs-comment">// 2. address of a dead local variable</span>
+<span class="hljs-type">int</span> a[<span class="hljs-number">3</span>];        a[<span class="hljs-number">3</span>] = <span class="hljs-number">7</span>;               <span class="hljs-comment">// 3. one past the end</span>
+<span class="hljs-built_in">free</span>(q);         q[<span class="hljs-number">0</span>] = <span class="hljs-number">1</span>;               <span class="hljs-comment">// 4. use after free</span></code></pre></div>
+<p>None of these must crash. That is what makes them dangerous: the program may give wrong numbers instead. Compile tests with <code>-fsanitize=address,undefined</code>, which catches all four:</p>
+<div class="code runs" data-lang="bash"><div class="cb"><span>Shell</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-built_in">cat</span> &gt; bad.c &lt;&lt;<span class="hljs-string">&#x27;END&#x27;</span>
+<span class="hljs-comment">#include &lt;stdio.h&gt;</span>
+<span class="hljs-comment">#include &lt;stdlib.h&gt;</span>
+int main(void)
+{
+    int *a = malloc(3 * sizeof *a);
+    a[3] = 7;
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d\n&quot;</span>, a[3]);
+    free(a);
+}
+END
+gcc <span class="hljs-attr">-g</span> <span class="hljs-attr">-fsanitize</span>=address bad.c <span class="hljs-attr">-o</span> bad
+./bad 2&gt;&amp;1 | grep <span class="hljs-attr">-E</span> <span class="hljs-string">&quot;ERROR|bad.c:&quot;</span> | <span class="hljs-built_in">head</span> <span class="hljs-attr">-n</span> 2 | sed <span class="hljs-attr">-E</span> <span class="hljs-string">&#x27;s/0x[0-9a-f]+/0x…/g; s/==[0-9]+==//; s|/[^ ]*/||g&#x27;</span> | <span class="hljs-built_in">cut</span> <span class="hljs-attr">-d</span><span class="hljs-string">&#x27; &#x27;</span> <span class="hljs-attr">-f1-6</span></code></pre><div class="out"><pre>ERROR: AddressSanitizer: heap-buffer-overflow on address 0x…
+    #0 0x…</pre></div></div>
+<p>The report names the kind of error and line 6 of the file.</p>
+<div class="chal" data-c="c/pointers!reverse-an-array-in-place" data-lang="c"><h3 id="reverse-an-array-in-place">Exercise: Reverse an array in place</h3><p>Write <code>void reverse(double *x, int n)</code> using two pointers that walk toward each other.</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;assert.h&gt;</span></span>
+
+<span class="hljs-type">void</span> <span class="hljs-title function_">reverse</span><span class="hljs-params">(<span class="hljs-type">double</span> *x, <span class="hljs-type">int</span> n)</span>
+{
+    <span class="hljs-type">double</span> *a = x, *b = x + n - <span class="hljs-number">1</span>;
+    <span class="hljs-keyword">while</span> (a &lt; b) {
+        <span class="hljs-type">double</span> t = *a;
+        *a++ = *b;
+        *b-- = t;
+    }
+}</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="c/pointers#af4d8"></div>
+<div class="q" data-q="c/pointers#93c56"></div>
+<div class="q" data-q="c/pointers#8355e"></div>
+<div class="q" data-q="c/pointers#543bc"></div>
+<div class="q" data-q="c/pointers#5ca0a"></div>
+<div class="q" data-q="c/pointers#35d0b"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/c/functions.html"><span>Previous</span>Functions and programs in several files</a><a class="next" href="../../learn/c/arrays-strings.html"><span>Next lesson</span>Arrays, matrices and strings</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#a-variable-is-a-box-with-an-address">A variable is a box with an address</a></li><li><a href="#why-pointers-exist">Why pointers exist</a></li><li><a href="#pointers-and-arrays">Pointers and arrays</a></li><li><a href="#const">const</a></li><li><a href="#pointers-to-pointers-and-void">Pointers to pointers and void</a></li><li><a href="#the-four-classic-mistakes">The four classic mistakes</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"c/pointers#af4d8","q":"Declare a pointer \u003ccode>p\u003c/code> to double and make it point to the double \u003ccode>x\u003c/code>, in one statement.","e":"The star belongs to the declaration. \u003ccode>p\u003c/code> gets the address.","t":["double *p = &x;"],"sq":1},{"id":"c/pointers#93c56","q":"With \u003ccode>p\u003c/code> pointing to \u003ccode>x\u003c/code>, write the statement that adds 1.5 to \u003ccode>x\u003c/code> using only \u003ccode>p\u003c/code>.","e":"\u003ccode>p += 1.5\u003c/code> would not even compile: that moves the pointer.","t":["*p += 1.5;","*p = *p + 1.5;"],"sq":1},{"id":"c/pointers#8355e","q":"Write the expression, using \u003ccode>*\u003c/code> and \u003ccode>+\u003c/code> but no square brackets, that means the same as \u003ccode>a[i]\u003c/code>.","e":"This is how C defines \u003ccode>a[i]\u003c/code>.","t":["*(a + i)","*(i + a)"],"sq":1},{"id":"c/pointers#543bc","q":"\u003cp>What does this print?\u003c/p>\n\u003cdiv class=\"code\">\u003cdiv class=\"cb\">\u003cspan>C\u003c/span>\u003cbutton class=\"cp\" type=\"button\">Copy\u003c/button>\u003c/div>\u003cpre>\u003ccode>\u003cspan class=\"hljs-type\">int\u003c/span> v[\u003cspan class=\"hljs-number\">5\u003c/span>] = {\u003cspan class=\"hljs-number\">2\u003c/span>, \u003cspan class=\"hljs-number\">4\u003c/span>, \u003cspan class=\"hljs-number\">6\u003c/span>, \u003cspan class=\"hljs-number\">8\u003c/span>, \u003cspan class=\"hljs-number\">10\u003c/span>};\n\u003cspan class=\"hljs-type\">int\u003c/span> *p = v + \u003cspan class=\"hljs-number\">1\u003c/span>;\n\u003cspan class=\"hljs-built_in\">printf\u003c/span>(\u003cspan class=\"hljs-string\">&quot;%d&quot;\u003c/span>, *(p + \u003cspan class=\"hljs-number\">2\u003c/span>) - p[\u003cspan class=\"hljs-number\">-1\u003c/span>]);\u003c/code>\u003c/pre>\u003c/div>\n","e":"\u003ccode>*(p + 2)\u003c/code> is \u003ccode>v[3]\u003c/code> = 8 and \u003ccode>p[-1]\u003c/code> is \u003ccode>v[0]\u003c/code> = 2.","n":6,"tol":0,"u":""},{"id":"c/pointers#5ca0a","q":"Declare \u003ccode>q\u003c/code> as a pointer through which you may read an array of doubles but not change it. No initial value.","e":"\u003ccode>double *const q\u003c/code> would freeze the pointer instead.","t":["const double *q;","double const *q;"],"sq":1},{"id":"c/pointers#35d0b","q":"Write a complete \u003ccode>swap\u003c/code> function for two doubles \u003ccode>a\u003c/code> and \u003ccode>b\u003c/code> passed by address, using a temporary \u003ccode>t\u003c/code>. The first body line is \u003ccode>double t = *a;\u003c/code>. Write the next two statements.","e":"Both sides need the star: you are moving values, not addresses.","t":["*a = *b; *b = t;"],"sq":1}]</script>
+<script type="application/json" id="cdata">{"c/pointers!reverse-an-array-in-place":{"lang":"c","start":"#include \u003cstdio.h>\n#include \u003cassert.h>\n\nvoid reverse(double *x, int n)\n{\n    double *a = x, *b = x + n - 1;\n    /* swap *a and *b while a is before b */\n}","test":"int main(void)\n{\n    double v[] = {1, 2, 3, 4, 5}, w[] = {7, 8};\n    reverse(v, 5);\n    reverse(w, 2);\n    assert(v[0] == 5 && v[1] == 4 && v[2] == 3 && v[3] == 2 && v[4] == 1);\n    assert(w[0] == 8 && w[1] == 7);\n    puts(\"reversed\");\n}","expect":"reversed"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+<script src="../../assets/js/plot.js"></script>
+<script src="../../assets/js/num.js"></script>
+<script src="../../assets/js/blocksim.js"></script>
+<script src="../../assets/js/shellsim.js"></script>
+<script src="../../assets/js/cases.js"></script>
+<script src="../../assets/js/labkit.js"></script>
+<script src="../../assets/js/labs/comp.js"></script>
+</body>
+</html>

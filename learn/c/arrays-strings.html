@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrays, matrices and strings | Learn Code</title>
+<meta name="description" content="How C lays out arrays in memory, three ways to store a grid, and text handling that does not overflow.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="c/arrays-strings">
+<p class="crumb"><a href="../../lessons.html#c">C</a>, lesson 5 of 9</p>
+<h1>Arrays, matrices and strings</h1>
+<p class="lead">How C lays out arrays in memory, three ways to store a grid, and text handling that does not overflow.</p>
+<p class="meta">About 40 minutes, 6 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="arrays">Arrays</h2>
+<div class="code runs" data-lang="c"><div class="cb"><span>C</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span>
+{
+    <span class="hljs-type">double</span> cl[<span class="hljs-number">5</span>] = {<span class="hljs-number">0.1</span>, <span class="hljs-number">0.3</span>, <span class="hljs-number">0.5</span>};      <span class="hljs-comment">/* the rest become 0 */</span>
+    <span class="hljs-type">double</span> cd[] = {<span class="hljs-number">0.01</span>, <span class="hljs-number">0.012</span>, <span class="hljs-number">0.02</span>};   <span class="hljs-comment">/* length from the list */</span>
+    <span class="hljs-type">int</span> n = <span class="hljs-keyword">sizeof</span> cd / <span class="hljs-keyword">sizeof</span> cd[<span class="hljs-number">0</span>];
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%g %g, n = %d\n&quot;</span>, cl[<span class="hljs-number">2</span>], cl[<span class="hljs-number">4</span>], n);
+    <span class="hljs-type">double</span> zero[<span class="hljs-number">100</span>] = {<span class="hljs-number">0</span>};              <span class="hljs-comment">/* all zero */</span>
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%g\n&quot;</span>, zero[<span class="hljs-number">99</span>]);
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><div class="out"><pre>0.5 0, n = 3
+0</pre></div></div>
+<ul>
+<li>Indices start at 0. C does not check them.</li>
+<li>You cannot assign one array to another with <code>=</code>. Use a loop or <code>memcpy(b, a, sizeof a)</code>.</li>
+<li><code>sizeof a / sizeof a[0]</code> works only where the array was declared, not inside a function that received it.</li>
+<li>A local array lives on the <strong>stack</strong>, which is about 8 MB. <code>double u[2000][2000];</code> is 32 MB and crashes. Use <code>malloc</code>.</li>
+</ul>
+<h2 id="two-dimensions">Two dimensions</h2>
+<div class="code runs" data-lang="c"><div class="cb"><span>C</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span>
+{
+    <span class="hljs-type">int</span> a[<span class="hljs-number">2</span>][<span class="hljs-number">3</span>] = {{<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>}, {<span class="hljs-number">4</span>, <span class="hljs-number">5</span>, <span class="hljs-number">6</span>}};
+    <span class="hljs-type">int</span> *p = &amp;a[<span class="hljs-number">0</span>][<span class="hljs-number">0</span>];
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> k = <span class="hljs-number">0</span>; k &lt; <span class="hljs-number">6</span>; k++)
+        <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d &quot;</span>, p[k]);
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;\n&quot;</span>);
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><div class="out"><pre>1 2 3 4 5 6</pre></div></div>
+<p>C stores matrices <strong>by row</strong>: the last index moves fastest. So the inner loop should run over the last index. Fortran and MATLAB store by column, the other way round.</p>
+<div class="lab" data-lab="cache"></div>
+<p>For grids whose size is known at run time, use <strong>one block</strong> and compute the index:</p>
+<div class="code runs" data-lang="c"><div class="cb"><span>C</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdlib.h&gt;</span></span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> U(i, j) u[(i) * ny + (j)]</span>
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span>
+{
+    <span class="hljs-type">int</span> nx = <span class="hljs-number">3</span>, ny = <span class="hljs-number">4</span>;
+    <span class="hljs-type">double</span> *u = <span class="hljs-built_in">calloc</span>((<span class="hljs-type">size_t</span>)nx * ny, <span class="hljs-keyword">sizeof</span> *u);
+    <span class="hljs-keyword">if</span> (!u) <span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;
+
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; nx; i++)
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; ny; j++)
+            U(i, j) = <span class="hljs-number">10</span> * i + j;
+
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;U(2,3) = %g, stored at %d\n&quot;</span>, U(<span class="hljs-number">2</span>, <span class="hljs-number">3</span>), <span class="hljs-number">2</span> * ny + <span class="hljs-number">3</span>);
+    <span class="hljs-built_in">free</span>(u);
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><div class="out"><pre>U(2,3) = 23, stored at 11</pre></div></div>
+<p>The other two ways are a pointer to a variable-length row, <code>double (*u)[ny] = malloc(sizeof(double[nx][ny]));</code>, which allows <code>u[i][j]</code>, and an array of row pointers (<code>double **</code>), which is slower and spreads out in memory.</p>
+<h2 id="strings">Strings</h2>
+<p>A string is a <code>char</code> array that ends with a zero byte, <code>&#39;\0&#39;</code>. The array must have room for it: <code>&quot;cone&quot;</code> takes 5 bytes.</p>
+<div class="code runs" data-lang="c"><div class="cb"><span>C</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdlib.h&gt;</span></span>
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span>
+{
+    <span class="hljs-type">char</span> name[<span class="hljs-number">32</span>];
+    <span class="hljs-built_in">snprintf</span>(name, <span class="hljs-keyword">sizeof</span> name, <span class="hljs-string">&quot;cone_M%d_%s&quot;</span>, <span class="hljs-number">6</span>, <span class="hljs-string">&quot;fine&quot;</span>);   <span class="hljs-comment">/* safe: never overflows */</span>
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%s has %zu characters\n&quot;</span>, name, <span class="hljs-built_in">strlen</span>(name));
+
+    <span class="hljs-keyword">if</span> (<span class="hljs-built_in">strcmp</span>(name, <span class="hljs-string">&quot;cone_M6_fine&quot;</span>) == <span class="hljs-number">0</span>)
+        <span class="hljs-built_in">puts</span>(<span class="hljs-string">&quot;same text&quot;</span>);
+
+    <span class="hljs-type">char</span> line[] = <span class="hljs-string">&quot;MACH_NUMBER= 6.5&quot;</span>;
+    <span class="hljs-type">char</span> *eq = <span class="hljs-built_in">strchr</span>(line, <span class="hljs-string">&#x27;=&#x27;</span>);
+    <span class="hljs-type">double</span> M = strtod(eq + <span class="hljs-number">1</span>, <span class="hljs-literal">NULL</span>);
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;read %g\n&quot;</span>, M);
+
+    <span class="hljs-type">char</span> csv[] = <span class="hljs-string">&quot;1.0,2.5,4.0&quot;</span>;
+    <span class="hljs-type">double</span> s = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">char</span> *t = strtok(csv, <span class="hljs-string">&quot;,&quot;</span>); t; t = strtok(<span class="hljs-literal">NULL</span>, <span class="hljs-string">&quot;,&quot;</span>))
+        s += atof(t);
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;sum %g\n&quot;</span>, s);
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><div class="out"><pre>cone_M6_fine has 12 characters
+same text
+read 6.5
+sum 7.5</pre></div></div>
+<div class="tw"><table><thead><tr><th>Function</th><th>Use</th></tr></thead><tbody><tr><td><code>strlen(s)</code></td><td>length without the <code>&#39;\0&#39;</code></td></tr><tr><td><code>strcmp(a, b)</code></td><td>0 when equal. <code>a == b</code> compares addresses!</td></tr><tr><td><code>snprintf(buf, sizeof buf, ...)</code></td><td>build text safely</td></tr><tr><td><code>strchr</code>, <code>strstr</code></td><td>find a character, find text</td></tr><tr><td><code>strtod</code>, <code>strtol</code></td><td>text to number, with error checking</td></tr><tr><td><code>fgets(line, sizeof line, f)</code></td><td>read one line safely</td></tr></tbody></table></div>
+<aside class="note warn"><b class="nt">Watch out</b><p>Do not use <code>gets</code>, <code>strcpy</code> or <code>sprintf</code> on data you did not make yourself. They write past the end when the text is longer than the buffer. That is one of the oldest security holes.</p>
+</aside>
+<p><code>&#39;a&#39;</code> is one character and <code>&quot;a&quot;</code> is a string of two bytes.</p>
+<div class="chal" data-c="c/arrays-strings!one-jacobi-sweep" data-lang="c"><h3 id="one-jacobi-sweep">Exercise: One Jacobi sweep</h3><p>Write <code>double sweep(const double *u, double *v, int n)</code>. Both are <code>n</code> by <code>n</code> grids stored by row. Set each <strong>interior</strong> point of <code>v</code> to the average of its four neighbors in <code>u</code>, copy nothing else, and return the largest absolute change <code>|v - u|</code>.</p>
+<details><summary>Hint</summary><p>With <code>k = i * n + j</code>, the neighbors are <code>k - 1</code>, <code>k + 1</code>, <code>k - n</code> and <code>k + n</code>.</p>
+</details><div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;math.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;assert.h&gt;</span></span>
+
+<span class="hljs-type">double</span> <span class="hljs-title function_">sweep</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">double</span> *u, <span class="hljs-type">double</span> *v, <span class="hljs-type">int</span> n)</span>
+{
+    <span class="hljs-type">double</span> big = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">1</span>; i &lt; n - <span class="hljs-number">1</span>; i++)
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> j = <span class="hljs-number">1</span>; j &lt; n - <span class="hljs-number">1</span>; j++) {
+            <span class="hljs-type">int</span> k = i * n + j;
+            v[k] = <span class="hljs-number">0.25</span> * (u[k - n] + u[k + n] + u[k - <span class="hljs-number">1</span>] + u[k + <span class="hljs-number">1</span>]);
+            big = fmax(big, <span class="hljs-built_in">fabs</span>(v[k] - u[k]));
+        }
+    <span class="hljs-keyword">return</span> big;
+}</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="c/arrays-strings#8b76b"></div>
+<div class="q" data-q="c/arrays-strings#54376"></div>
+<div class="q" data-q="c/arrays-strings#7c41c"></div>
+<div class="q" data-q="c/arrays-strings#0b938"></div>
+<div class="q" data-q="c/arrays-strings#5e1a0"></div>
+<div class="q" data-q="c/arrays-strings#af5b0"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/c/pointers.html"><span>Previous</span>Pointers</a><a class="next" href="../../learn/c/dynamic-memory.html"><span>Next lesson</span>Dynamic memory</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#arrays">Arrays</a></li><li><a href="#two-dimensions">Two dimensions</a></li><li><a href="#strings">Strings</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"c/arrays-strings#8b76b","q":"Declare an array \u003ccode>res\u003c/code> of 5 doubles, all zero.","e":"Anything missing from the list is set to zero. The empty braces are official from C23.","t":["double res[5] = {0};","double res[5] = {0.0};","double res[5] = {};"],"sq":1},{"id":"c/arrays-strings#54376","q":"A grid with \u003ccode>ny\u003c/code> points in \u003ccode>j\u003c/code> is stored by row in \u003ccode>u\u003c/code>. Write the expression for element (i, j).","e":"The row number times the row length, plus the position in the row.","t":["u[i * ny + j]","u[j + i * ny]"],"sq":1},{"id":"c/arrays-strings#7c41c","q":"In the array \u003ccode>double u[100][50]\u003c/code>, how many doubles apart in memory are \u003ccode>u[3][7]\u003c/code> and \u003ccode>u[4][7]\u003c/code>?","e":"One full row.","n":50,"tol":0,"u":""},{"id":"c/arrays-strings#0b938","q":"Write the condition that is true when the strings \u003ccode>a\u003c/code> and \u003ccode>b\u003c/code> hold the same text.","e":"\u003ccode>strcmp\u003c/code> returns zero for &quot;no difference&quot;.","t":["strcmp(a, b) == 0","!strcmp(a, b)","strcmp(b, a) == 0","0 == strcmp(a, b)"],"sq":1},{"id":"c/arrays-strings#5e1a0","q":"How many bytes does the string \u003ccode>&quot;M6 cone&quot;\u003c/code> need?","e":"Seven characters and the terminating zero.","n":8,"tol":0,"u":"bytes"},{"id":"c/arrays-strings#af5b0","q":"Write one statement that puts the text \u003ccode>run_\u003c/code> followed by the int \u003ccode>n\u003c/code> into the array \u003ccode>buf\u003c/code>, safely, with \u003ccode>snprintf\u003c/code>.","e":"The size stops it from writing past the end of \u003ccode>buf\u003c/code>.","t":["snprintf(buf, sizeof buf, \"run_%d\", n);","snprintf(buf, sizeof(buf), \"run_%d\", n);"],"sq":1}]</script>
+<script type="application/json" id="cdata">{"c/arrays-strings!one-jacobi-sweep":{"lang":"c","start":"#include \u003cstdio.h>\n#include \u003cmath.h>\n#include \u003cassert.h>\n\ndouble sweep(const double *u, double *v, int n)\n{\n    double big = 0;\n\n    return big;\n}","test":"int main(void)\n{\n    enum { n = 4 };\n    double u[n * n] = {0}, v[n * n] = {0};\n    for (int j = 0; j \u003c n; j++) u[j] = 1;          /* hot row i = 0 */\n    double c = sweep(u, v, n);\n    assert(fabs(c - 0.25) \u003c 1e-15);\n    assert(fabs(v[1 * n + 1] - 0.25) \u003c 1e-15 && fabs(v[1 * n + 2] - 0.25) \u003c 1e-15);\n    assert(v[2 * n + 1] == 0 && v[0] == 0);\n    v[1] = v[2] = 1;\n    double w[n * n] = {0};\n    sweep(v, w, n);\n    assert(fabs(w[1 * n + 1] - 0.3125) \u003c 1e-15);\n    puts(\"the sweep is right\");\n}","expect":"the sweep is right"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+<script src="../../assets/js/plot.js"></script>
+<script src="../../assets/js/num.js"></script>
+<script src="../../assets/js/blocksim.js"></script>
+<script src="../../assets/js/shellsim.js"></script>
+<script src="../../assets/js/cases.js"></script>
+<script src="../../assets/js/labkit.js"></script>
+<script src="../../assets/js/labs/comp.js"></script>
+</body>
+</html>

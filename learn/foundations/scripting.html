@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shell scripts and automation | Learn Code</title>
+<meta name="description" content="Turn a list of commands into a script that runs a parameter sweep, checks for failure and collects the results.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="foundations/scripting">
+<p class="crumb"><a href="../../lessons.html#foundations">Computing foundations</a>, lesson 6 of 6</p>
+<h1>Shell scripts and automation</h1>
+<p class="lead">Turn a list of commands into a script that runs a parameter sweep, checks for failure and collects the results.</p>
+<p class="meta">About 35 minutes, 5 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="a-script-that-fails-loudly">A script that fails loudly</h2>
+<div class="code runs" data-lang="bash"><div class="cb"><span>Shell</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-built_in">cat</span> &gt; hello.sh &lt;&lt;<span class="hljs-string">&#x27;END&#x27;</span>
+<span class="hljs-comment">#!/usr/bin/env bash</span>
+<span class="hljs-built_in">set</span> <span class="hljs-attr">-euo</span> pipefail
+
+name=<span class="hljs-variable">${1:-world}</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;Hello, <span class="hljs-variable">$name</span>&quot;</span>
+END
+<span class="hljs-built_in">chmod</span> +x hello.sh
+./hello.sh
+./hello.sh Purdue</code></pre><div class="out"><pre>Hello, world
+Hello, Purdue</pre></div></div>
+<ul>
+<li>The first line, the <strong>shebang</strong>, says which program runs the script.</li>
+<li><code>set -e</code> stops at the first failing command, <code>-u</code> stops when a variable is not set, and <code>pipefail</code> notices failures inside a pipe. Start every script with this line.</li>
+<li><code>$1</code>, <code>$2</code> are the arguments, <code>$#</code> is how many, <code>&quot;$@&quot;</code> is all of them, and <code>${1:-world}</code> gives a default.</li>
+</ul>
+<h2 id="loops-tests-and-functions">Loops, tests and functions</h2>
+<div class="code runs" data-lang="bash"><div class="cb"><span>Shell</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">for</span> M <span class="hljs-keyword">in</span> 4 6 8; <span class="hljs-keyword">do</span>
+    <span class="hljs-keyword">if</span> (( M &gt;= <span class="hljs-number">5</span> )); <span class="hljs-keyword">then</span>
+        kind=hypersonic
+    <span class="hljs-keyword">else</span>
+        kind=supersonic
+    <span class="hljs-keyword">fi</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;Mach <span class="hljs-variable">$M</span> is <span class="hljs-variable">$kind</span>&quot;</span>
+<span class="hljs-keyword">done</span>
+
+i=0
+<span class="hljs-keyword">while</span> [ <span class="hljs-variable">$i</span> <span class="hljs-attr">-lt</span> 3 ]; <span class="hljs-keyword">do</span>
+    i=$((i + <span class="hljs-number">1</span>))
+<span class="hljs-keyword">done</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;i = <span class="hljs-variable">$i</span>&quot;</span>
+
+<span class="hljs-function"><span class="hljs-title">half</span></span>() { awk <span class="hljs-attr">-v</span> x=<span class="hljs-string">&quot;<span class="hljs-variable">$1</span>&quot;</span> <span class="hljs-string">&#x27;BEGIN { print x / 2 }&#x27;</span>; }
+half 7</code></pre><div class="out"><pre>Mach 4 is supersonic
+Mach 6 is hypersonic
+Mach 8 is hypersonic
+i = 3
+3.5</pre></div></div>
+<div class="tw"><table><thead><tr><th>Test</th><th>True when</th></tr></thead><tbody><tr><td><code>[ -f file ]</code>, <code>[ -d dir ]</code></td><td>the file, or folder, exists</td></tr><tr><td><code>[ -z &quot;$x&quot; ]</code></td><td><code>x</code> is empty</td></tr><tr><td><code>[ &quot;$a&quot; = &quot;$b&quot; ]</code></td><td>the text is equal</td></tr><tr><td><code>[ &quot;$a&quot; -lt &quot;$b&quot; ]</code></td><td>integer less than (<code>-eq -ne -le -gt -ge</code>)</td></tr><tr><td><code>(( a &lt; b ))</code></td><td>integer arithmetic</td></tr><tr><td><code>[[ $f == *.csv ]]</code></td><td>pattern match, only in bash</td></tr></tbody></table></div>
+<p>The spaces inside <code>[ ... ]</code> are required. Bash has integers only, so use <code>awk</code>, <code>bc</code> or Python for decimals.</p>
+<h2 id="a-parameter-sweep">A parameter sweep</h2>
+<p>This is the pattern to copy: one template, one folder for each case, and a table at the end.</p>
+<div class="code runs" data-lang="bash"><div class="cb"><span>Shell</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-built_in">cat</span> &gt; template.cfg &lt;&lt;<span class="hljs-string">&#x27;END&#x27;</span>
+MACH_NUMBER= @MACH@
+AOA= @AOA@
+END
+
+<span class="hljs-keyword">for</span> mach <span class="hljs-keyword">in</span> 4 6; <span class="hljs-keyword">do</span>
+    <span class="hljs-keyword">for</span> aoa <span class="hljs-keyword">in</span> 0 2; <span class="hljs-keyword">do</span>
+        <span class="hljs-built_in">dir</span>=run_M<span class="hljs-variable">${mach}</span>_A<span class="hljs-variable">${aoa}</span>
+        <span class="hljs-built_in">mkdir</span> <span class="hljs-attr">-p</span> <span class="hljs-string">&quot;<span class="hljs-variable">$dir</span>&quot;</span>
+        sed <span class="hljs-attr">-e</span> <span class="hljs-string">&quot;s/@MACH@/<span class="hljs-variable">$mach</span>/&quot;</span> <span class="hljs-attr">-e</span> <span class="hljs-string">&quot;s/@AOA@/<span class="hljs-variable">$aoa</span>/&quot;</span> template.cfg &gt; <span class="hljs-string">&quot;<span class="hljs-variable">$dir</span>/case.cfg&quot;</span>
+        <span class="hljs-comment"># (cd &quot;$dir&quot; &amp;&amp; SU2_CFD case.cfg &gt; log)   # the real solver goes here</span>
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;drag 0.0<span class="hljs-variable">${mach}</span><span class="hljs-variable">${aoa}</span>&quot;</span> &gt; <span class="hljs-string">&quot;<span class="hljs-variable">$dir</span>/log&quot;</span>
+    <span class="hljs-keyword">done</span>
+<span class="hljs-keyword">done</span>
+
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;mach,aoa,cd&quot;</span> &gt; results.csv
+<span class="hljs-keyword">for</span> <span class="hljs-built_in">dir</span> <span class="hljs-keyword">in</span> run_*; <span class="hljs-keyword">do</span>
+    m=<span class="hljs-variable">${dir#run_M}</span>; m=<span class="hljs-variable">${m%_A*}</span>
+    a=<span class="hljs-variable">${dir##*_A}</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$m</span>,<span class="hljs-variable">$a</span>,<span class="hljs-subst">$(awk &#x27;/drag/ {print $2}&#x27; <span class="hljs-string">&quot;<span class="hljs-variable">$dir</span>/log&quot;</span>)</span>&quot;</span> &gt;&gt; results.csv
+<span class="hljs-keyword">done</span>
+<span class="hljs-built_in">cat</span> results.csv</code></pre><div class="out"><pre>mach,aoa,cd
+4,0,0.040
+4,2,0.042
+6,0,0.060
+6,2,0.062</pre></div></div>
+<p><code>${var#pattern}</code> removes from the front and <code>${var%pattern}</code> from the end. A name like <code>cone.su2</code> gives <code>${f%.su2}</code> = <code>cone</code>.</p>
+<aside class="note tip"><b class="nt">Tip</b><p><code>( cd dir &amp;&amp; command )</code> in round brackets runs in a subshell, so the script stays where it was.</p>
+</aside>
+<h2 id="many-runs-at-once">Many runs at once</h2>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-comment"># eight cases at a time</span>
+<span class="hljs-built_in">ls</span> <span class="hljs-attr">-d</span> run_* | xargs <span class="hljs-attr">-P</span> 8 <span class="hljs-attr">-I</span>{} sh <span class="hljs-attr">-c</span> <span class="hljs-string">&#x27;cd {} &amp;&amp; SU2_CFD case.cfg &gt; log 2&gt;&amp;1&#x27;</span></code></pre></div>
+<p>On a cluster use a Slurm job array instead. See <a href="../../learn/hpc/clusters.html">Clusters</a>.</p>
+<h2 id="regular-expressions">Regular expressions</h2>
+<p><code>grep -E</code>, <code>sed -E</code>, Python&#39;s <code>re</code> and MATLAB&#39;s <code>regexp</code> share this small language:</p>
+<div class="tw"><table><thead><tr><th>Pattern</th><th>Matches</th></tr></thead><tbody><tr><td><code>.</code></td><td>any character</td></tr><tr><td><code>^</code>, <code>$</code></td><td>start, end of the line</td></tr><tr><td><code>[0-9]+</code></td><td>one or more digits</td></tr><tr><td><code>a*</code>, <code>a?</code></td><td>zero or more, zero or one</td></tr><tr><td><code>(cat|dog)</code></td><td>either</td></tr><tr><td><code>\.</code></td><td>a real dot</td></tr><tr><td><code>[^,]*</code></td><td>everything up to a comma</td></tr></tbody></table></div>
+<div class="code runs" data-lang="bash"><div class="cb"><span>Shell</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;Cd = 1.25e-02 (converged)&quot;</span> | grep <span class="hljs-attr">-oE</span> <span class="hljs-string">&quot;[-+]?[0-9]+\.?[0-9]*([eE][-+]?[0-9]+)?&quot;</span></code></pre><div class="out"><pre>1.25e-02</pre></div></div>
+<h2 id="beyond-50-lines">Beyond 50 lines</h2>
+<p>When a script needs arrays, decimals or real error handling, write it in Python. <code>subprocess.run([&quot;SU2_CFD&quot;, &quot;case.cfg&quot;], check=True)</code> starts a program and raises an error if it fails. <code>make</code>, Snakemake and <code>just</code> rerun only the steps whose inputs changed. Run <code>shellcheck script.sh</code> to find quoting mistakes. <code>cron</code> runs a script on a schedule.</p>
+<div class="chal" data-c="foundations/scripting!collect-the-residuals" data-lang="bash"><h3 id="collect-the-residuals">Exercise: Collect the residuals</h3><p>The files <code>a.log</code> and <code>b.log</code> hold solver output. Print one line for each file, in the form <code>a 0.002</code>: the name without <code>.log</code>, a space, then the last number on the <strong>last</strong> line that contains <code>residual</code>.</p>
+<details><summary>Hint</summary><p><code>${f%.log}</code> drops the ending. <code>$( ... )</code> puts a command&#39;s output into the line.</p>
+</details><div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;residual = 0.5\nresidual = 0.002\ndone\n&#x27;</span> &gt; a.log
+<span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;residual = 0.9\nresidual = 0.07\n&#x27;</span> &gt; b.log
+<span class="hljs-keyword">for</span> f <span class="hljs-keyword">in</span> *.<span class="hljs-built_in">log</span>; <span class="hljs-keyword">do</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">${f%.log}</span> <span class="hljs-subst">$(grep residual <span class="hljs-string">&quot;<span class="hljs-variable">$f</span>&quot;</span> | tail -n 1 | awk &#x27;{print $NF}&#x27;)</span>&quot;</span>
+<span class="hljs-keyword">done</span></code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="foundations/scripting#01a60"></div>
+<div class="q" data-q="foundations/scripting#b95aa"></div>
+<div class="q" data-q="foundations/scripting#40e58"></div>
+<div class="q" data-q="foundations/scripting#c4518"></div>
+<div class="q" data-q="foundations/scripting#db7a1"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/foundations/algorithms.html"><span>Previous</span>Algorithms and complexity</a><a class="next" href="../../learn/c/first-programs.html"><span>Next lesson</span>First C programs</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#a-script-that-fails-loudly">A script that fails loudly</a></li><li><a href="#loops-tests-and-functions">Loops, tests and functions</a></li><li><a href="#a-parameter-sweep">A parameter sweep</a></li><li><a href="#many-runs-at-once">Many runs at once</a></li><li><a href="#regular-expressions">Regular expressions</a></li><li><a href="#beyond-50-lines">Beyond 50 lines</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"foundations/scripting#01a60","q":"Write the line, near the top of a bash script, that stops on errors, on unset variables and on failures inside pipes.","e":"Without it a script carries on after a failed step and gives results from old files.","t":["set -euo pipefail"],"sh":1},{"id":"foundations/scripting#b95aa","q":"Write the first line of a \u003ccode>for\u003c/code> loop, including \u003ccode>; do\u003c/code>, that sets \u003ccode>f\u003c/code> to each file ending in \u003ccode>.su2\u003c/code>.","e":"Quote \u003ccode>&quot;$f&quot;\u003c/code> inside the loop in case a name has a space.","t":["for f in *.su2; do"],"sh":1},{"id":"foundations/scripting#40e58","q":"\u003ccode>f=cone_fine.su2\u003c/code>. Write the expansion, in double quotes, that gives \u003ccode>cone_fine\u003c/code>.","e":"\u003ccode>%\u003c/code> removes the shortest match from the end.","t":["\"${f%.su2}\"","\"${f%.*}\""],"sh":1},{"id":"foundations/scripting#c4518","q":"Write the test, with single square brackets, that is true when the folder \u003ccode>0.orig\u003c/code> exists.","e":"\u003ccode>-f\u003c/code> tests for a regular file, \u003ccode>-e\u003c/code> for anything.","t":["[ -d 0.orig ]","[ -d \"0.orig\" ]"],"sh":1},{"id":"foundations/scripting#db7a1","q":"In a script, what does \u003ccode>&quot;$@&quot;\u003c/code> stand for?","e":"The count is \u003ccode>$#\u003c/code> and the script&#39;s name is \u003ccode>$0\u003c/code>.","c":["The number of arguments","All arguments, each kept as its own word","The name of the script"],"a":[1]}]</script>
+<script type="application/json" id="cdata">{"foundations/scripting!collect-the-residuals":{"lang":"bash","start":"printf 'residual = 0.5\\nresidual = 0.002\\ndone\\n' > a.log\nprintf 'residual = 0.9\\nresidual = 0.07\\n' > b.log\n# your loop here","test":"","expect":"a 0.002\nb 0.07"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Linux shell | Learn Code</title>
+<meta name="description" content="Move around, search logs, chain commands and control jobs. Every open-source solver and every cluster is driven from here.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="foundations/linux-shell">
+<p class="crumb"><a href="../../lessons.html#foundations">Computing foundations</a>, lesson 1 of 6</p>
+<h1>The Linux shell</h1>
+<p class="lead">Move around, search logs, chain commands and control jobs. Every open-source solver and every cluster is driven from here.</p>
+<p class="meta">About 45 minutes, 6 questions<span id="lprog"></span></p>
+<h2 id="why-the-shell">Why the shell</h2>
+<p>OpenFOAM, SU2, Eilmer and every cluster are driven by typing commands. The program that reads them is the <strong>shell</strong>, usually <code>bash</code>. On Windows, install WSL (Windows Subsystem for Linux) to get a real Ubuntu shell. On a Mac, Terminal runs <code>zsh</code>, which behaves almost the same.</p>
+<p>A command has a name, then options, then arguments, separated by spaces:</p>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-built_in">ls</span> <span class="hljs-attr">-l</span> results</code></pre></div>
+<p><code>ls</code> is the program, <code>-l</code> is an option (long listing) and <code>results</code> is what it acts on. A path that starts with <code>/</code> is <strong>absolute</strong>. Anything else is <strong>relative</strong> to the folder you are in.</p>
+<div class="tw"><table><thead><tr><th>Path</th><th>Meaning</th></tr></thead><tbody><tr><td><code>.</code></td><td>this folder</td></tr><tr><td><code>..</code></td><td>the folder above</td></tr><tr><td><code>~</code></td><td>your home folder</td></tr><tr><td><code>/</code></td><td>the top of the file system</td></tr></tbody></table></div>
+<h2 id="files-and-folders">Files and folders</h2>
+<div class="code runs" data-lang="bash"><div class="cb"><span>Shell</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-built_in">mkdir</span> <span class="hljs-attr">-p</span> <span class="hljs-keyword">case</span>/system <span class="hljs-keyword">case</span>/0
+<span class="hljs-built_in">cd</span> <span class="hljs-keyword">case</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;endTime 200;&quot;</span> &gt; system/controlDict
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;U inf 100&quot;</span> &gt; 0/U
+<span class="hljs-built_in">cp</span> <span class="hljs-attr">-r</span> 0 0.orig
+<span class="hljs-built_in">ls</span>
+<span class="hljs-built_in">cat</span> system/controlDict
+<span class="hljs-built_in">mv</span> system/controlDict system/controlDict.old
+<span class="hljs-built_in">ls</span> system
+<span class="hljs-built_in">pwd</span> | sed <span class="hljs-string">&#x27;s|.*/||&#x27;</span></code></pre><div class="out"><pre>0
+0.orig
+system
+endTime 200;
+controlDict.old
+case</pre></div></div>
+<div class="tw"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>pwd</code></td><td>print the current folder</td></tr><tr><td><code>ls -lah</code></td><td>list everything, with sizes a human can read</td></tr><tr><td><code>cd folder</code>, <code>cd ..</code>, <code>cd -</code></td><td>go in, go up, go back to the last place</td></tr><tr><td><code>mkdir -p a/b/c</code></td><td>make folders, including missing parents</td></tr><tr><td><code>cp file new</code>, <code>cp -r dir new</code></td><td>copy a file, copy a folder</td></tr><tr><td><code>mv old new</code></td><td>move or rename</td></tr><tr><td><code>rm file</code>, <code>rm -r dir</code></td><td>delete. There is no trash can</td></tr><tr><td><code>less file</code></td><td>page through a file: <code>/word</code> searches, <code>q</code> quits</td></tr><tr><td><code>du -sh *</code></td><td>how big each item is</td></tr><tr><td><code>df -h</code></td><td>how full the disk is</td></tr></tbody></table></div>
+<aside class="note warn"><b class="nt">Watch out</b><p><code>rm -r</code> does not ask and cannot be undone. Run <code>ls</code> with the same pattern first, and never put a space inside a path: <code>rm -r results /old</code> deletes two things, and the second one is an absolute path.</p>
+</aside>
+<h2 id="searching-text">Searching text</h2>
+<p>Solver logs are long text files. These four commands read them:</p>
+<div class="code runs" data-lang="bash"><div class="cb"><span>Shell</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-built_in">cat</span> &gt; log.txt &lt;&lt;<span class="hljs-string">&#x27;END&#x27;</span>
+Time = 1
+Solving <span class="hljs-keyword">for</span> Ux, Initial residual = 0.51
+Solving <span class="hljs-keyword">for</span> p, Initial residual = 0.92
+Time = 2
+Solving <span class="hljs-keyword">for</span> Ux, Initial residual = 0.11
+Solving <span class="hljs-keyword">for</span> p, Initial residual = 0.35
+END
+grep <span class="hljs-string">&quot;for p&quot;</span> log.txt
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;--- count&quot;</span>
+grep <span class="hljs-attr">-c</span> <span class="hljs-string">&quot;Time&quot;</span> log.txt
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;--- last residual&quot;</span>
+grep <span class="hljs-string">&quot;for p&quot;</span> log.txt | <span class="hljs-built_in">tail</span> <span class="hljs-attr">-n</span> 1 | awk <span class="hljs-string">&#x27;{print $NF}&#x27;</span></code></pre><div class="out"><pre>Solving for p, Initial residual = 0.92
+Solving for p, Initial residual = 0.35
+--- count
+2
+--- last residual
+0.35</pre></div></div>
+<ul>
+<li><code>grep pattern file</code> prints the matching lines. Add <code>-i</code> to ignore case, <code>-n</code> for line numbers, <code>-v</code> for lines that do <em>not</em> match, <code>-r</code> to search a folder, <code>-A 3</code> to show 3 lines after.</li>
+<li><code>head -n 5</code> and <code>tail -n 5</code> print the start and end. <code>tail -f log</code> keeps printing as the file grows, which is how you watch a run.</li>
+<li><code>awk &#39;{print $2}&#39;</code> prints the second column. <code>$NF</code> is the last one.</li>
+<li><code>sed &#39;s/old/new/g&#39; file</code> replaces text. With <code>-i</code> it changes the file itself.</li>
+</ul>
+<h2 id="pipes-and-redirection">Pipes and redirection</h2>
+<p>A <strong>pipe</strong> <code>|</code> sends the output of one program into the next. A <strong>redirect</strong> sends it to a file.</p>
+<div class="tw"><table><thead><tr><th>Syntax</th><th>Effect</th></tr></thead><tbody><tr><td><code>cmd &gt; file</code></td><td>write output to file, replacing it</td></tr><tr><td><code>cmd &gt;&gt; file</code></td><td>add to the end</td></tr><tr><td><code>cmd 2&gt; err</code></td><td>write only the errors</td></tr><tr><td><code>cmd &gt; log 2&gt;&amp;1</code></td><td>write both to <code>log</code></td></tr><tr><td><code>cmd1 &amp;&amp; cmd2</code></td><td>run the second only if the first worked</td></tr><tr><td><code>cmd | tee log</code></td><td>show it and save it</td></tr></tbody></table></div>
+<div class="code runs" data-lang="bash"><div class="cb"><span>Shell</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-built_in">printf</span> <span class="hljs-string">&quot;alpha,cl\n4,0.44\n0,0.01\n8,0.86\n&quot;</span> &gt; polar.csv
+<span class="hljs-built_in">tail</span> <span class="hljs-attr">-n</span> +2 polar.csv | <span class="hljs-built_in">sort</span> <span class="hljs-attr">-t</span>, <span class="hljs-attr">-k1</span> <span class="hljs-attr">-n</span> | <span class="hljs-built_in">cut</span> <span class="hljs-attr">-d</span>, <span class="hljs-attr">-f2</span> &gt; cl.txt
+<span class="hljs-built_in">cat</span> cl.txt
+<span class="hljs-built_in">wc</span> <span class="hljs-attr">-l</span> &lt; cl.txt</code></pre><div class="out"><pre>0.01
+0.44
+0.86
+3</pre></div></div>
+<h2 id="wildcards-variables-and-quotes">Wildcards, variables and quotes</h2>
+<p><code>*</code> matches anything, <code>?</code> one character. The <em>shell</em> expands them before the program starts. Variables are set with no spaces around <code>=</code> and read with a dollar sign.</p>
+<div class="code runs" data-lang="bash"><div class="cb"><span>Shell</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-built_in">touch</span> a1.dat a2.dat b1.dat
+<span class="hljs-built_in">echo</span> a*.dat
+MACH=6
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;Mach <span class="hljs-variable">$MACH</span>&quot;</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;Mach $MACH&#x27;</span>
+N=$(<span class="hljs-built_in">ls</span> *.dat | <span class="hljs-built_in">wc</span> <span class="hljs-attr">-l</span>)
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;there are <span class="hljs-variable">$N</span> files&quot;</span></code></pre><div class="out"><pre>a1.dat a2.dat
+Mach 6
+Mach $MACH
+there are 3 files</pre></div></div>
+<p>Double quotes keep spaces together and still expand variables. Single quotes keep everything literal. Quote <code>&quot;$file&quot;</code> whenever a name may contain a space.</p>
+<h2 id="running-programs-and-jobs">Running programs and jobs</h2>
+<p>The shell looks for programs in the folders listed in <code>PATH</code>. A program in the current folder needs <code>./</code> in front: <code>./Allrun</code>. It must also be executable: <code>chmod +x Allrun</code>.</p>
+<div class="tw"><table><thead><tr><th>Keys or command</th><th>Effect</th></tr></thead><tbody><tr><td>Ctrl+C</td><td>stop the running program</td></tr><tr><td>Ctrl+Z, then <code>bg</code></td><td>pause it, then continue in the background</td></tr><tr><td><code>cmd &amp;</code></td><td>start in the background</td></tr><tr><td><code>jobs</code>, <code>kill %1</code></td><td>list and stop background jobs</td></tr><tr><td><code>ps aux | grep SU2</code>, <code>kill PID</code></td><td>find and stop any process</td></tr><tr><td><code>nohup cmd &gt; log 2&gt;&amp;1 &amp;</code></td><td>keep running after you log out</td></tr><tr><td><code>top</code> or <code>htop</code></td><td>what is using the CPU</td></tr><tr><td>Tab, up arrow, Ctrl+R</td><td>complete a name, repeat, search history</td></tr></tbody></table></div>
+<p>Settings you want in every session go in <code>~/.bashrc</code>, for example <code>source /opt/openfoam/etc/bashrc</code> or <code>alias ll=&#39;ls -lah&#39;</code>. Run <code>source ~/.bashrc</code> to load changes.</p>
+<h2 id="remote-machines">Remote machines</h2>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>ssh user@cluster.example.edu
+scp cone.su2 user@cluster.example.edu:runs/
+rsync <span class="hljs-attr">-av</span> <span class="hljs-attr">--progress</span> user@cluster.example.edu:runs/cone/ ./cone/</code></pre></div>
+<p><code>rsync</code> copies only what changed, so it can resume a broken transfer. Use <code>tmux</code> on the remote machine: it keeps your session alive if the connection drops. <code>tmux</code> starts it, Ctrl+B then D leaves it running, and <code>tmux attach</code> returns.</p>
+<div class="lab" data-lab="shell" data-opts="{&quot;g&quot;:&quot;files&quot;}"></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="foundations/linux-shell#8b84f"></div>
+<div class="q" data-q="foundations/linux-shell#09291"></div>
+<div class="q" data-q="foundations/linux-shell#d1dc5"></div>
+<div class="q" data-q="foundations/linux-shell#293c8"></div>
+<div class="q" data-q="foundations/linux-shell#98ba2"></div>
+<div class="q" data-q="foundations/linux-shell#bc526"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><span></span><a class="next" href="../../learn/foundations/git.html"><span>Next lesson</span>Git and GitHub</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#why-the-shell">Why the shell</a></li><li><a href="#files-and-folders">Files and folders</a></li><li><a href="#searching-text">Searching text</a></li><li><a href="#pipes-and-redirection">Pipes and redirection</a></li><li><a href="#wildcards-variables-and-quotes">Wildcards, variables and quotes</a></li><li><a href="#running-programs-and-jobs">Running programs and jobs</a></li><li><a href="#remote-machines">Remote machines</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"foundations/linux-shell#8b84f","q":"Write the command that shows the last 20 lines of \u003ccode>log.simpleFoam\u003c/code> and keeps following it as it grows.","e":"\u003ccode>-f\u003c/code> means follow. Press Ctrl+C to stop following; the solver keeps running.","t":["tail -n 20 -f log.simpleFoam","tail -f -n 20 log.simpleFoam","tail -20f log.simpleFoam","tail -fn 20 log.simpleFoam","tail -fn20 log.simpleFoam"],"sh":1},{"id":"foundations/linux-shell#09291","q":"Write one command that prints how many lines of \u003ccode>log.txt\u003c/code> contain the word \u003ccode>FATAL\u003c/code>.","e":"\u003ccode>-c\u003c/code> counts matching lines, so there is no need to look at them.","t":["grep -c FATAL log.txt","grep -c \"FATAL\" log.txt","grep FATAL log.txt | wc -l","grep \"FATAL\" log.txt | wc -l"],"sh":1},{"id":"foundations/linux-shell#d1dc5","q":"Run \u003ccode>./solver\u003c/code> so that both its normal output and its errors go to \u003ccode>run.log\u003c/code>.","e":"\u003ccode>2&gt;&amp;1\u003c/code> sends errors (stream 2) to wherever normal output (stream 1) goes. It must come after the redirect to the file.","t":["./solver > run.log 2>&1","./solver &> run.log","./solver >run.log 2>&1"],"sh":1},{"id":"foundations/linux-shell#293c8","q":"Copy the folder \u003ccode>0\u003c/code> to \u003ccode>0.orig\u003c/code>.","e":"Without \u003ccode>-r\u003c/code>, \u003ccode>cp\u003c/code> refuses to copy a folder.","t":["cp -r 0 0.orig","cp -R 0 0.orig","cp -a 0 0.orig"],"sh":1},{"id":"foundations/linux-shell#98ba2","q":"Print the second column of a space-separated file \u003ccode>forces.dat\u003c/code> with \u003ccode>awk\u003c/code>.","e":"awk splits each line on spaces; the columns are numbered from 1 and \u003ccode>$0\u003c/code> is the whole line.","t":["awk '{print $2}' forces.dat","awk '{ print $2 }' forces.dat"],"sh":1},{"id":"foundations/linux-shell#bc526","q":"You type \u003ccode>Allrun\u003c/code> in a case folder and get &quot;command not found&quot;, though the file is there. What are the two likely reasons and fixes?","e":"","m":"The current folder is not in \u003ccode>PATH\u003c/code>, so it must be started as \u003ccode>./Allrun\u003c/code>. It may also lack execute permission, which gives &quot;Permission denied&quot; and is fixed with \u003ccode>chmod +x Allrun\u003c/code>.","r":["The shell only searches the folders in PATH, so you need \u003ccode>./Allrun\u003c/code>","The file must be executable: \u003ccode>chmod +x Allrun\u003c/code>"]}]</script>
+<script type="application/json" id="cdata">{}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+<script src="../../assets/js/plot.js"></script>
+<script src="../../assets/js/num.js"></script>
+<script src="../../assets/js/blocksim.js"></script>
+<script src="../../assets/js/shellsim.js"></script>
+<script src="../../assets/js/cases.js"></script>
+<script src="../../assets/js/labkit.js"></script>
+<script src="../../assets/js/labs/shell.js"></script>
+</body>
+</html>

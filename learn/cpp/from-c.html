@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From C to C++ | Learn Code</title>
+<meta name="description" content="Streams, strings, auto, namespaces and overloading. What C++ adds, and which C habits to drop.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="cpp/from-c">
+<p class="crumb"><a href="../../lessons.html#cpp">C++</a>, lesson 1 of 8</p>
+<h1>From C to C++</h1>
+<p class="lead">Streams, strings, auto, namespaces and overloading. What C++ adds, and which C habits to drop.</p>
+<p class="meta">About 30 minutes, 5 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="why-c">Why C++</h2>
+<p>OpenFOAM, SU2, Kokkos, deal.II and most game and flight-simulation engines are C++. It runs as fast as C, and its types can manage memory, check units and stand for matrices or fields.</p>
+<p>Nearly all C code compiles as C++. Good C++ looks different, though.</p>
+<div class="code runs" data-lang="cpp"><div class="cb"><span>C++</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iomanip&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cmath&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span>
+</span>{
+    std::string name = <span class="hljs-string">&quot;cone&quot;</span>;
+    name += <span class="hljs-string">&quot;_M6&quot;</span>;
+    <span class="hljs-type">double</span> M = <span class="hljs-number">6.0</span>;
+    std::cout &lt;&lt; name &lt;&lt; <span class="hljs-string">&quot; has &quot;</span> &lt;&lt; name.<span class="hljs-built_in">size</span>() &lt;&lt; <span class="hljs-string">&quot; characters\n&quot;</span>;
+    std::cout &lt;&lt; std::fixed &lt;&lt; std::<span class="hljs-built_in">setprecision</span>(<span class="hljs-number">3</span>)
+              &lt;&lt; <span class="hljs-string">&quot;beta = &quot;</span> &lt;&lt; std::<span class="hljs-built_in">sqrt</span>(M * M - <span class="hljs-number">1</span>) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}</code></pre><div class="out"><pre>cone_M6 has 7 characters
+beta = 5.916</pre></div></div>
+<div class="tw"><table><thead><tr><th>In C</th><th>In C++</th></tr></thead><tbody><tr><td><code>printf(&quot;%g\n&quot;, x)</code></td><td><code>std::cout &lt;&lt; x &lt;&lt; &#39;\n&#39;</code>, or <code>std::println</code> in C++23</td></tr><tr><td><code>scanf(&quot;%lf&quot;, &amp;x)</code></td><td><code>std::cin &gt;&gt; x</code></td></tr><tr><td><code>char s[64]</code>, <code>strcmp</code></td><td><code>std::string</code>, <code>==</code></td></tr><tr><td><code>malloc</code>, <code>free</code></td><td><code>std::vector</code></td></tr><tr><td><code>#define N 100</code></td><td><code>constexpr int N = 100;</code></td></tr><tr><td><code>NULL</code></td><td><code>nullptr</code></td></tr><tr><td><code>(double)n</code></td><td><code>static_cast&lt;double&gt;(n)</code> or <code>double(n)</code></td></tr><tr><td><code>&lt;math.h&gt;</code></td><td><code>&lt;cmath&gt;</code> and <code>std::sqrt</code></td></tr></tbody></table></div>
+<p><code>main</code> may leave out <code>return 0;</code>. Compile with <code>g++ -std=c++20 -Wall -Wextra -O2</code>.</p>
+<h2 id="namespaces">Namespaces</h2>
+<p>Names from the standard library live in <code>std::</code>. That stops your <code>vector</code> from clashing with theirs. <code>using std::cout;</code> brings in one name. Avoid <code>using namespace std;</code> in headers: it forces the choice on everyone who includes them. OpenFOAM keeps its names in <code>Foam::</code>.</p>
+<div class="code runs" data-lang="cpp"><div class="cb"><span>C++</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-keyword">namespace</span> gas {
+    <span class="hljs-keyword">constexpr</span> <span class="hljs-type">double</span> gamma = <span class="hljs-number">1.4</span>;
+    <span class="hljs-keyword">constexpr</span> <span class="hljs-type">double</span> R = <span class="hljs-number">287.05</span>;
+    <span class="hljs-function"><span class="hljs-type">double</span> <span class="hljs-title">pressure</span><span class="hljs-params">(<span class="hljs-type">double</span> rho, <span class="hljs-type">double</span> T)</span> </span>{ <span class="hljs-keyword">return</span> rho * R * T; }
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{ std::cout &lt;&lt; gas::<span class="hljs-built_in">pressure</span>(<span class="hljs-number">1.225</span>, <span class="hljs-number">288.15</span>) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>; }</code></pre><div class="out"><pre>101324</pre></div></div>
+<h2 id="auto-and-initialization">auto and initialization</h2>
+<p><code>auto</code> takes the type from the value: <code>auto n = cells.size();</code>. Use it when the type is obvious or very long.</p>
+<p>Braces initialize anything and refuse to lose information: <code>int n{3.7};</code> is an error, while <code>int n = 3.7;</code> silently gives 3.</p>
+<h2 id="overloading-and-default-arguments">Overloading and default arguments</h2>
+<p>Functions can share a name if their parameters differ:</p>
+<div class="code runs" data-lang="cpp"><div class="cb"><span>C++</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;complex&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">double</span> <span class="hljs-title">sq</span><span class="hljs-params">(<span class="hljs-type">double</span> x)</span> </span>{ <span class="hljs-keyword">return</span> x * x; }
+<span class="hljs-function">std::complex&lt;<span class="hljs-type">double</span>&gt; <span class="hljs-title">sq</span><span class="hljs-params">(std::complex&lt;<span class="hljs-type">double</span>&gt; z)</span> </span>{ <span class="hljs-keyword">return</span> z * z; }
+
+<span class="hljs-function"><span class="hljs-type">double</span> <span class="hljs-title">stagnation</span><span class="hljs-params">(<span class="hljs-type">double</span> T, <span class="hljs-type">double</span> M, <span class="hljs-type">double</span> gamma = <span class="hljs-number">1.4</span>)</span>
+</span>{
+    <span class="hljs-keyword">return</span> T * (<span class="hljs-number">1</span> + (gamma - <span class="hljs-number">1</span>) / <span class="hljs-number">2</span> * M * M);
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span>
+</span>{
+    std::cout &lt;&lt; <span class="hljs-built_in">sq</span>(<span class="hljs-number">3</span>) &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; <span class="hljs-built_in">sq</span>({<span class="hljs-number">0.0</span>, <span class="hljs-number">2.0</span>}) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+    std::cout &lt;&lt; <span class="hljs-built_in">stagnation</span>(<span class="hljs-number">50</span>, <span class="hljs-number">6</span>) &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; <span class="hljs-built_in">stagnation</span>(<span class="hljs-number">50</span>, <span class="hljs-number">6</span>, <span class="hljs-number">1.3</span>) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}</code></pre><div class="out"><pre>9 (-4,0)
+410 320</pre></div></div>
+<h2 id="strings-and-files">Strings and files</h2>
+<div class="code runs" data-lang="cpp"><div class="cb"><span>C++</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;fstream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;sstream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span>
+</span>{
+    std::<span class="hljs-built_in">ofstream</span>(<span class="hljs-string">&quot;polar.csv&quot;</span>) &lt;&lt; <span class="hljs-string">&quot;alpha,cl\n0,0.01\n4,0.45\n&quot;</span>;
+
+    <span class="hljs-function">std::ifstream <span class="hljs-title">in</span><span class="hljs-params">(<span class="hljs-string">&quot;polar.csv&quot;</span>)</span></span>;
+    <span class="hljs-keyword">if</span> (!in) { std::cerr &lt;&lt; <span class="hljs-string">&quot;cannot open polar.csv\n&quot;</span>; <span class="hljs-keyword">return</span> <span class="hljs-number">1</span>; }
+    std::string line;
+    std::<span class="hljs-built_in">getline</span>(in, line);                 <span class="hljs-comment">// header</span>
+    <span class="hljs-keyword">while</span> (std::<span class="hljs-built_in">getline</span>(in, line)) {
+        <span class="hljs-function">std::istringstream <span class="hljs-title">row</span><span class="hljs-params">(line)</span></span>;
+        <span class="hljs-type">double</span> a, cl;
+        <span class="hljs-type">char</span> comma;
+        row &gt;&gt; a &gt;&gt; comma &gt;&gt; cl;
+        std::cout &lt;&lt; <span class="hljs-string">&quot;alpha &quot;</span> &lt;&lt; a &lt;&lt; <span class="hljs-string">&quot;  cl &quot;</span> &lt;&lt; cl &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+    }
+}                                           <span class="hljs-comment">// the file closes itself here</span></code></pre><div class="out"><pre>alpha 0  cl 0.01
+alpha 4  cl 0.45</pre></div></div>
+<div class="chal" data-c="cpp/from-c!overload-kinetic" data-lang="cpp"><h3 id="overload-kinetic">Exercise: Overload kinetic</h3><p>Write two functions called <code>kinetic</code>. One takes <code>(double rho, double u)</code> and returns <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi>ρ</mi><msup><mi>u</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\tfrac12\rho u^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal">ρ</span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>. The other takes <code>(double rho, double u, double v)</code> and returns <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mi>ρ</mi><mo stretchy="false">(</mo><msup><mi>u</mi><mn>2</mn></msup><mo>+</mo><msup><mi>v</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\tfrac12\rho(u^2+v^2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal">ρ</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>.</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cassert&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">double</span> <span class="hljs-title">kinetic</span><span class="hljs-params">(<span class="hljs-type">double</span> rho, <span class="hljs-type">double</span> u)</span> </span>{ <span class="hljs-keyword">return</span> <span class="hljs-number">0.5</span> * rho * u * u; }
+
+<span class="hljs-function"><span class="hljs-type">double</span> <span class="hljs-title">kinetic</span><span class="hljs-params">(<span class="hljs-type">double</span> rho, <span class="hljs-type">double</span> u, <span class="hljs-type">double</span> v)</span>
+</span>{
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">kinetic</span>(rho, u) + <span class="hljs-built_in">kinetic</span>(rho, v);
+}</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="cpp/from-c#2fcaa"></div>
+<div class="q" data-q="cpp/from-c#601cf"></div>
+<div class="q" data-q="cpp/from-c#23e4b"></div>
+<div class="q" data-q="cpp/from-c#6d176"></div>
+<div class="q" data-q="cpp/from-c#70f09"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/c/project-heat.html"><span>Previous</span>&quot;Project: a heat-shield solver in C&quot;</a><a class="next" href="../../learn/cpp/references-vectors.html"><span>Next lesson</span>References and std::vector</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#why-c">Why C++</a></li><li><a href="#namespaces">Namespaces</a></li><li><a href="#auto-and-initialization">auto and initialization</a></li><li><a href="#overloading-and-default-arguments">Overloading and default arguments</a></li><li><a href="#strings-and-files">Strings and files</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"cpp/from-c#2fcaa","q":"Write one statement that prints the text \u003ccode>cd = \u003c/code>, the double \u003ccode>cd\u003c/code> and a new line (\u003ccode>&#39;\\n&#39;\u003c/code>) with \u003ccode>std::cout\u003c/code>.","e":"\u003ccode>std::endl\u003c/code> also flushes the buffer, which is slow inside loops.","t":["std::cout \u003c\u003c \"cd = \" \u003c\u003c cd \u003c\u003c '\\n';","std::cout \u003c\u003c \"cd = \" \u003c\u003c cd \u003c\u003c \"\\n\";","std::cout \u003c\u003c \"cd = \" \u003c\u003c cd \u003c\u003c std::endl;"],"sq":1},{"id":"cpp/from-c#601cf","q":"Declare a compile-time constant double \u003ccode>kappa\u003c/code> equal to 0.41.","e":"\u003ccode>constexpr\u003c/code> is a real typed constant, unlike \u003ccode>#define\u003c/code>.","t":["constexpr double kappa = 0.41;","constexpr double kappa{0.41};"],"sq":1},{"id":"cpp/from-c#23e4b","q":"Read the next line of the input stream \u003ccode>in\u003c/code> into the string \u003ccode>line\u003c/code>.","e":"It returns the stream, so \u003ccode>while (std::getline(in, line))\u003c/code> loops to the end of the file.","t":["std::getline(in, line);"],"sq":1},{"id":"cpp/from-c#6d176","q":"Convert the int \u003ccode>n\u003c/code> to double with a C++ cast. Write only the expression.","e":"The named cast is easy to search for.","t":["static_cast\u003cdouble>(n)","double(n)","double{n}"],"sq":1},{"id":"cpp/from-c#70f09","q":"What does \u003ccode>int n{2.9};\u003c/code> do?","e":"Brace initialization forbids conversions that lose information.","c":["Sets n to 2","Sets n to 3","Fails to compile"],"a":[2]}]</script>
+<script type="application/json" id="cdata">{"cpp/from-c!overload-kinetic":{"lang":"cpp","start":"#include \u003ccassert>\n#include \u003ciostream>\n\n// write both functions here","test":"int main()\n{\n    assert(kinetic(2.0, 3.0) == 9.0);\n    assert(kinetic(2.0, 3.0, 4.0) == 25.0);\n    std::cout \u003c\u003c \"both overloads work\\n\";\n}","expect":"both overloads work"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

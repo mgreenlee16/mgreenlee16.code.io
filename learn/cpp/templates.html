@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Templates | Learn Code</title>
+<meta name="description" content="Write a function or class once for any type, and let the compiler generate fast code for each.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="cpp/templates">
+<p class="crumb"><a href="../../lessons.html#cpp">C++</a>, lesson 4 of 8</p>
+<h1>Templates</h1>
+<p class="lead">Write a function or class once for any type, and let the compiler generate fast code for each.</p>
+<p class="meta">About 35 minutes, 5 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="function-templates">Function templates</h2>
+<div class="code runs" data-lang="cpp"><div class="cb"><span>C++</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;complex&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-keyword">template</span> &lt;<span class="hljs-keyword">typename</span> T&gt;
+<span class="hljs-function">T <span class="hljs-title">horner</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">double</span>* c, <span class="hljs-type">int</span> n, T x)</span>
+</span>{
+    T r = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = n - <span class="hljs-number">1</span>; i &gt;= <span class="hljs-number">0</span>; i--) r = r * x + c[i];
+    <span class="hljs-keyword">return</span> r;
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span>
+</span>{
+    <span class="hljs-type">double</span> c[] = {<span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">3</span>};                       <span class="hljs-comment">// 1 + 3x^2</span>
+    std::cout &lt;&lt; <span class="hljs-built_in">horner</span>(c, <span class="hljs-number">3</span>, <span class="hljs-number">2.0</span>) &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; <span class="hljs-built_in">horner</span>(c, <span class="hljs-number">3</span>, <span class="hljs-number">2.0f</span>) &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span>
+              &lt;&lt; <span class="hljs-built_in">horner</span>(c, <span class="hljs-number">3</span>, std::<span class="hljs-built_in">complex</span>&lt;<span class="hljs-type">double</span>&gt;(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>)) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}</code></pre><div class="out"><pre>13 13 (-2,0)</pre></div></div>
+<p>The compiler writes one version for each type you use. There is no cost at run time. The price is longer compile times and long error messages, and the code must normally sit in a header.</p>
+<h2 id="why-solvers-use-them">Why solvers use them</h2>
+<p><strong>Automatic differentiation</strong>: replace <code>double</code> with a type that carries a derivative, and the same solver computes gradients. SU2 builds its adjoint this way, with CoDiPack.</p>
+<div class="code runs" data-lang="cpp"><div class="cb"><span>C++</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cmath&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Dual</span> { <span class="hljs-type">double</span> v, d; };
+Dual <span class="hljs-keyword">operator</span>+(Dual a, Dual b) { <span class="hljs-keyword">return</span> {a.v + b.v, a.d + b.d}; }
+Dual <span class="hljs-keyword">operator</span>*(Dual a, Dual b) { <span class="hljs-keyword">return</span> {a.v * b.v, a.d * b.v + a.v * b.d}; }
+Dual <span class="hljs-keyword">operator</span>+(<span class="hljs-type">double</span> a, Dual b) { <span class="hljs-keyword">return</span> {a + b.v, b.d}; }
+Dual <span class="hljs-keyword">operator</span>*(<span class="hljs-type">double</span> a, Dual b) { <span class="hljs-keyword">return</span> {a * b.v, a * b.d}; }
+<span class="hljs-function">Dual <span class="hljs-title">pow</span><span class="hljs-params">(Dual a, <span class="hljs-type">double</span> n)</span> </span>{ <span class="hljs-keyword">return</span> {std::<span class="hljs-built_in">pow</span>(a.v, n), n * std::<span class="hljs-built_in">pow</span>(a.v, n - <span class="hljs-number">1</span>) * a.d}; }
+
+<span class="hljs-keyword">template</span> &lt;<span class="hljs-keyword">typename</span> T&gt;
+<span class="hljs-function">T <span class="hljs-title">p0_over_p</span><span class="hljs-params">(T M)</span>
+</span>{
+    <span class="hljs-keyword">using</span> std::pow;
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">pow</span>(<span class="hljs-number">1.0</span> + <span class="hljs-number">0.2</span> * M * M, <span class="hljs-number">3.5</span>);
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span>
+</span>{
+    std::cout &lt;&lt; <span class="hljs-built_in">p0_over_p</span>(<span class="hljs-number">2.0</span>) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+    Dual r = <span class="hljs-built_in">p0_over_p</span>(Dual{<span class="hljs-number">2.0</span>, <span class="hljs-number">1.0</span>});          <span class="hljs-comment">// seed dM/dM = 1</span>
+    std::cout &lt;&lt; r.v &lt;&lt; <span class="hljs-string">&quot;, derivative &quot;</span> &lt;&lt; r.d &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+    <span class="hljs-type">double</span> h = <span class="hljs-number">1e-6</span>;
+    std::cout &lt;&lt; <span class="hljs-string">&quot;check &quot;</span> &lt;&lt; (<span class="hljs-built_in">p0_over_p</span>(<span class="hljs-number">2</span> + h) - <span class="hljs-built_in">p0_over_p</span>(<span class="hljs-number">2</span> - h)) / (<span class="hljs-number">2</span> * h) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}</code></pre><div class="out"><pre>7.82445
+7.82445, derivative 12.1714
+check 12.1714</pre></div></div>
+<h2 id="class-templates">Class templates</h2>
+<div class="code runs" data-lang="cpp"><div class="cb"><span>C++</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;array&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-keyword">template</span> &lt;<span class="hljs-keyword">typename</span> T, <span class="hljs-type">int</span> N&gt;
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">State</span> {
+    std::array&lt;T, N&gt; q{};
+    T&amp; <span class="hljs-keyword">operator</span>[](<span class="hljs-type">int</span> i) { <span class="hljs-keyword">return</span> q[i]; }
+    <span class="hljs-type">const</span> T&amp; <span class="hljs-keyword">operator</span>[](<span class="hljs-type">int</span> i) <span class="hljs-type">const</span> { <span class="hljs-keyword">return</span> q[i]; }
+};
+
+<span class="hljs-keyword">template</span> &lt;<span class="hljs-keyword">typename</span> T, <span class="hljs-type">int</span> N&gt;
+State&lt;T, N&gt; <span class="hljs-keyword">operator</span>+(State&lt;T, N&gt; a, <span class="hljs-type">const</span> State&lt;T, N&gt;&amp; b)
+{
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; N; i++) a[i] += b[i];
+    <span class="hljs-keyword">return</span> a;
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span>
+</span>{
+    State&lt;<span class="hljs-type">double</span>, <span class="hljs-number">4</span>&gt; U{{<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>}}, V{{<span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>}};
+    <span class="hljs-keyword">auto</span> W = U + V;
+    std::cout &lt;&lt; W[<span class="hljs-number">0</span>] &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; W[<span class="hljs-number">3</span>] &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}</code></pre><div class="out"><pre>2 5</pre></div></div>
+<p><code>N</code> is a template parameter that is a number. The compiler knows it, so it can unroll the loop. <code>std::vector&lt;double&gt;</code>, <code>Eigen::Matrix&lt;double, 3, 3&gt;</code> and OpenFOAM&#39;s <code>GeometricField&lt;vector, fvPatchField, volMesh&gt;</code> (whose short name is <code>volVectorField</code>) are class templates.</p>
+<h2 id="concepts-and-if-constexpr">Concepts and if constexpr</h2>
+<p>C++20 <strong>concepts</strong> state what a type must support, so errors are readable:</p>
+<div class="code runs" data-lang="cpp"><div class="cb"><span>C++</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;concepts&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;type_traits&gt;</span></span>
+
+<span class="hljs-keyword">template</span> &lt;std::floating_point T&gt;
+<span class="hljs-function">T <span class="hljs-title">half</span><span class="hljs-params">(T x)</span> </span>{ <span class="hljs-keyword">return</span> x / <span class="hljs-number">2</span>; }
+
+<span class="hljs-keyword">template</span> &lt;<span class="hljs-keyword">typename</span> T&gt;
+<span class="hljs-function"><span class="hljs-type">const</span> <span class="hljs-type">char</span>* <span class="hljs-title">kind</span><span class="hljs-params">()</span>
+</span>{
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">constexpr</span> (std::is_same_v&lt;T, <span class="hljs-type">float</span>&gt;) <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;single&quot;</span>;
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;double or other&quot;</span>;
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span>
+</span>{
+    std::cout &lt;&lt; <span class="hljs-built_in">half</span>(<span class="hljs-number">3.0</span>) &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; <span class="hljs-built_in">kind</span>&lt;<span class="hljs-type">float</span>&gt;() &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+    <span class="hljs-comment">// half(3) would not compile: int is not a floating-point type</span>
+}</code></pre><div class="out"><pre>1.5 single</pre></div></div>
+<h2 id="policies-choosing-at-compile-time">Policies: choosing at compile time</h2>
+<p>Passing the flux scheme as a template parameter lets the compiler inline it into the loop. A virtual function cannot be inlined.</p>
+<div class="code runs" data-lang="cpp"><div class="cb"><span>C++</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Upwind</span>  { <span class="hljs-function"><span class="hljs-type">static</span> <span class="hljs-type">double</span> <span class="hljs-title">flux</span><span class="hljs-params">(<span class="hljs-type">double</span> l, <span class="hljs-type">double</span>)</span>   </span>{ <span class="hljs-keyword">return</span> l; } };
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Central</span> { <span class="hljs-function"><span class="hljs-type">static</span> <span class="hljs-type">double</span> <span class="hljs-title">flux</span><span class="hljs-params">(<span class="hljs-type">double</span> l, <span class="hljs-type">double</span> r)</span> </span>{ <span class="hljs-keyword">return</span> <span class="hljs-number">0.5</span> * (l + r); } };
+
+<span class="hljs-keyword">template</span> &lt;<span class="hljs-keyword">class</span> <span class="hljs-title class_">Scheme</span>&gt;
+<span class="hljs-function"><span class="hljs-type">double</span> <span class="hljs-title">face</span><span class="hljs-params">(<span class="hljs-type">double</span> l, <span class="hljs-type">double</span> r)</span> </span>{ <span class="hljs-keyword">return</span> Scheme::<span class="hljs-built_in">flux</span>(l, r); }
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{ std::cout &lt;&lt; <span class="hljs-built_in">face</span>&lt;Upwind&gt;(<span class="hljs-number">1</span>, <span class="hljs-number">3</span>) &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; <span class="hljs-built_in">face</span>&lt;Central&gt;(<span class="hljs-number">1</span>, <span class="hljs-number">3</span>) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>; }</code></pre><div class="out"><pre>1 2</pre></div></div>
+<div class="chal" data-c="cpp/templates!a-minmod-limiter-for-any-type" data-lang="cpp"><h3 id="a-minmod-limiter-for-any-type">Exercise: A minmod limiter for any type</h3><p>Write a function template <code>minmod(a, b)</code>: 0 if the signs differ, otherwise the argument with the smaller magnitude. It must work for <code>double</code> and <code>float</code>.</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cassert&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;type_traits&gt;</span></span>
+
+<span class="hljs-keyword">template</span> &lt;<span class="hljs-keyword">typename</span> T&gt;
+<span class="hljs-function">T <span class="hljs-title">minmod</span><span class="hljs-params">(T a, T b)</span>
+</span>{
+    <span class="hljs-keyword">if</span> (a * b &lt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="hljs-built_in">T</span>(<span class="hljs-number">0</span>);
+    <span class="hljs-keyword">if</span> (a &gt; <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> a &lt; b ? a : b;
+    <span class="hljs-keyword">return</span> a &gt; b ? a : b;
+}</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="cpp/templates#861cb"></div>
+<div class="q" data-q="cpp/templates#62845"></div>
+<div class="q" data-q="cpp/templates#be6a0"></div>
+<div class="q" data-q="cpp/templates#20a51"></div>
+<div class="q" data-q="cpp/templates#082d0"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/cpp/classes.html"><span>Previous</span>Classes and RAII</a><a class="next" href="../../learn/cpp/stl-lambdas.html"><span>Next lesson</span>Standard algorithms, containers and lambdas</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#function-templates">Function templates</a></li><li><a href="#why-solvers-use-them">Why solvers use them</a></li><li><a href="#class-templates">Class templates</a></li><li><a href="#concepts-and-if-constexpr">Concepts and if constexpr</a></li><li><a href="#policies-choosing-at-compile-time">Policies: choosing at compile time</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"cpp/templates#861cb","q":"Write the line that starts a template with one type parameter \u003ccode>T\u003c/code>.","e":"\u003ccode>typename\u003c/code> and \u003ccode>class\u003c/code> mean the same here.","t":["template \u003ctypename T>","template \u003cclass T>"],"sq":1},{"id":"cpp/templates#62845","q":"Declare a fixed array \u003ccode>U\u003c/code> of 5 doubles, all zero, with \u003ccode>std::array\u003c/code> and empty braces.","e":"The size is a template parameter, so it must be known at compile time.","t":["std::array\u003cdouble, 5> U{};","std::array\u003cdouble, 5> U = {};"],"sq":1},{"id":"cpp/templates#be6a0","q":"Write the call to the template \u003ccode>face\u003c/code> with \u003ccode>Upwind\u003c/code> as its template argument and \u003ccode>l\u003c/code> and \u003ccode>r\u003c/code> as function arguments.","e":"The compiler cannot guess \u003ccode>Scheme\u003c/code> from \u003ccode>l\u003c/code> and \u003ccode>r\u003c/code>, so you must name it.","t":["face\u003cUpwind>(l, r)"],"sq":1},{"id":"cpp/templates#20a51","q":"In the \u003ccode>Dual\u003c/code> example, what is the derivative part of \u003ccode>Dual{3, 1} * Dual{3, 1}\u003c/code>?","e":"The product rule: \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmn>1\u003c/mn>\u003cmo>⋅\u003c/mo>\u003cmn>3\u003c/mn>\u003cmo>+\u003c/mo>\u003cmn>3\u003c/mn>\u003cmo>⋅\u003c/mo>\u003cmn>1\u003c/mn>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">1\\cdot3 + 3\\cdot1\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">1\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">⋅\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.7278em;vertical-align:-0.0833em;\">\u003c/span>\u003cspan class=\"mord\">3\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">+\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">3\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">⋅\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">1\u003c/span>\u003c/span>\u003c/span>\u003c/span>, which is \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmi>d\u003c/mi>\u003cmo stretchy=\"false\">(\u003c/mo>\u003cmsup>\u003cmi>x\u003c/mi>\u003cmn>2\u003c/mn>\u003c/msup>\u003cmo stretchy=\"false\">)\u003c/mo>\u003cmi mathvariant=\"normal\">/\u003c/mi>\u003cmi>d\u003c/mi>\u003cmi>x\u003c/mi>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">d(x^2)/dx\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:1.0641em;vertical-align:-0.25em;\">\u003c/span>\u003cspan class=\"mord mathnormal\">d\u003c/span>\u003cspan class=\"mopen\">(\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord mathnormal\">x\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.8141em;\">\u003cspan style=\"top:-3.063em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mtight\">2\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003cspan class=\"mclose\">)\u003c/span>\u003cspan class=\"mord\">/\u003c/span>\u003cspan class=\"mord mathnormal\">d\u003c/span>\u003cspan class=\"mord mathnormal\">x\u003c/span>\u003c/span>\u003c/span>\u003c/span> at 3.","n":6,"tol":0,"u":""},{"id":"cpp/templates#082d0","q":"Where must the body of a function template normally be, and why?","e":"Otherwise you get &quot;undefined reference&quot; from the linker.","c":["In a .cpp file, because it is compiled once","In a header, because the compiler needs the body wherever a new type is used"],"a":[1]}]</script>
+<script type="application/json" id="cdata">{"cpp/templates!a-minmod-limiter-for-any-type":{"lang":"cpp","start":"#include \u003ccassert>\n#include \u003ciostream>\n#include \u003ctype_traits>\n\n// write minmod here","test":"int main()\n{\n    assert(minmod(1.0, 3.0) == 1.0);\n    assert(minmod(-4.0, -2.0) == -2.0);\n    assert(minmod(-1.0, 2.0) == 0.0);\n    static_assert(std::is_same_v\u003cdecltype(minmod(1.0f, 2.0f)), float>);\n    std::cout \u003c\u003c \"minmod works for both types\\n\";\n}","expect":"minmod works for both types"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

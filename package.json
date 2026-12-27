@@ -1,0 +1,29 @@
+{
+  "name": "learn-code",
+  "private": true,
+  "description": "Learn Code: interactive lessons on programming, CFD, FEA and GNC for aerospace engineers",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "record": "node scripts/record.js",
+    "test": "node tests/validate.js",
+    "browser": "node tests/browser.js"
+  },
+  "devDependencies": {
+    "@codemirror/lang-cpp": "^6.0.3",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/lang-rust": "^6.0.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/legacy-modes": "^6.5.5",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@fontsource/b612": "^6.0.0",
+    "@fontsource/b612-mono": "^6.0.0",
+    "@fontsource/jetbrains-mono": "^6.0.1",
+    "@lezer/highlight": "^1.2.5",
+    "codemirror": "^6.0.2",
+    "esbuild": "^0.28.2",
+    "highlight.js": "^11.13.0",
+    "katex": "^0.19.4",
+    "marked": "^18.4.4"
+  }
+}

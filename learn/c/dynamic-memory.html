@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic memory | Learn Code</title>
+<meta name="description" content="malloc, calloc, realloc and free, who owns what, and how to find leaks.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="c/dynamic-memory">
+<p class="crumb"><a href="../../lessons.html#c">C</a>, lesson 6 of 9</p>
+<h1>Dynamic memory</h1>
+<p class="lead">malloc, calloc, realloc and free, who owns what, and how to find leaks.</p>
+<p class="meta">About 35 minutes, 5 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="stack-and-heap">Stack and heap</h2>
+<p>Local variables live on the <strong>stack</strong>. They appear and vanish by themselves, but the stack is small. The <strong>heap</strong> is all the rest of memory. You ask for a block with <code>malloc</code> and must give it back with <code>free</code>.</p>
+<div class="code runs" data-lang="c"><div class="cb"><span>C</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdlib.h&gt;</span></span>
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span>
+{
+    <span class="hljs-type">int</span> n = <span class="hljs-number">1000</span>;
+    <span class="hljs-type">double</span> *x = <span class="hljs-built_in">malloc</span>(n * <span class="hljs-keyword">sizeof</span> *x);
+    <span class="hljs-keyword">if</span> (x == <span class="hljs-literal">NULL</span>) {
+        <span class="hljs-built_in">fprintf</span>(<span class="hljs-built_in">stderr</span>, <span class="hljs-string">&quot;out of memory\n&quot;</span>);
+        <span class="hljs-keyword">return</span> EXIT_FAILURE;
+    }
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++)
+        x[i] = i / (<span class="hljs-type">double</span>)(n - <span class="hljs-number">1</span>);
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%g to %g\n&quot;</span>, x[<span class="hljs-number">0</span>], x[n - <span class="hljs-number">1</span>]);
+    <span class="hljs-built_in">free</span>(x);
+    x = <span class="hljs-literal">NULL</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><div class="out"><pre>0 to 1</pre></div></div>
+<div class="tw"><table><thead><tr><th>Call</th><th>Gives you</th></tr></thead><tbody><tr><td><code>malloc(n * sizeof *p)</code></td><td><code>n</code> elements, contents undefined</td></tr><tr><td><code>calloc(n, sizeof *p)</code></td><td><code>n</code> elements, all zero</td></tr><tr><td><code>realloc(p, m * sizeof *p)</code></td><td>the same data in a block of a new size</td></tr><tr><td><code>free(p)</code></td><td>returns the block. <code>free(NULL)</code> is harmless</td></tr></tbody></table></div>
+<p>Write <code>sizeof *p</code>, not <code>sizeof(double)</code>: it stays right when the type changes. For big grids multiply in <code>size_t</code>: <code>(size_t)nx * ny * nz</code>.</p>
+<div class="lab" data-lab="memory" data-opts="{&quot;p&quot;:&quot;heap&quot;}"></div>
+<h2 id="growing-an-array">Growing an array</h2>
+<div class="code runs" data-lang="c"><div class="cb"><span>C</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdlib.h&gt;</span></span>
+
+<span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span> <span class="hljs-type">double</span> *data; <span class="hljs-type">size_t</span> n, cap; } Vec;
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">push</span><span class="hljs-params">(Vec *v, <span class="hljs-type">double</span> x)</span>
+{
+    <span class="hljs-keyword">if</span> (v-&gt;n == v-&gt;cap) {
+        <span class="hljs-type">size_t</span> cap = v-&gt;cap ? <span class="hljs-number">2</span> * v-&gt;cap : <span class="hljs-number">4</span>;
+        <span class="hljs-type">double</span> *p = <span class="hljs-built_in">realloc</span>(v-&gt;data, cap * <span class="hljs-keyword">sizeof</span> *p);
+        <span class="hljs-keyword">if</span> (!p) <span class="hljs-keyword">return</span> <span class="hljs-number">-1</span>;              <span class="hljs-comment">/* the old block is still valid */</span>
+        v-&gt;data = p;
+        v-&gt;cap = cap;
+    }
+    v-&gt;data[v-&gt;n++] = x;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span>
+{
+    Vec v = {<span class="hljs-number">0</span>};
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">10</span>; i++)
+        push(&amp;v, i * i);
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;n = %zu, capacity = %zu, last = %g\n&quot;</span>, v.n, v.cap, v.data[v.n - <span class="hljs-number">1</span>]);
+    <span class="hljs-built_in">free</span>(v.data);
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><div class="out"><pre>n = 10, capacity = 16, last = 81</pre></div></div>
+<p>Doubling the capacity makes <code>push</code> cheap on average. This is how <code>std::vector</code> and Python&#39;s <code>list</code> work. Never write <code>p = realloc(p, ...)</code>: if it fails you lose the only pointer to the old block.</p>
+<h2 id="rules-of-ownership">Rules of ownership</h2>
+<ol>
+<li>Every <code>malloc</code> has exactly one <code>free</code>.</li>
+<li>Decide who owns each block and say so in a comment: &quot;caller must free&quot;.</li>
+<li>Give each type a matching pair: <code>grid_create()</code> and <code>grid_destroy()</code>.</li>
+<li>After <code>free(p)</code>, set <code>p = NULL</code> if <code>p</code> lives on.</li>
+<li>When an error happens halfway, free what you already have. A <code>goto cleanup;</code> at the end of a function is accepted C style for this.</li>
+</ol>
+<div class="tw"><table><thead><tr><th>Bug</th><th>What happens</th></tr></thead><tbody><tr><td>Leak</td><td>memory grows until the job is killed</td></tr><tr><td>Use after free</td><td>random values, crashes far away</td></tr><tr><td>Double free</td><td>the allocator aborts</td></tr><tr><td>Writing past the end</td><td>corrupts a neighbor, crashes later in <code>free</code></td></tr></tbody></table></div>
+<h2 id="finding-leaks">Finding leaks</h2>
+<div class="code runs" data-lang="bash"><div class="cb"><span>Shell</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-built_in">cat</span> &gt; leak.c &lt;&lt;<span class="hljs-string">&#x27;END&#x27;</span>
+<span class="hljs-comment">#include &lt;stdlib.h&gt;</span>
+int main(void)
+{
+    double *u = malloc(100 * sizeof *u);
+    u[0] = 1;
+    u = malloc(50 * sizeof *u);   /* the first block is lost */
+    free(u);
+}
+END
+gcc <span class="hljs-attr">-g</span> <span class="hljs-attr">-fsanitize</span>=address leak.c <span class="hljs-attr">-o</span> leak 2&gt;/dev/null
+ASAN_OPTIONS=detect_leaks=1 ./leak 2&gt;&amp;1 | grep <span class="hljs-attr">-E</span> <span class="hljs-string">&quot;Direct leak|SUMMARY&quot;</span> | sed <span class="hljs-attr">-E</span> <span class="hljs-string">&#x27;s/==[0-9]+==//&#x27;</span> || <span class="hljs-literal">true</span></code></pre><div class="out"><pre>Direct leak of 800 byte(s) in 1 object(s) allocated from:
+SUMMARY: AddressSanitizer: 800 byte(s) leaked in 1 allocation(s).</pre></div></div>
+<p>Valgrind does the same without recompiling: <code>valgrind --leak-check=full ./prog</code>. It is about 20 times slower, and slower than AddressSanitizer.</p>
+<div class="chal" data-c="c/dynamic-memory!a-grid-type" data-lang="c"><h3 id="a-grid-type">Exercise: A grid type</h3><p>Write <code>Grid grid_create(int nx, int ny)</code> with every value zero, and <code>void grid_destroy(Grid *g)</code>, which frees the data and sets the pointer to <code>NULL</code>.</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdlib.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;assert.h&gt;</span></span>
+
+<span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span> <span class="hljs-type">int</span> nx, ny; <span class="hljs-type">double</span> *u; } Grid;
+
+Grid <span class="hljs-title function_">grid_create</span><span class="hljs-params">(<span class="hljs-type">int</span> nx, <span class="hljs-type">int</span> ny)</span>
+{
+    Grid g = {nx, ny, <span class="hljs-built_in">calloc</span>((<span class="hljs-type">size_t</span>)nx * ny, <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">double</span>))};
+    <span class="hljs-keyword">return</span> g;
+}
+
+<span class="hljs-type">void</span> <span class="hljs-title function_">grid_destroy</span><span class="hljs-params">(Grid *g)</span>
+{
+    <span class="hljs-built_in">free</span>(g-&gt;u);
+    g-&gt;u = <span class="hljs-literal">NULL</span>;
+}</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="c/dynamic-memory#74be5"></div>
+<div class="q" data-q="c/dynamic-memory#fd1df"></div>
+<div class="q" data-q="c/dynamic-memory#cf6d8"></div>
+<div class="q" data-q="c/dynamic-memory#0d0db"></div>
+<div class="q" data-q="c/dynamic-memory#0bfe8"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/c/arrays-strings.html"><span>Previous</span>Arrays, matrices and strings</a><a class="next" href="../../learn/c/structs-files.html"><span>Next lesson</span>Structs, files and command-line arguments</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#stack-and-heap">Stack and heap</a></li><li><a href="#growing-an-array">Growing an array</a></li><li><a href="#rules-of-ownership">Rules of ownership</a></li><li><a href="#finding-leaks">Finding leaks</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"c/dynamic-memory#74be5","q":"Declare a pointer \u003ccode>u\u003c/code> and allocate \u003ccode>n\u003c/code> doubles set to zero, in one statement, using \u003ccode>sizeof *u\u003c/code>.","e":"\u003ccode>calloc\u003c/code> takes the count and the size as two arguments and clears the memory.","t":["double *u = calloc(n, sizeof *u);","double *u = calloc(n, sizeof(*u));"],"sq":1},{"id":"c/dynamic-memory#fd1df","q":"Write the condition that tests whether \u003ccode>malloc\u003c/code> failed for the pointer \u003ccode>u\u003c/code>.","e":"On Linux very large requests may succeed and fail only when used, but always check.","t":["u == NULL","!u","NULL == u"],"sq":1},{"id":"c/dynamic-memory#cf6d8","q":"How many megabytes (10⁶ bytes) does a 1000 by 1000 grid with 4 doubles per point take?","e":"\u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmsup>\u003cmn>10\u003c/mn>\u003cmn>6\u003c/mn>\u003c/msup>\u003cmo>×\u003c/mo>\u003cmn>4\u003c/mn>\u003cmo>×\u003c/mo>\u003cmn>8\u003c/mn>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">10^6 \\times 4 \\times 8\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.8974em;vertical-align:-0.0833em;\">\u003c/span>\u003cspan class=\"mord\">1\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord\">0\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.8141em;\">\u003cspan style=\"top:-3.063em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mtight\">6\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">×\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.7278em;vertical-align:-0.0833em;\">\u003c/span>\u003cspan class=\"mord\">4\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">×\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">8\u003c/span>\u003c/span>\u003c/span>\u003c/span> bytes.","n":32,"tol":0.32,"u":"MB"},{"id":"c/dynamic-memory#0d0db","q":"Why is \u003ccode>p = realloc(p, new_size);\u003c/code> a mistake?","e":"","m":"If \u003ccode>realloc\u003c/code> fails it returns NULL and leaves the old block allocated. Assigning the result straight to \u003ccode>p\u003c/code> overwrites the only pointer to that block, so the data is lost and leaks. Store the result in a temporary, check it, then assign.","r":["\u003ccode>realloc\u003c/code> can return NULL","The old block is still allocated, and its only pointer has been overwritten","Use a temporary pointer first"]},{"id":"c/dynamic-memory#0bfe8","q":"After \u003ccode>free(p);\u003c/code> which statement protects you from using \u003ccode>p\u003c/code> by accident?","e":"Following NULL crashes right away, at the line that is wrong.","t":["p = NULL;"],"sq":1}]</script>
+<script type="application/json" id="cdata">{"c/dynamic-memory!a-grid-type":{"lang":"c","start":"#include \u003cstdio.h>\n#include \u003cstdlib.h>\n#include \u003cassert.h>\n\ntypedef struct { int nx, ny; double *u; } Grid;\n\n/* write grid_create and grid_destroy */","test":"int main(void)\n{\n    Grid g = grid_create(300, 200);\n    assert(g.u && g.nx == 300 && g.ny == 200);\n    double s = 0;\n    for (int k = 0; k \u003c 300 * 200; k++) s += g.u[k];\n    assert(s == 0);\n    g.u[299 * 200 + 199] = 1;\n    grid_destroy(&g);\n    assert(g.u == NULL);\n    grid_destroy(&g);       /* must be harmless the second time */\n    puts(\"grid works\");\n}","expect":"grid works"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+<script src="../../assets/js/plot.js"></script>
+<script src="../../assets/js/num.js"></script>
+<script src="../../assets/js/blocksim.js"></script>
+<script src="../../assets/js/shellsim.js"></script>
+<script src="../../assets/js/cases.js"></script>
+<script src="../../assets/js/labkit.js"></script>
+<script src="../../assets/js/labs/comp.js"></script>
+</body>
+</html>

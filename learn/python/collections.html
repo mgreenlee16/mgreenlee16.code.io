@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lists, dictionaries and comprehensions | Learn Code</title>
+<meta name="description" content="The built-in containers, how to choose between them, and compact ways to build them.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="python/collections">
+<p class="crumb"><a href="../../lessons.html#python">Python</a>, lesson 2 of 8</p>
+<h1>Lists, dictionaries and comprehensions</h1>
+<p class="lead">The built-in containers, how to choose between them, and compact ways to build them.</p>
+<p class="meta">About 35 minutes, 6 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="the-four-containers">The four containers</h2>
+<div class="tw"><table><thead><tr><th>Type</th><th>Written</th><th>Ordered</th><th>Can change</th><th>Use for</th></tr></thead><tbody><tr><td>list</td><td><code>[1, 2]</code></td><td>yes</td><td>yes</td><td>a sequence</td></tr><tr><td>tuple</td><td><code>(1, 2)</code></td><td>yes</td><td>no</td><td>a fixed record, several return values</td></tr><tr><td>dict</td><td><code>{&quot;M&quot;: 6}</code></td><td>by insertion</td><td>yes</td><td>look up by name</td></tr><tr><td>set</td><td><code>{1, 2}</code></td><td>no</td><td>yes</td><td>unique items, membership</td></tr></tbody></table></div>
+<h2 id="lists-and-slices">Lists and slices</h2>
+<div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code>res = [<span class="hljs-number">0.5</span>, <span class="hljs-number">0.1</span>, <span class="hljs-number">0.02</span>]
+res.<span class="hljs-title function_ invoke__">append</span>(<span class="hljs-number">0.004</span>)
+<span class="hljs-built_in">print</span>(res[<span class="hljs-number">0</span>], res[-<span class="hljs-number">1</span>], <span class="hljs-built_in">len</span>(res))
+<span class="hljs-built_in">print</span>(res[<span class="hljs-number">1</span>:<span class="hljs-number">3</span>], res[::-<span class="hljs-number">1</span>])
+res[<span class="hljs-number">0</span>] = <span class="hljs-number">1.0</span>
+res.<span class="hljs-title function_ invoke__">extend</span>([<span class="hljs-number">1e-3</span>, <span class="hljs-number">2e-4</span>])
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">sorted</span>(res), <span class="hljs-built_in">max</span>(res), <span class="hljs-number">0.1</span> <span class="hljs-keyword">in</span> res)
+last = res.<span class="hljs-title function_ invoke__">pop</span>()
+<span class="hljs-built_in">print</span>(last, res)</code></pre><div class="out" hidden><pre></pre></div></div>
+<p>A slice <code>a[start:stop:step]</code> includes <code>start</code> and leaves out <code>stop</code>. Any part may be missing. Negative indices count from the end.</p>
+<aside class="note warn"><b class="nt">Watch out</b><p><code>b = a</code> does not copy a list. Both names refer to the same one, so changing <code>b</code> changes <code>a</code>. Copy with <code>b = a.copy()</code> or <code>a[:]</code>, and nested lists with <code>copy.deepcopy(a)</code>.</p>
+</aside>
+<h2 id="dictionaries">Dictionaries</h2>
+<div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code>cfg = {<span class="hljs-string">&quot;MACH_NUMBER&quot;</span>: <span class="hljs-number">6.0</span>, <span class="hljs-string">&quot;AOA&quot;</span>: <span class="hljs-number">0.0</span>}
+cfg[<span class="hljs-string">&quot;CFL_NUMBER&quot;</span>] = <span class="hljs-number">5</span>
+<span class="hljs-built_in">print</span>(cfg[<span class="hljs-string">&quot;MACH_NUMBER&quot;</span>], cfg.<span class="hljs-title function_ invoke__">get</span>(<span class="hljs-string">&quot;REYNOLDS&quot;</span>, <span class="hljs-string">&quot;not set&quot;</span>))
+<span class="hljs-keyword">for</span> key, value <span class="hljs-keyword">in</span> cfg.<span class="hljs-title function_ invoke__">items</span>():
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{key}</span>= <span class="hljs-subst">{value}</span>&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;AOA&quot;</span> <span class="hljs-keyword">in</span> cfg, <span class="hljs-built_in">list</span>(cfg))
+runs = {(<span class="hljs-number">6</span>, <span class="hljs-number">0</span>): <span class="hljs-number">0.012</span>, (<span class="hljs-number">6</span>, <span class="hljs-number">2</span>): <span class="hljs-number">0.015</span>}         <span class="hljs-comment"># tuples can be keys</span>
+<span class="hljs-built_in">print</span>(runs[<span class="hljs-number">6</span>, <span class="hljs-number">2</span>])
+merged = cfg | {<span class="hljs-string">&quot;AOA&quot;</span>: <span class="hljs-number">2.0</span>}
+<span class="hljs-built_in">print</span>(merged[<span class="hljs-string">&quot;AOA&quot;</span>], cfg[<span class="hljs-string">&quot;AOA&quot;</span>])</code></pre><div class="out" hidden><pre></pre></div></div>
+<p><code>cfg[&quot;TYPO&quot;]</code> raises <code>KeyError</code>. <code>get</code> returns a default instead.</p>
+<h2 id="comprehensions">Comprehensions</h2>
+<div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code>machs = [<span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">6</span>, <span class="hljs-number">8</span>]
+<span class="hljs-built_in">print</span>([<span class="hljs-number">1</span> + <span class="hljs-number">0.2</span>*M**<span class="hljs-number">2</span> <span class="hljs-keyword">for</span> M <span class="hljs-keyword">in</span> machs])
+<span class="hljs-built_in">print</span>([M <span class="hljs-keyword">for</span> M <span class="hljs-keyword">in</span> machs <span class="hljs-keyword">if</span> M &gt; <span class="hljs-number">5</span>])
+<span class="hljs-built_in">print</span>({M: <span class="hljs-built_in">round</span>(<span class="hljs-number">1</span> + <span class="hljs-number">0.2</span>*M**<span class="hljs-number">2</span>, <span class="hljs-number">1</span>) <span class="hljs-keyword">for</span> M <span class="hljs-keyword">in</span> machs})
+total = <span class="hljs-built_in">sum</span>(x*x <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1000</span>))         <span class="hljs-comment"># a generator: no list is built</span>
+<span class="hljs-built_in">print</span>(total)
+grid = [(i, j) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">2</span>) <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">3</span>)]
+<span class="hljs-built_in">print</span>(grid)</code></pre><div class="out" hidden><pre></pre></div></div>
+<p>Read one from the middle: <em>for</em> each item, <em>if</em> it passes, take the <em>expression</em>. If it does not fit on a line, write a loop.</p>
+<h2 id="unpacking-and-useful-tools">Unpacking and useful tools</h2>
+<div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> Counter, defaultdict, namedtuple
+<span class="hljs-keyword">from</span> itertools <span class="hljs-keyword">import</span> product
+
+first, *rest = [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>]
+<span class="hljs-built_in">print</span>(first, rest)
+
+Run = namedtuple(<span class="hljs-string">&quot;Run&quot;</span>, <span class="hljs-string">&quot;mach aoa cd&quot;</span>)
+r = Run(<span class="hljs-number">6</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0.012</span>)
+<span class="hljs-built_in">print</span>(r.<span class="hljs-property">mach</span>, r)
+
+faces = defaultdict(<span class="hljs-built_in">list</span>)
+<span class="hljs-keyword">for</span> cell, f <span class="hljs-keyword">in</span> [(<span class="hljs-number">0</span>, <span class="hljs-string">&quot;a&quot;</span>), (<span class="hljs-number">1</span>, <span class="hljs-string">&quot;a&quot;</span>), (<span class="hljs-number">1</span>, <span class="hljs-string">&quot;b&quot;</span>)]:
+    faces[f].<span class="hljs-title function_ invoke__">append</span>(cell)
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">dict</span>(faces))
+<span class="hljs-built_in">print</span>(Counter(<span class="hljs-string">&quot;AACGTA&quot;</span>).<span class="hljs-title function_ invoke__">most_common</span>(<span class="hljs-number">1</span>))
+<span class="hljs-built_in">print</span>([<span class="hljs-string">f&quot;M<span class="hljs-subst">{m}</span>_A<span class="hljs-subst">{a}</span>&quot;</span> <span class="hljs-keyword">for</span> m, a <span class="hljs-keyword">in</span> product([<span class="hljs-number">4</span>, <span class="hljs-number">6</span>], [<span class="hljs-number">0</span>, <span class="hljs-number">2</span>])])</code></pre><div class="out" hidden><pre></pre></div></div>
+<p><code>sorted(runs, key=lambda r: r.cd)</code> sorts by any rule. <code>zip(*rows)</code> turns rows into columns.</p>
+<h2 id="speed">Speed</h2>
+<p><code>x in some_list</code> scans the whole list. <code>x in some_set</code> takes the same time whatever the size. For numbers, use NumPy arrays, not lists.</p>
+<div class="chal" data-c="python/collections!parse-an-su2-config" data-lang="python"><h3 id="parse-an-su2-config">Exercise: Parse an SU2 config</h3><p>Write <code>parse(text)</code>, which turns config text into a dictionary. Skip blank lines and lines that start with <code>%</code>. Keys and values are stripped strings, except that values that are valid numbers become floats.</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-keyword">def</span> <span class="hljs-title function_">parse</span>(<span class="hljs-params">text</span>):
+    cfg = {}
+    <span class="hljs-keyword">for</span> line <span class="hljs-keyword">in</span> text.<span class="hljs-title function_ invoke__">splitlines</span>():
+        line = line.<span class="hljs-title function_ invoke__">strip</span>()
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> line <span class="hljs-keyword">or</span> line.<span class="hljs-title function_ invoke__">startswith</span>(<span class="hljs-string">&quot;%&quot;</span>):
+            <span class="hljs-keyword">continue</span>
+        key, value = line.<span class="hljs-title function_ invoke__">split</span>(<span class="hljs-string">&quot;=&quot;</span>, <span class="hljs-number">1</span>)
+        value = value.<span class="hljs-title function_ invoke__">strip</span>()
+        <span class="hljs-keyword">try</span>:
+            value = <span class="hljs-built_in">float</span>(value)
+        <span class="hljs-keyword">except</span> ValueError:
+            <span class="hljs-keyword">pass</span>
+        cfg[key.<span class="hljs-title function_ invoke__">strip</span>()] = value
+    <span class="hljs-keyword">return</span> cfg</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="python/collections#35990"></div>
+<div class="q" data-q="python/collections#97e85"></div>
+<div class="q" data-q="python/collections#09675"></div>
+<div class="q" data-q="python/collections#8d79d"></div>
+<div class="q" data-q="python/collections#e3b9a"></div>
+<div class="q" data-q="python/collections#efe02"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/python/basics.html"><span>Previous</span>Python basics</a><a class="next" href="../../learn/python/numpy.html"><span>Next lesson</span>NumPy</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#the-four-containers">The four containers</a></li><li><a href="#lists-and-slices">Lists and slices</a></li><li><a href="#dictionaries">Dictionaries</a></li><li><a href="#comprehensions">Comprehensions</a></li><li><a href="#unpacking-and-useful-tools">Unpacking and useful tools</a></li><li><a href="#speed">Speed</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"python/collections#35990","q":"Write a list comprehension that converts every string \u003ccode>s\u003c/code> in the list \u003ccode>words\u003c/code> to a float.","e":"\u003ccode>list(map(float, words))\u003c/code> does the same.","t":["[float(s) for s in words]"]},{"id":"python/collections#97e85","q":"Write the slice of \u003ccode>x\u003c/code> that leaves out the first and the last element.","e":"These are the interior points of a grid.","t":["x[1:-1]"]},{"id":"python/collections#09675","q":"Get the value of \u003ccode>&quot;AOA&quot;\u003c/code> from the dictionary \u003ccode>cfg\u003c/code>, or 0 if it is missing, without raising an error.","e":"Plain \u003ccode>cfg[&quot;AOA&quot;]\u003c/code> would raise \u003ccode>KeyError\u003c/code>.","t":["cfg.get(\"AOA\", 0)","cfg.get(\"AOA\", 0.0)"]},{"id":"python/collections#8d79d","q":"Write the header of a loop over the keys \u003ccode>k\u003c/code> and values \u003ccode>v\u003c/code> of the dictionary \u003ccode>cfg\u003c/code>.","e":"Looping over \u003ccode>cfg\u003c/code> itself gives only the keys.","t":["for k, v in cfg.items():","for (k, v) in cfg.items():"]},{"id":"python/collections#e3b9a","q":"\u003cp>What does this print?\u003c/p>\n\u003cdiv class=\"code\">\u003cdiv class=\"cb\">\u003cspan>Python\u003c/span>\u003cbutton class=\"cp\" type=\"button\">Copy\u003c/button>\u003c/div>\u003cpre>\u003ccode>a = [\u003cspan class=\"hljs-number\">1\u003c/span>, \u003cspan class=\"hljs-number\">2\u003c/span>, \u003cspan class=\"hljs-number\">3\u003c/span>]\nb = a\nb.\u003cspan class=\"hljs-title function_ invoke__\">append\u003c/span>(\u003cspan class=\"hljs-number\">4\u003c/span>)\n\u003cspan class=\"hljs-built_in\">print\u003c/span>(\u003cspan class=\"hljs-built_in\">len\u003c/span>(a))\u003c/code>\u003c/pre>\u003c/div>\n","e":"\u003ccode>b = a\u003c/code> makes a second name, not a copy.","n":4,"tol":0,"u":""},{"id":"python/collections#efe02","q":"Sort the list of dictionaries \u003ccode>runs\u003c/code> by the value under \u003ccode>&quot;cd&quot;\u003c/code>, smallest first, giving a new list. Use a lambda with parameter \u003ccode>r\u003c/code>.","e":"\u003ccode>runs.sort(key=...)\u003c/code> sorts in place instead.","t":["sorted(runs, key=lambda r: r[\"cd\"])"]}]</script>
+<script type="application/json" id="cdata">{"python/collections!parse-an-su2-config":{"lang":"python","start":"def parse(text):\n    cfg = {}\n    for line in text.splitlines():\n        pass\n    return cfg","test":"t = \"\"\"% a comment\nMACH_NUMBER= 6.0\n\nSOLVER= RANS\nMARKER_FAR= ( farfield )\nCFL_NUMBER=5\n\"\"\"\nc = parse(t)\nassert c.get(\"MACH_NUMBER\") == 6.0 and isinstance(c[\"MACH_NUMBER\"], float), \"numbers become floats\"\nassert c[\"SOLVER\"] == \"RANS\", \"text stays text\"\nassert c[\"MARKER_FAR\"] == \"( farfield )\"\nassert c[\"CFL_NUMBER\"] == 5.0\nassert len(c) == 4, \"comments and blank lines are skipped\"\nprint(\"config parsed\")","expect":""}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standard algorithms, containers and lambdas | Learn Code</title>
+<meta name="description" content="Sort, search, transform and reduce without writing loops, and pass small functions around.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="cpp/stl-lambdas">
+<p class="crumb"><a href="../../lessons.html#cpp">C++</a>, lesson 5 of 8</p>
+<h1>Standard algorithms, containers and lambdas</h1>
+<p class="lead">Sort, search, transform and reduce without writing loops, and pass small functions around.</p>
+<p class="meta">About 35 minutes, 5 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="lambdas">Lambdas</h2>
+<p>A lambda is a function written where you need it. The square brackets say which outside variables it may use.</p>
+<div class="code runs" data-lang="cpp"><div class="cb"><span>C++</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span>
+</span>{
+    <span class="hljs-type">double</span> limit = <span class="hljs-number">3</span>;
+    <span class="hljs-keyword">auto</span> big = [limit](<span class="hljs-type">double</span> x) { <span class="hljs-keyword">return</span> x &gt; limit; };
+    std::vector&lt;<span class="hljs-type">double</span>&gt; v{<span class="hljs-number">1</span>, <span class="hljs-number">5</span>, <span class="hljs-number">2</span>, <span class="hljs-number">8</span>};
+    std::cout &lt;&lt; std::<span class="hljs-built_in">count_if</span>(v.<span class="hljs-built_in">begin</span>(), v.<span class="hljs-built_in">end</span>(), big) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+
+    <span class="hljs-type">double</span> total = <span class="hljs-number">0</span>;
+    std::<span class="hljs-built_in">for_each</span>(v.<span class="hljs-built_in">begin</span>(), v.<span class="hljs-built_in">end</span>(), [&amp;total](<span class="hljs-type">double</span> x) { total += x; });
+    std::cout &lt;&lt; total &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}</code></pre><div class="out"><pre>2
+16</pre></div></div>
+<div class="tw"><table><thead><tr><th>Capture</th><th>Meaning</th></tr></thead><tbody><tr><td><code>[]</code></td><td>nothing</td></tr><tr><td><code>[x]</code></td><td>a copy of <code>x</code></td></tr><tr><td><code>[&amp;x]</code></td><td>a reference to <code>x</code></td></tr><tr><td><code>[=]</code>, <code>[&amp;]</code></td><td>everything used, by copy or by reference</td></tr><tr><td><code>[this]</code></td><td>the members of the current object</td></tr></tbody></table></div>
+<p>A lambda that captures by reference must not outlive the variable.</p>
+<h2 id="algorithms">Algorithms</h2>
+<div class="code runs" data-lang="cpp"><div class="cb"><span>C++</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;numeric&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span>
+</span>{
+    std::vector&lt;<span class="hljs-type">double</span>&gt; x{<span class="hljs-number">3</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>}, y{<span class="hljs-number">10</span>, <span class="hljs-number">20</span>, <span class="hljs-number">30</span>};
+
+    std::cout &lt;&lt; <span class="hljs-string">&quot;dot &quot;</span> &lt;&lt; std::<span class="hljs-built_in">inner_product</span>(x.<span class="hljs-built_in">begin</span>(), x.<span class="hljs-built_in">end</span>(), y.<span class="hljs-built_in">begin</span>(), <span class="hljs-number">0.0</span>) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+    std::cout &lt;&lt; <span class="hljs-string">&quot;sum &quot;</span> &lt;&lt; std::<span class="hljs-built_in">accumulate</span>(x.<span class="hljs-built_in">begin</span>(), x.<span class="hljs-built_in">end</span>(), <span class="hljs-number">0.0</span>) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+    std::cout &lt;&lt; <span class="hljs-string">&quot;max &quot;</span> &lt;&lt; *std::<span class="hljs-built_in">max_element</span>(x.<span class="hljs-built_in">begin</span>(), x.<span class="hljs-built_in">end</span>()) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+
+    <span class="hljs-function">std::vector&lt;<span class="hljs-type">int</span>&gt; <span class="hljs-title">id</span><span class="hljs-params">(x.size())</span></span>;
+    std::<span class="hljs-built_in">iota</span>(id.<span class="hljs-built_in">begin</span>(), id.<span class="hljs-built_in">end</span>(), <span class="hljs-number">0</span>);                       <span class="hljs-comment">// 0 1 2</span>
+    std::ranges::<span class="hljs-built_in">sort</span>(id, [&amp;](<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b) { <span class="hljs-keyword">return</span> x[a] &lt; x[b]; });
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i : id) std::cout &lt;&lt; x[i] &lt;&lt; <span class="hljs-string">&#x27;:&#x27;</span> &lt;&lt; y[i] &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span>;
+    std::cout &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+
+    std::<span class="hljs-built_in">transform</span>(x.<span class="hljs-built_in">begin</span>(), x.<span class="hljs-built_in">end</span>(), x.<span class="hljs-built_in">begin</span>(), [](<span class="hljs-type">double</span> t) { <span class="hljs-keyword">return</span> t * t; });
+    std::<span class="hljs-built_in">erase_if</span>(x, [](<span class="hljs-type">double</span> t) { <span class="hljs-keyword">return</span> t &gt; <span class="hljs-number">5</span>; });         <span class="hljs-comment">// C++20</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">double</span> t : x) std::cout &lt;&lt; t &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span>;
+    std::cout &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}</code></pre><div class="out"><pre>dot 110
+sum 6
+max 3
+1:20 2:30 3:10 
+1 4</pre></div></div>
+<aside class="note warn"><b class="nt">Watch out</b><p><code>std::accumulate(v.begin(), v.end(), 0)</code> adds in <strong>int</strong>, because the starting value is an int. Write <code>0.0</code>.</p>
+</aside>
+<p>With C++20 ranges you can pass the container itself: <code>std::ranges::sort(v);</code>. Adding <code>std::execution::par</code> as a first argument to many algorithms runs them in parallel.</p>
+<h2 id="containers">Containers</h2>
+<div class="code runs" data-lang="cpp"><div class="cb"><span>C++</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;map&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;set&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;unordered_map&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span>
+</span>{
+    std::map&lt;std::string, <span class="hljs-type">double</span>&gt; cfg{{<span class="hljs-string">&quot;MACH&quot;</span>, <span class="hljs-number">6.0</span>}, {<span class="hljs-string">&quot;AOA&quot;</span>, <span class="hljs-number">0.0</span>}};
+    cfg[<span class="hljs-string">&quot;CFL&quot;</span>] = <span class="hljs-number">2</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">const</span> <span class="hljs-keyword">auto</span>&amp; [key, value] : cfg)          <span class="hljs-comment">// structured binding</span>
+        std::cout &lt;&lt; key &lt;&lt; <span class="hljs-string">&quot; = &quot;</span> &lt;&lt; value &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+    <span class="hljs-keyword">if</span> (<span class="hljs-keyword">auto</span> it = cfg.<span class="hljs-built_in">find</span>(<span class="hljs-string">&quot;MACH&quot;</span>); it != cfg.<span class="hljs-built_in">end</span>())
+        std::cout &lt;&lt; <span class="hljs-string">&quot;found &quot;</span> &lt;&lt; it-&gt;second &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; cfg.<span class="hljs-built_in">contains</span>(<span class="hljs-string">&quot;REYNOLDS&quot;</span>) &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+
+    std::unordered_map&lt;<span class="hljs-type">long</span>, <span class="hljs-type">int</span>&gt; face_of_edge;   <span class="hljs-comment">// faster, no order</span>
+    face_of_edge[<span class="hljs-number">42</span>] = <span class="hljs-number">7</span>;
+    std::set&lt;<span class="hljs-type">int</span>&gt; ids{<span class="hljs-number">3</span>, <span class="hljs-number">1</span>, <span class="hljs-number">3</span>, <span class="hljs-number">2</span>};
+    std::cout &lt;&lt; ids.<span class="hljs-built_in">size</span>() &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;
+}</code></pre><div class="out"><pre>AOA = 0
+CFL = 2
+MACH = 6
+found 6
+false
+3</pre></div></div>
+<div class="tw"><table><thead><tr><th>Need</th><th>Container</th></tr></thead><tbody><tr><td>almost anything</td><td><code>std::vector</code></td></tr><tr><td>fixed small size</td><td><code>std::array</code></td></tr><tr><td>look up by key</td><td><code>std::unordered_map</code></td></tr><tr><td>keys in order</td><td><code>std::map</code></td></tr><tr><td>unique values</td><td><code>std::set</code>, or sort a vector and use <code>std::unique</code></td></tr><tr><td>a value that may be missing</td><td><code>std::optional&lt;T&gt;</code></td></tr><tr><td>one of several types</td><td><code>std::variant&lt;A, B&gt;</code></td></tr></tbody></table></div>
+<p><code>cfg[&quot;TYPO&quot;]</code> <em>creates</em> the key with value 0. Use <code>find</code>, <code>contains</code> or <code>at</code> when you only want to look.</p>
+<div class="chal" data-c="cpp/stl-lambdas!sort-a-polar" data-lang="cpp"><h3 id="sort-a-polar">Exercise: Sort a polar</h3><p>Given a vector of <code>Point {double alpha, cl;}</code>, write <code>best(v)</code>, which returns the <code>alpha</code> of the largest <code>cl</code>, and <code>by_alpha(v)</code>, which sorts the vector in place by <code>alpha</code>. Use standard algorithms and lambdas.</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cassert&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Point</span> { <span class="hljs-type">double</span> alpha, cl; };
+
+<span class="hljs-function"><span class="hljs-type">double</span> <span class="hljs-title">best</span><span class="hljs-params">(<span class="hljs-type">const</span> std::vector&lt;Point&gt;&amp; v)</span>
+</span>{
+    <span class="hljs-keyword">return</span> std::<span class="hljs-built_in">max_element</span>(v.<span class="hljs-built_in">begin</span>(), v.<span class="hljs-built_in">end</span>(),
+        [](<span class="hljs-type">const</span> Point&amp; a, <span class="hljs-type">const</span> Point&amp; b) { <span class="hljs-keyword">return</span> a.cl &lt; b.cl; })-&gt;alpha;
+}
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">by_alpha</span><span class="hljs-params">(std::vector&lt;Point&gt;&amp; v)</span>
+</span>{
+    std::<span class="hljs-built_in">sort</span>(v.<span class="hljs-built_in">begin</span>(), v.<span class="hljs-built_in">end</span>(),
+        [](<span class="hljs-type">const</span> Point&amp; a, <span class="hljs-type">const</span> Point&amp; b) { <span class="hljs-keyword">return</span> a.alpha &lt; b.alpha; });
+}</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="cpp/stl-lambdas#47672"></div>
+<div class="q" data-q="cpp/stl-lambdas#3cc35"></div>
+<div class="q" data-q="cpp/stl-lambdas#82ad5"></div>
+<div class="q" data-q="cpp/stl-lambdas#94ea2"></div>
+<div class="q" data-q="cpp/stl-lambdas#b04ea"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/cpp/templates.html"><span>Previous</span>Templates</a><a class="next" href="../../learn/cpp/smart-pointers.html"><span>Next lesson</span>Smart pointers, moves and errors</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#lambdas">Lambdas</a></li><li><a href="#algorithms">Algorithms</a></li><li><a href="#containers">Containers</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"cpp/stl-lambdas#47672","q":"Write a lambda, stored in \u003ccode>auto sq\u003c/code>, that takes a double \u003ccode>x\u003c/code> and returns its square. It captures nothing.","e":"The return type is worked out for you.","t":["auto sq = [](double x) { return x * x; };"],"sq":1},{"id":"cpp/stl-lambdas#3cc35","q":"Sum all elements of the vector of doubles \u003ccode>v\u003c/code> with \u003ccode>std::accumulate\u003c/code>. Write only the expression.","e":"The \u003ccode>0.0\u003c/code> matters: with \u003ccode>0\u003c/code> every partial sum is cut to an integer.","t":["std::accumulate(v.begin(), v.end(), 0.0)"],"sq":1},{"id":"cpp/stl-lambdas#82ad5","q":"Write the lambda capture list that takes \u003ccode>n\u003c/code> by copy and \u003ccode>sum\u003c/code> by reference, in that order.","e":"Mix them freely, one item each.","t":["[n, &sum]"],"sq":1},{"id":"cpp/stl-lambdas#94ea2","q":"Using \u003ccode>std::ranges\u003c/code>, sort the vector \u003ccode>v\u003c/code> in increasing order.","e":"The older form is \u003ccode>std::sort(v.begin(), v.end());\u003c/code>.","t":["std::ranges::sort(v);"],"sq":1},{"id":"cpp/stl-lambdas#b04ea","q":"Write a range-based \u003ccode>for\u003c/code> header that walks over the map \u003ccode>cfg\u003c/code> and names the parts \u003ccode>key\u003c/code> and \u003ccode>value\u003c/code>, with \u003ccode>const auto&amp;\u003c/code>.","e":"This is a structured binding, from C++17.","t":["for (const auto& [key, value] : cfg)","for (auto const& [key, value] : cfg)"],"sq":1}]</script>
+<script type="application/json" id="cdata">{"cpp/stl-lambdas!sort-a-polar":{"lang":"cpp","start":"#include \u003calgorithm>\n#include \u003ccassert>\n#include \u003ciostream>\n#include \u003cvector>\n\nstruct Point { double alpha, cl; };\n\n// write best and by_alpha","test":"int main()\n{\n    std::vector\u003cPoint> v{{8, 0.9}, {0, 0.1}, {14, 1.3}, {16, 1.1}, {4, 0.5}};\n    assert(best(v) == 14);\n    by_alpha(v);\n    assert(v[0].alpha == 0 && v[1].alpha == 4 && v[4].alpha == 16 && v[3].cl == 1.3);\n    std::cout \u003c\u003c \"polar sorted\\n\";\n}","expect":"polar sorted"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

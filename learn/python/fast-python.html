@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making Python fast | Learn Code</title>
+<meta name="description" content="Measure first, then vectorize, compile with Numba, call C or Fortran, or use the GPU.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="python/fast-python">
+<p class="crumb"><a href="../../lessons.html#python">Python</a>, lesson 8 of 8</p>
+<h1>Making Python fast</h1>
+<p class="lead">Measure first, then vectorize, compile with Numba, call C or Fortran, or use the GPU.</p>
+<p class="meta">About 40 minutes, 5 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="measure-first">Measure first</h2>
+<div class="code"><div class="cb"><span>Python</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">import</span> cProfile
+cProfile.<span class="hljs-title function_ invoke__">run</span>(<span class="hljs-string">&quot;main()&quot;</span>, sort=<span class="hljs-string">&quot;cumtime&quot;</span>)</code></pre></div>
+<p>In a notebook, <code>%timeit f(x)</code> times a line and <code>%%prun</code> profiles a cell. <code>line_profiler</code> shows the time for each line, and <code>py-spy</code> attaches to a program that is already running. Usually one loop takes 90% of the time. Fix that one only.</p>
+<h2 id="the-same-sweep-three-ways">The same sweep, three ways</h2>
+<div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> time
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">loops</span>(<span class="hljs-params">u</span>):
+    v = u.<span class="hljs-title function_ invoke__">copy</span>()
+    <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, u.<span class="hljs-property">shap</span>e[<span class="hljs-number">0</span>] - <span class="hljs-number">1</span>):
+        <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, u.<span class="hljs-property">shap</span>e[<span class="hljs-number">1</span>] - <span class="hljs-number">1</span>):
+            v[i, j] = <span class="hljs-number">0.25</span> * (u[i-<span class="hljs-number">1</span>, j] + u[i+<span class="hljs-number">1</span>, j] + u[i, j-<span class="hljs-number">1</span>] + u[i, j+<span class="hljs-number">1</span>])
+    <span class="hljs-keyword">return</span> v
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">slices</span>(<span class="hljs-params">u</span>):
+    v = u.<span class="hljs-title function_ invoke__">copy</span>()
+    v[<span class="hljs-number">1</span>:-<span class="hljs-number">1</span>, <span class="hljs-number">1</span>:-<span class="hljs-number">1</span>] = <span class="hljs-number">0.25</span> * (u[:-<span class="hljs-number">2</span>, <span class="hljs-number">1</span>:-<span class="hljs-number">1</span>] + u[<span class="hljs-number">2</span>:, <span class="hljs-number">1</span>:-<span class="hljs-number">1</span>] + u[<span class="hljs-number">1</span>:-<span class="hljs-number">1</span>, :-<span class="hljs-number">2</span>] + u[<span class="hljs-number">1</span>:-<span class="hljs-number">1</span>, <span class="hljs-number">2</span>:])
+    <span class="hljs-keyword">return</span> v
+
+u = np.<span class="hljs-property">random</span>.<span class="hljs-title function_ invoke__">default_rng</span>(<span class="hljs-number">0</span>).<span class="hljs-title function_ invoke__">random</span>((<span class="hljs-number">300</span>, <span class="hljs-number">300</span>))
+t = time.<span class="hljs-title function_ invoke__">perf_counter</span>(); a = loops(u); t1 = time.<span class="hljs-title function_ invoke__">perf_counter</span>() - t
+t = time.<span class="hljs-title function_ invoke__">perf_counter</span>()
+<span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">20</span>): b = slices(u)
+t2 = (time.<span class="hljs-title function_ invoke__">perf_counter</span>() - t) / <span class="hljs-number">20</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;same answer:&quot;</span>, np.<span class="hljs-title function_ invoke__">allclose</span>(a, b))
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;slices are more than 20 times faster:&quot;</span>, t1 / t2 &gt; <span class="hljs-number">20</span>)</code></pre><div class="out" hidden><pre></pre></div></div>
+<h2 id="vectorizing-common-patterns">Vectorizing: common patterns</h2>
+<div class="tw"><table><thead><tr><th>Loop</th><th>NumPy</th></tr></thead><tbody><tr><td>neighbors</td><td>slices <code>u[2:] - u[:-2]</code>, or <code>np.roll</code> if periodic</td></tr><tr><td><code>if</code> inside</td><td><code>np.where(cond, a, b)</code></td></tr><tr><td>running total</td><td><code>np.cumsum</code></td></tr><tr><td>largest so far</td><td><code>np.maximum.accumulate</code></td></tr><tr><td>add into bins</td><td><code>np.add.at(r, idx, flux)</code> or <code>np.bincount(idx, flux, n)</code></td></tr><tr><td>sums of products</td><td><code>np.einsum(&quot;ij,ij-&gt;i&quot;, a, b)</code></td></tr></tbody></table></div>
+<div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+owner = np.<span class="hljs-title function_ invoke__">array</span>([<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>]); neigh = np.<span class="hljs-title function_ invoke__">array</span>([<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">3</span>]); flux = np.<span class="hljs-title function_ invoke__">array</span>([<span class="hljs-number">1.</span>, <span class="hljs-number">2.</span>, <span class="hljs-number">3.</span>, <span class="hljs-number">4.</span>])
+r = np.<span class="hljs-title function_ invoke__">bincount</span>(owner, flux, <span class="hljs-number">4</span>) - np.<span class="hljs-title function_ invoke__">bincount</span>(neigh, flux, <span class="hljs-number">4</span>)
+<span class="hljs-built_in">print</span>(r, r.<span class="hljs-title function_ invoke__">sum</span>())</code></pre><div class="out" hidden><pre></pre></div></div>
+<p>That is the flux sum of an unstructured finite-volume solver with no Python loop. The total is zero, so it is conservative.</p>
+<aside class="note warn"><b class="nt">Watch out</b><p><code>r[owner] += flux</code> is wrong when an index repeats: only the last addition counts. Use <code>np.add.at</code> or <code>np.bincount</code>.</p>
+</aside>
+<h2 id="numba">Numba</h2>
+<p>Some loops cannot be written with slices: Gauss–Seidel uses values it has just updated. Numba compiles them.</p>
+<div class="code"><div class="cb"><span>Python</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">import</span> numba <span class="hljs-keyword">as</span> nb
+
+<span class="hljs-meta">@nb.njit(<span class="hljs-params">cache=<span class="hljs-literal">True</span></span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">gauss_seidel</span>(<span class="hljs-params">u, f, h, sweeps</span>):
+    <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(sweeps):
+        <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, u.<span class="hljs-property">shap</span>e[<span class="hljs-number">0</span>] - <span class="hljs-number">1</span>):
+            <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, u.<span class="hljs-property">shap</span>e[<span class="hljs-number">1</span>] - <span class="hljs-number">1</span>):
+                u[i, j] = <span class="hljs-number">0.25</span> * (u[i-<span class="hljs-number">1</span>, j] + u[i+<span class="hljs-number">1</span>, j] + u[i, j-<span class="hljs-number">1</span>] + u[i, j+<span class="hljs-number">1</span>] + h*h*f[i, j])
+    <span class="hljs-keyword">return</span> u</code></pre></div>
+<p>The first call takes a second or two to compile. After that it runs like C. Inside <code>@njit</code> use plain loops, numbers and NumPy arrays. <code>@njit(parallel=True)</code> with <code>nb.prange</code> uses all cores.</p>
+<h2 id="calling-compiled-code">Calling compiled code</h2>
+<ul>
+<li><strong>ctypes</strong>, built in: load a C shared library.</li>
+<li><strong>f2py</strong>, part of NumPy: <code>python -m numpy.f2py -c flux.f90 -m flux</code> makes a Fortran routine importable.</li>
+<li><strong>pybind11</strong> or <strong>nanobind</strong>: wrap C++ classes.</li>
+<li><strong>Cython</strong>: Python with C types.</li>
+</ul>
+<div class="code"><div class="cb"><span>axpy.c</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-comment">/* gcc -O3 -shared -fPIC axpy.c -o libaxpy.so */</span>
+<span class="hljs-type">void</span> <span class="hljs-title function_">axpy</span><span class="hljs-params">(<span class="hljs-type">int</span> n, <span class="hljs-type">double</span> a, <span class="hljs-type">const</span> <span class="hljs-type">double</span> *x, <span class="hljs-type">double</span> *y)</span>
+{
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) y[i] += a * x[i];
+}</code></pre></div>
+<div class="code"><div class="cb"><span>Python</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">import</span> ctypes, numpy <span class="hljs-keyword">as</span> np
+lib = ctypes.<span class="hljs-title function_ invoke__">CDLL</span>(<span class="hljs-string">&quot;./libaxpy.so&quot;</span>)
+P = np.<span class="hljs-property">ctypeslib</span>.<span class="hljs-title function_ invoke__">ndpointer</span>(dtype=np.<span class="hljs-property">float64</span>, flags=<span class="hljs-string">&quot;C_CONTIGUOUS&quot;</span>)
+lib.<span class="hljs-property">axpy</span>.<span class="hljs-property">argtypes</span> = [ctypes.<span class="hljs-property">c_int</span>, ctypes.<span class="hljs-property">c_double</span>, P, P]
+lib.<span class="hljs-property">axpy</span>.<span class="hljs-property">restype</span> = <span class="hljs-literal">None</span>
+x, y = np.<span class="hljs-title function_ invoke__">ones</span>(<span class="hljs-number">5</span>), np.<span class="hljs-title function_ invoke__">zeros</span>(<span class="hljs-number">5</span>)
+lib.<span class="hljs-title function_ invoke__">axpy</span>(<span class="hljs-number">5</span>, <span class="hljs-number">2.0</span>, x, y)</code></pre></div>
+<h2 id="jax-cupy-pytorch">JAX, CuPy, PyTorch</h2>
+<p><code>jax.numpy</code> looks like NumPy but compiles, runs on GPUs and <strong>differentiates</strong>: <code>jax.grad(f)</code> returns the gradient of a whole simulation. CuPy is NumPy on an NVIDIA GPU. JAX arrays cannot be changed in place: <code>u = u.at[0].set(1.0)</code>. JAX uses single precision unless you turn on <code>jax_enable_x64</code>.</p>
+<h2 id="many-runs-in-parallel">Many runs in parallel</h2>
+<p>Different cases are independent, so run them in separate processes:</p>
+<div class="code"><div class="cb"><span>Python</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">from</span> concurrent.futures <span class="hljs-keyword">import</span> ProcessPoolExecutor
+<span class="hljs-keyword">with</span> ProcessPoolExecutor(<span class="hljs-number">8</span>) <span class="hljs-keyword">as</span> ex:
+    results = <span class="hljs-built_in">list</span>(ex.<span class="hljs-title function_ invoke__">map</span>(run_case, cases))</code></pre></div>
+<p>Threads help only when the work releases Python&#39;s global lock, as NumPy and file reading do.</p>
+<div class="chal" data-c="python/fast-python!sum-fluxes-without-a-loop" data-lang="python"><h3 id="sum-fluxes-without-a-loop">Exercise: Sum fluxes without a loop</h3><p>Write <code>residual(owner, neigh, flux, n)</code>: add each flux to its owner cell and subtract it from its neighbor cell, for <code>n</code> cells, with no Python loop.</p>
+<details><summary>Hint</summary><p><code>np.bincount(idx, weights, minlength)</code> adds up the weights that share an index.</p>
+</details><div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">residual</span>(<span class="hljs-params">owner, neigh, flux, n</span>):
+    <span class="hljs-keyword">return</span> np.<span class="hljs-title function_ invoke__">bincount</span>(owner, flux, n) - np.<span class="hljs-title function_ invoke__">bincount</span>(neigh, flux, n)</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="python/fast-python#8b52d"></div>
+<div class="q" data-q="python/fast-python#7d3b6"></div>
+<div class="q" data-q="python/fast-python#18011"></div>
+<div class="q" data-q="python/fast-python#eecd9"></div>
+<div class="q" data-q="python/fast-python#056f7"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/python/classes-packages.html"><span>Previous</span>Classes, packages and tests</a><span></span></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#measure-first">Measure first</a></li><li><a href="#the-same-sweep-three-ways">The same sweep, three ways</a></li><li><a href="#vectorizing-common-patterns">Vectorizing: common patterns</a></li><li><a href="#numba">Numba</a></li><li><a href="#calling-compiled-code">Calling compiled code</a></li><li><a href="#jax-cupy-pytorch">JAX, CuPy, PyTorch</a></li><li><a href="#many-runs-in-parallel">Many runs in parallel</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"python/fast-python#8b52d","q":"Write the decorator that compiles a function with Numba in no-Python mode, given \u003ccode>import numba as nb\u003c/code>.","e":"Add \u003ccode>cache=True\u003c/code> to keep the compiled code between runs.","t":["@nb.njit","@nb.njit()","@nb.jit(nopython=True)"]},{"id":"python/fast-python#7d3b6","q":"Without a loop, give \u003ccode>a\u003c/code> where \u003ccode>mask\u003c/code> is true and \u003ccode>b\u003c/code> elsewhere.","e":"Both \u003ccode>a\u003c/code> and \u003ccode>b\u003c/code> are computed in full, so guard against dividing by zero.","t":["np.where(mask, a, b)"]},{"id":"python/fast-python#18011","q":"\u003ccode>idx = [0, 0]\u003c/code>, \u003ccode>f = [1, 1]\u003c/code>, \u003ccode>r = zeros(1)\u003c/code>. After \u003ccode>r[idx] += f\u003c/code>, what is \u003ccode>r[0]\u003c/code>?","e":"Repeated indices are not accumulated. \u003ccode>np.add.at(r, idx, f)\u003c/code> gives 2.","n":1,"tol":0,"u":""},{"id":"python/fast-python#eecd9","q":"With JAX imported as \u003ccode>jax\u003c/code>, write the expression for the function that computes the gradient of \u003ccode>loss\u003c/code>.","e":"It returns a new function: \u003ccode>jax.grad(loss)(x)\u003c/code>.","t":["jax.grad(loss)"]},{"id":"python/fast-python#056f7","q":"Your script takes an hour. What should you do before rewriting anything?","e":"","m":"Profile it, for example with cProfile or line_profiler, to find where the time goes. Then improve only the slowest part, check that the answer has not changed, and measure again.","r":["Measure with a profiler","Change only the part that dominates","Check that the results stay the same"]}]</script>
+<script type="application/json" id="cdata">{"python/fast-python!sum-fluxes-without-a-loop":{"lang":"python","start":"import numpy as np\n\ndef residual(owner, neigh, flux, n):\n    ...","test":"o, e = np.array([0, 0, 0, 1]), np.array([1, 2, 3, 3])\nf = np.array([1., 10., 100., 1000.])\nr = residual(o, e, f, 5)\nassert r is not None and np.allclose(r, [111, 999, -10, -1100, 0]), r\nrng = np.random.default_rng(0)\no, e, f = rng.integers(0, 50, 1000), rng.integers(0, 50, 1000), rng.random(1000)\nassert abs(residual(o, e, f, 50).sum()) \u003c 1e-9\nprint(\"conservative and loop-free\")","expect":""}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

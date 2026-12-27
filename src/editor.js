@@ -1,0 +1,9 @@
+import { basicSetup } from "codemirror"; import { EditorView, keymap } from "@codemirror/view"; import { Prec } from "@codemirror/state"; import { indentWithTab } from "@codemirror/commands";
+import { StreamLanguage, indentUnit, syntaxHighlighting, HighlightStyle } from "@codemirror/language"; import { tags as t } from "@lezer/highlight";
+import { python } from "@codemirror/lang-python"; import { cpp } from "@codemirror/lang-cpp"; import { rust } from "@codemirror/lang-rust";
+import { octave } from "@codemirror/legacy-modes/mode/octave"; import { fortran } from "@codemirror/legacy-modes/mode/fortran"; import { julia } from "@codemirror/legacy-modes/mode/julia";
+const L = { python, cpp, c: cpp, cuda: cpp, rust, js: cpp, matlab: () => StreamLanguage.define(octave), fortran: () => StreamLanguage.define(fortran), julia: () => StreamLanguage.define(julia) };
+const hs = HighlightStyle.define([{ tag: [t.keyword, t.controlKeyword, t.modifier], color: "var(--k)" }, { tag: [t.string, t.special(t.string)], color: "var(--str)" }, { tag: t.comment, color: "var(--cm)", fontStyle: "italic" }, { tag: [t.number, t.bool], color: "var(--n)" }, { tag: [t.typeName, t.className, t.processingInstruction, t.meta], color: "var(--ty)" }, { tag: [t.function(t.variableName), t.function(t.definition(t.variableName))], color: "var(--fnc)" }]);
+window.CM = { create(parent, lang, doc, onRun, onChange) {
+  return new EditorView({ parent, doc, extensions: [Prec.highest(keymap.of([{ key: "Mod-Enter", run: () => { onRun(); return true; } }])), basicSetup, keymap.of([indentWithTab]), indentUnit.of("    "), syntaxHighlighting(hs), ...(L[lang] ? [L[lang]()] : []), EditorView.updateListener.of(u => { if (u.docChanged && onChange) onChange(u.state.doc.toString()); }), EditorView.contentAttributes.of({ "aria-label": "Code editor" })] });
+} };
