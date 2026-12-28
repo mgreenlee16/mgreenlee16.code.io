@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Julia | Learn Code</title>
+<meta name="description" content="MATLAB-like syntax with C-like speed. Multiple dispatch, fast loops and a strong ODE library.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="languages/julia">
+<p class="crumb"><a href="../../lessons.html#languages">Fortran, Julia, Rust and more</a>, lesson 3 of 6</p>
+<h1>Julia</h1>
+<p class="lead">MATLAB-like syntax with C-like speed. Multiple dispatch, fast loops and a strong ODE library.</p>
+<p class="meta">About 35 minutes, 5 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="a-first-look">A first look</h2>
+<div class="code runs" data-lang="julia"><div class="cb"><span>Julia</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code>isentropic(M, γ=<span class="hljs-number">1.4</span>) = <span class="hljs-number">1</span> + (γ - <span class="hljs-number">1</span>) / <span class="hljs-number">2</span> * M^<span class="hljs-number">2</span>
+println(isentropic(<span class="hljs-number">6</span>))
+println(isentropic.([<span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">6</span>]))          <span class="hljs-comment"># the dot applies it to each element</span>
+
+<span class="hljs-keyword">function</span> total_pressure(M; γ=<span class="hljs-number">1.4</span>)
+    T = isentropic(M, γ)
+    <span class="hljs-keyword">return</span> T^(γ / (γ - <span class="hljs-number">1</span>))
+<span class="hljs-keyword">end</span>
+println(round(total_pressure(<span class="hljs-number">2</span>), digits=<span class="hljs-number">3</span>))
+
+x = range(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, length=<span class="hljs-number">5</span>)
+<span class="hljs-keyword">for</span> (i, v) <span class="hljs-keyword">in</span> enumerate(x)
+    print(i, <span class="hljs-string">&quot;:&quot;</span>, v, <span class="hljs-string">&quot; &quot;</span>)
+<span class="hljs-keyword">end</span>
+println()
+println([k^<span class="hljs-number">2</span> <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> <span class="hljs-number">1</span>:<span class="hljs-number">4</span> <span class="hljs-keyword">if</span> k != <span class="hljs-number">3</span>])</code></pre><div class="out"><pre>8.2
+[1.7999999999999998, 4.199999999999999, 8.2]
+7.824
+1:0.0 2:0.25 3:0.5 4:0.75 5:1.0 
+[1, 4, 16]</pre></div></div>
+<ul>
+<li>Indices start at 1 and storage is by column, as in MATLAB and Fortran.</li>
+<li>Every block closes with <code>end</code>.</li>
+<li>Greek letters work: type <code>\gamma</code> and press Tab.</li>
+<li><code>f.(x)</code>, <code>x .+ 1</code> and <code>@. a = b + c^2</code> broadcast.</li>
+<li>Loops are fast. You do not have to vectorize.</li>
+<li>Functions that change their arguments end in <code>!</code>, such as <code>sort!</code>.</li>
+</ul>
+<h2 id="types-and-multiple-dispatch">Types and multiple dispatch</h2>
+<p>Julia picks the method from the types of <strong>all</strong> arguments:</p>
+<div class="code runs" data-lang="julia"><div class="cb"><span>Julia</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">abstract type</span> Flux <span class="hljs-keyword">end</span>
+<span class="hljs-keyword">struct</span> Upwind &lt;: Flux <span class="hljs-keyword">end</span>
+<span class="hljs-keyword">struct</span> Central &lt;: Flux <span class="hljs-keyword">end</span>
+
+face(::Upwind, l, r) = l
+face(::Central, l, r) = (l + r) / <span class="hljs-number">2</span>
+
+<span class="hljs-keyword">struct</span> Freestream
+    mach::<span class="hljs-built_in">Float64</span>
+    T::<span class="hljs-built_in">Float64</span>
+<span class="hljs-keyword">end</span>
+speed(f::Freestream) = f.mach * sqrt(<span class="hljs-number">1.4</span> * <span class="hljs-number">287.05</span> * f.T)
+
+println(face(Upwind(), <span class="hljs-number">1.0</span>, <span class="hljs-number">3.0</span>), <span class="hljs-string">&quot; &quot;</span>, face(Central(), <span class="hljs-number">1.0</span>, <span class="hljs-number">3.0</span>))
+println(round(speed(Freestream(<span class="hljs-number">6</span>, <span class="hljs-number">52.8</span>)), digits=<span class="hljs-number">1</span>), <span class="hljs-string">&quot; m/s&quot;</span>)</code></pre><div class="out"><pre>1.0 2.0
+874.0 m/s</pre></div></div>
+<h2 id="linear-algebra">Linear algebra</h2>
+<div class="code runs" data-lang="julia"><div class="cb"><span>Julia</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">using</span> LinearAlgebra
+A = [<span class="hljs-number">4.0</span> -<span class="hljs-number">1</span> <span class="hljs-number">0</span>; -<span class="hljs-number">1</span> <span class="hljs-number">4</span> -<span class="hljs-number">1</span>; <span class="hljs-number">0</span> -<span class="hljs-number">1</span> <span class="hljs-number">4</span>]
+b = [<span class="hljs-number">1.0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>]
+x = A \ b
+println(norm(A * x - b) &lt; <span class="hljs-number">1e-14</span>)
+println(round.(eigvals(A), digits=<span class="hljs-number">4</span>))
+T = SymTridiagonal(fill(<span class="hljs-number">2.0</span>, <span class="hljs-number">4</span>), fill(-<span class="hljs-number">1.0</span>, <span class="hljs-number">3</span>))    <span class="hljs-comment"># stores only the diagonals</span>
+println(T \ [<span class="hljs-number">1.0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>])</code></pre><div class="out"><pre>true
+[2.5858, 4.0, 5.4142]
+[0.9999999999999999, 0.9999999999999998, 0.9999999999999999, 1.0]</pre></div></div>
+<h2 id="a-fast-loop">A fast loop</h2>
+<div class="code runs" data-lang="julia"><div class="cb"><span>Julia</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">function</span> sweep!(v, u)
+    n, m = size(u)
+    <span class="hljs-meta">@inbounds</span> <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> <span class="hljs-number">2</span>:m-<span class="hljs-number">1</span>, i <span class="hljs-keyword">in</span> <span class="hljs-number">2</span>:n-<span class="hljs-number">1</span>       <span class="hljs-comment"># i is the inner loop</span>
+        v[i, j] = <span class="hljs-number">0.25</span> * (u[i-<span class="hljs-number">1</span>, j] + u[i+<span class="hljs-number">1</span>, j] + u[i, j-<span class="hljs-number">1</span>] + u[i, j+<span class="hljs-number">1</span>])
+    <span class="hljs-keyword">end</span>
+    <span class="hljs-keyword">return</span> v
+<span class="hljs-keyword">end</span>
+
+<span class="hljs-keyword">function</span> solve(n; tol=<span class="hljs-number">1e-8</span>)
+    u = zeros(n, n); u[:, <span class="hljs-keyword">end</span>] .= <span class="hljs-number">1</span>
+    v = copy(u)
+    <span class="hljs-keyword">for</span> it <span class="hljs-keyword">in</span> <span class="hljs-number">1</span>:<span class="hljs-number">100_000</span>
+        sweep!(v, u)
+        maximum(abs, v .- u) &lt; tol &amp;&amp; <span class="hljs-keyword">return</span> v, it
+        u, v = v, u
+    <span class="hljs-keyword">end</span>
+    error(<span class="hljs-string">&quot;did not converge&quot;</span>)
+<span class="hljs-keyword">end</span>
+
+u, it = solve(<span class="hljs-number">31</span>)
+println(round(u[<span class="hljs-number">16</span>, <span class="hljs-number">16</span>], digits=<span class="hljs-number">5</span>))</code></pre><div class="out"><pre>0.25</pre></div></div>
+<p>Put code in functions, not at the top level: the compiler specializes functions. Avoid abstract field types in structs. <code>@btime</code> from BenchmarkTools measures time and allocations.</p>
+<h2 id="packages">Packages</h2>
+<p>In the REPL press <code>]</code> for package mode: <code>add DifferentialEquations Plots</code>. <code>Project.toml</code> and <code>Manifest.toml</code> record versions.</p>
+<div class="tw"><table><thead><tr><th>Package</th><th>For</th></tr></thead><tbody><tr><td>DifferentialEquations.jl</td><td>the widest choice of ODE, SDE and DAE solvers</td></tr><tr><td>ModelingToolkit.jl</td><td>equation-based models</td></tr><tr><td>ForwardDiff.jl, Enzyme.jl</td><td>automatic differentiation</td></tr><tr><td>JuMP.jl</td><td>optimization</td></tr><tr><td>Trixi.jl, Oceananigans.jl</td><td>CFD, with GPU support</td></tr><tr><td>Makie.jl, Plots.jl</td><td>plotting</td></tr></tbody></table></div>
+<div class="code"><div class="cb"><span>Julia</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">using</span> DifferentialEquations
+f(u, p, t) = [u[<span class="hljs-number">2</span>], -p * u[<span class="hljs-number">1</span>]]
+sol = solve(ODEProblem(f, [<span class="hljs-number">1.0</span>, <span class="hljs-number">0.0</span>], (<span class="hljs-number">0.0</span>, <span class="hljs-number">10.0</span>), <span class="hljs-number">4.0</span>), Tsit5(); reltol=<span class="hljs-number">1e-8</span>)</code></pre></div>
+<div class="chal" data-c="languages/julia!rk4-for-any-state" data-lang="julia"><h3 id="rk4-for-any-state">Exercise: RK4 for any state</h3><p>Write <code>rk4(f, y, t, h)</code>, one classical Runge–Kutta step. It must work when <code>y</code> is a number and when it is a vector.</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-keyword">function</span> rk4(f, y, t, h)
+    k1 = f(y, t)
+    k2 = f(y .+ h/<span class="hljs-number">2</span> .* k1, t + h/<span class="hljs-number">2</span>)
+    k3 = f(y .+ h/<span class="hljs-number">2</span> .* k2, t + h/<span class="hljs-number">2</span>)
+    k4 = f(y .+ h .* k3, t + h)
+    <span class="hljs-keyword">return</span> y .+ h/<span class="hljs-number">6</span> .* (k1 .+ <span class="hljs-number">2</span> .* k2 .+ <span class="hljs-number">2</span> .* k3 .+ k4)
+<span class="hljs-keyword">end</span></code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="languages/julia#08fc6"></div>
+<div class="q" data-q="languages/julia#a97b7"></div>
+<div class="q" data-q="languages/julia#f7bbd"></div>
+<div class="q" data-q="languages/julia#d28fa"></div>
+<div class="q" data-q="languages/julia#11884"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/languages/fortran-modules.html"><span>Previous</span>Fortran modules, types and C</a><a class="next" href="../../learn/languages/rust.html"><span>Next lesson</span>Rust</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#a-first-look">A first look</a></li><li><a href="#types-and-multiple-dispatch">Types and multiple dispatch</a></li><li><a href="#linear-algebra">Linear algebra</a></li><li><a href="#a-fast-loop">A fast loop</a></li><li><a href="#packages">Packages</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"languages/julia#08fc6","q":"Apply the function \u003ccode>f\u003c/code> to every element of the array \u003ccode>x\u003c/code>.","e":"The dot works with any function, including yours.","t":["f.(x)","map(f, x)"],"sq":1},{"id":"languages/julia#a97b7","q":"Write a one-line definition of \u003ccode>q(rho, V)\u003c/code> that returns half rho V squared.","e":"A number directly in front of a name means multiplication.","t":["q(rho, V) = 0.5 * rho * V^2","q(rho, V) = rho * V^2 / 2","q(rho, V) = 0.5rho * V^2"],"sq":1},{"id":"languages/julia#f7bbd","q":"By custom, what character ends the name of a function that changes its arguments?","e":"\u003ccode>push!\u003c/code>, \u003ccode>sort!\u003c/code> and \u003ccode>mul!\u003c/code> all follow it.","t":["!"],"sq":1},{"id":"languages/julia#d28fa","q":"Solve \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmi>A\u003c/mi>\u003cmi>x\u003c/mi>\u003cmo>=\u003c/mo>\u003cmi>b\u003c/mi>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">Ax = b\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6833em;\">\u003c/span>\u003cspan class=\"mord mathnormal\">A\u003c/span>\u003cspan class=\"mord mathnormal\">x\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003cspan class=\"mrel\">=\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6944em;\">\u003c/span>\u003cspan class=\"mord mathnormal\">b\u003c/span>\u003c/span>\u003c/span>\u003c/span> in Julia.","e":"As in MATLAB.","t":["A \\ b","x = A \\ b"],"sq":1},{"id":"languages/julia#11884","q":"Give one reason to choose Julia over Python for a new solver, and one reason not to.","e":"","m":"For: plain loops run at compiled speed, so the solver needs no second language. Against: fewer people and packages in industry, the first run waits for compilation, and flight and production tools rarely use it.","r":["One real strength, such as compiled loops or dispatch","One real weakness, such as a smaller community or compile delay"]}]</script>
+<script type="application/json" id="cdata">{"languages/julia!rk4-for-any-state":{"lang":"julia","start":"function rk4(f, y, t, h)\n    return y\nend","test":"@assert abs(rk4((y, t) -> -y, 1.0, 0.0, 0.1) - exp(-0.1)) \u003c 1e-7\nlet y = [1.0, 0.0]\n    for i in 1:100\n        y = rk4((y, t) -> [y[2], -y[1]], y, (i - 1) * 0.01, 0.01)\n    end\n    @assert abs(y[1] - cos(1)) \u003c 1e-9\nend\nprintln(\"RK4 works for numbers and vectors\")","expect":"RK4 works for numbers and vectors"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

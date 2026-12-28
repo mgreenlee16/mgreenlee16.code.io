@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which language when | Learn Code</title>
+<meta name="description" content="What each language is good at, what aerospace employers use, and the order to learn them in.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="languages/choosing">
+<p class="crumb"><a href="../../lessons.html#languages">Fortran, Julia, Rust and more</a>, lesson 6 of 6</p>
+<h1>Which language when</h1>
+<p class="lead">What each language is good at, what aerospace employers use, and the order to learn them in.</p>
+<p class="meta">About 25 minutes, 5 questions<span id="lprog"></span></p>
+<h2 id="the-short-answer">The short answer</h2>
+<div class="tw"><table><thead><tr><th>Task</th><th>First choice</th><th>Also</th></tr></thead><tbody><tr><td>Quick analysis, plotting, automation</td><td>Python</td><td>MATLAB</td></tr><tr><td>Controls, GNC design, Simulink</td><td>MATLAB</td><td>Python with <code>control</code></td></tr><tr><td>Post-processing for a lab that uses MATLAB</td><td>MATLAB</td><td>Python</td></tr><tr><td>New high-performance solver</td><td>C++</td><td>Fortran, Julia</td></tr><tr><td>Changing DPLR, OVERFLOW or a stability code</td><td>Fortran</td><td></td></tr><tr><td>OpenFOAM or SU2 development</td><td>C++</td><td>Python to drive it</td></tr><tr><td>Flight and embedded software</td><td>C, C++</td><td>Rust, Ada</td></tr><tr><td>GPU kernels</td><td>C++ with CUDA or Kokkos</td><td>JAX, Julia</td></tr><tr><td>Machine learning</td><td>Python</td><td></td></tr><tr><td>Gluing programs together</td><td>Bash, Python</td><td></td></tr><tr><td>Reports and papers</td><td>LaTeX</td><td></td></tr></tbody></table></div>
+<h2 id="the-same-algorithm-compared">The same algorithm, compared</h2>
+<p>The <a href="../../compare.html">Compare languages</a> page shows the same tasks in up to seven languages side by side. The ideas carry over; only a few rules change:</p>
+<div class="tw"><table><thead><tr><th></th><th>C</th><th>C++</th><th>Python</th><th>MATLAB</th><th>Fortran</th><th>Julia</th></tr></thead><tbody><tr><td>First index</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1, or any</td><td>1</td></tr><tr><td>Matrix storage</td><td>by row</td><td>your choice</td><td>by row (NumPy)</td><td>by column</td><td>by column</td><td>by column</td></tr><tr><td>Slice end included</td><td>–</td><td>–</td><td>no</td><td>yes</td><td>yes</td><td>yes</td></tr><tr><td>Whole-array math</td><td>no</td><td>with Eigen</td><td>NumPy</td><td>yes</td><td>yes</td><td>yes</td></tr><tr><td>Types</td><td>declared</td><td>declared or <code>auto</code></td><td>dynamic</td><td>dynamic</td><td>declared</td><td>optional</td></tr><tr><td>Integer 7/2</td><td>3</td><td>3</td><td>3.5</td><td>3.5</td><td>3</td><td>3.5</td></tr><tr><td>Speed of a plain loop</td><td>fast</td><td>fast</td><td>slow</td><td>medium</td><td>fast</td><td>fast</td></tr></tbody></table></div>
+<aside class="note warn"><b class="nt">Watch out</b><p>The two mistakes everyone makes when moving code between languages: <strong>indices that start at 0 or 1</strong>, and <strong>the storage order</strong> of matrices. A MATLAB matrix read into C comes out transposed.</p>
+</aside>
+<h2 id="compiled-or-interpreted">Compiled or interpreted</h2>
+<p>A <strong>compiled</strong> language turns the whole program into machine code first. You wait once and it runs fast. An <strong>interpreted</strong> one runs line by line: no waiting, but each operation has overhead. Python and MATLAB hide this by calling compiled libraries for whole arrays. Julia and Numba compile just before running.</p>
+<p>The usual plan: write it in Python, find the slow 5%, and move that part to C++ or Fortran.</p>
+<h2 id="an-order-to-learn-them">An order to learn them</h2>
+<ol>
+<li><strong>Python</strong> and <strong>the shell</strong>: useful from the first week.</li>
+<li><strong>MATLAB</strong>: your courses use it, and so do controls jobs.</li>
+<li><strong>C</strong>: teaches memory. Embedded work builds on it.</li>
+<li><strong>C++</strong>: after C. OpenFOAM, SU2 and most modern solvers.</li>
+<li><strong>Fortran</strong>: a weekend, once you know two others. Essential for hypersonic research codes.</li>
+<li><strong>Git and LaTeX</strong>, all along.</li>
+<li>Julia, Rust, JavaScript, SQL when a project needs them.</li>
+</ol>
+<aside class="note aero"><b class="nt">In aerospace</b><p>For a hypersonics group the most useful set is Python or MATLAB for post-processing, Bash and Slurm for running, Fortran for reading the solver, and enough C++ to follow new codes. Depth in two languages impresses more than a list of ten.</p>
+</aside>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="languages/choosing#6d646"></div>
+<div class="q" data-q="languages/choosing#b0db0"></div>
+<div class="q" data-q="languages/choosing#7db1c"></div>
+<div class="q" data-q="languages/choosing#bea5d"></div>
+<div class="q" data-q="languages/choosing#54c85"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/languages/web.html"><span>Previous</span>The web, SQL and other small languages</a><a class="next" href="../../learn/hpc/fast-code.html"><span>Next lesson</span>Writing fast code</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#the-short-answer">The short answer</a></li><li><a href="#the-same-algorithm-compared">The same algorithm, compared</a></li><li><a href="#compiled-or-interpreted">Compiled or interpreted</a></li><li><a href="#an-order-to-learn-them">An order to learn them</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"languages/choosing#6d646","q":"You export a 3 by 5 matrix from MATLAB as raw binary and read it in NumPy as shape (3, 5) with default settings. Is it right?","e":"Read it with \u003ccode>order=&quot;F&quot;\u003c/code>, or read as (5, 3) and transpose.","c":["Yes","No, the elements are scrambled because MATLAB writes by column","No, because MATLAB uses single precision"],"a":[1]},{"id":"languages/choosing#b0db0","q":"The expression \u003ccode>x[2:5]\u003c/code> in Python has how many elements?","e":"The end is left out: 2, 3, 4. In MATLAB \u003ccode>x(2:5)\u003c/code> has four.","n":3,"tol":0,"u":""},{"id":"languages/choosing#7db1c","q":"Translate the MATLAB expression \u003ccode>x(2:end)\u003c/code> to Python.","e":"The index shifts by one, and an empty end means &quot;to the last&quot;.","t":["x[1:]"],"sq":1},{"id":"languages/choosing#bea5d","q":"Translate the C loop \u003ccode>for (int i = 0; i &lt; n; i++)\u003c/code> to a Fortran \u003ccode>do\u003c/code> header that visits the same number of elements with Fortran&#39;s usual indices.","e":"Both ends are included in Fortran.","t":["do i = 1, n"],"sq":1},{"id":"languages/choosing#54c85","q":"A labmate plans to rewrite a working 40,000-line Fortran solver in C++ &quot;to make it faster&quot;. What would you tell them?","e":"","m":"Fortran and C++ run at about the same speed, so the language change will not make it faster. The rewrite takes years and brings new bugs, and the old code has been validated. Profile it, improve the slow part, add tests, and wrap it for Python if a better interface is wanted.","r":["Fortran is already as fast","A rewrite risks validated results","Profile first and improve in steps"]}]</script>
+<script type="application/json" id="cdata">{}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

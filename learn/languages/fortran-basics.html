@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fortran basics | Learn Code</title>
+<meta name="description" content="The language of DPLR, OVERFLOW, LAURA, FUN3D and half of all research codes, in its modern form.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="languages/fortran-basics">
+<p class="crumb"><a href="../../lessons.html#languages">Fortran, Julia, Rust and more</a>, lesson 1 of 6</p>
+<h1>Fortran basics</h1>
+<p class="lead">The language of DPLR, OVERFLOW, LAURA, FUN3D and half of all research codes, in its modern form.</p>
+<p class="meta">About 45 minutes, 6 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="why-learn-it">Why learn it</h2>
+<p>Many hypersonic codes are Fortran: DPLR, LAURA, US3D, OVERFLOW, VULCAN, FUN3D in part, and most stability codes. So is LAPACK. Modern Fortran (90 and later) is a clean language with excellent arrays. You will meet old Fortran 77 too: see <a href="../../learn/practice/legacy-codes.html">Reading legacy codes</a>.</p>
+<div class="code runs" data-lang="fortran"><div class="cb"><span>Fortran</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-function"><span class="hljs-keyword">program</span></span> shock
+    <span class="hljs-keyword">implicit</span> <span class="hljs-keyword">none</span>
+    <span class="hljs-keyword">integer</span>, <span class="hljs-keyword">parameter</span> :: dp = <span class="hljs-keyword">kind</span>(<span class="hljs-number">1.0d0</span>)
+    <span class="hljs-keyword">real</span>(dp) :: M, p
+    <span class="hljs-keyword">integer</span> :: i
+
+    <span class="hljs-keyword">do</span> i = <span class="hljs-number">1</span>, <span class="hljs-number">3</span>
+        M = <span class="hljs-number">2.0_dp</span> * i
+        p = <span class="hljs-number">1</span> + <span class="hljs-number">2.8_dp</span> / <span class="hljs-number">2.4_dp</span> * (M**<span class="hljs-number">2</span> - <span class="hljs-number">1</span>)
+        <span class="hljs-built_in">print</span> <span class="hljs-string">&#x27;(a, f5.1, a, f8.3)&#x27;</span>, <span class="hljs-string">&#x27;M = &#x27;</span>, M, <span class="hljs-string">&#x27;   p2/p1 = &#x27;</span>, p
+    <span class="hljs-keyword">end</span> <span class="hljs-keyword">do</span>
+<span class="hljs-keyword">end</span> <span class="hljs-function"><span class="hljs-keyword">program</span></span> shock</code></pre><div class="out"><pre>M =   2.0   p2/p1 =    4.500
+M =   4.0   p2/p1 =   18.500
+M =   6.0   p2/p1 =   41.833</pre></div></div>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>gfortran <span class="hljs-attr">-O2</span> <span class="hljs-attr">-Wall</span> <span class="hljs-attr">-fcheck</span>=all shock.f90 <span class="hljs-attr">-o</span> shock</code></pre></div>
+<ul>
+<li><code>implicit none</code> makes you declare everything. Without it, a misspelled name becomes a new variable. Always write it.</li>
+<li><code>dp</code> is the kind for double precision. <code>1.0</code> is a <strong>single</strong> precision constant; <code>1.0_dp</code> is double.</li>
+<li>Fortran ignores upper and lower case. <code>!</code> starts a comment and <code>&amp;</code> continues a line.</li>
+<li><code>**</code> is power. <code>7/2</code> is 3, as in C.</li>
+</ul>
+<h2 id="types-and-operators">Types and operators</h2>
+<div class="tw"><table><thead><tr><th>Declaration</th><th>Meaning</th></tr></thead><tbody><tr><td><code>integer :: n</code></td><td>integer</td></tr><tr><td><code>real(dp) :: x</code></td><td>double</td></tr><tr><td><code>logical :: ok</code></td><td><code>.true.</code> or <code>.false.</code></td></tr><tr><td><code>character(len=20) :: name</code></td><td>fixed-length text. Use <code>trim(name)</code></td></tr><tr><td><code>complex(dp) :: z</code></td><td>complex, built in</td></tr><tr><td><code>real(dp), parameter :: g = 1.4_dp</code></td><td>constant</td></tr></tbody></table></div>
+<p>Compare with <code>==</code>, <code>/=</code>, <code>&lt;</code>, <code>&gt;</code>. Combine with <code>.and.</code>, <code>.or.</code>, <code>.not.</code>.</p>
+<aside class="note warn"><b class="nt">Watch out</b><p><code>real :: x = 0.1</code> as an initial value in a procedure makes <code>x</code> keep its value between calls (it is <code>save</code>d). Set starting values in a separate statement.</p>
+</aside>
+<h2 id="arrays">Arrays</h2>
+<div class="code runs" data-lang="fortran"><div class="cb"><span>Fortran</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-function"><span class="hljs-keyword">program</span></span> arrays
+    <span class="hljs-keyword">implicit</span> <span class="hljs-keyword">none</span>
+    <span class="hljs-keyword">integer</span>, <span class="hljs-keyword">parameter</span> :: dp = <span class="hljs-keyword">kind</span>(<span class="hljs-number">1.0d0</span>)
+    <span class="hljs-keyword">real</span>(dp) :: a(<span class="hljs-number">5</span>), b(<span class="hljs-number">2</span>, <span class="hljs-number">3</span>)
+    <span class="hljs-keyword">real</span>(dp), <span class="hljs-keyword">allocatable</span> :: u(:)
+    <span class="hljs-keyword">integer</span> :: i, n
+
+    a = [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, <span class="hljs-number">5</span>]
+    <span class="hljs-built_in">print</span> <span class="hljs-string">&#x27;(5f6.1)&#x27;</span>, a**<span class="hljs-number">2</span>
+    <span class="hljs-built_in">print</span> *, <span class="hljs-string">&#x27;sum&#x27;</span>, <span class="hljs-built_in">nint</span>(<span class="hljs-built_in">sum</span>(a)), <span class="hljs-string">&#x27; max at&#x27;</span>, <span class="hljs-built_in">maxloc</span>(a)
+    <span class="hljs-built_in">print</span> <span class="hljs-string">&#x27;(3f6.1)&#x27;</span>, a(<span class="hljs-number">2</span>:<span class="hljs-number">4</span>)
+    <span class="hljs-built_in">print</span> <span class="hljs-string">&#x27;(5f6.1)&#x27;</span>, <span class="hljs-built_in">merge</span>(a, <span class="hljs-number">0.0_dp</span>, a &gt; <span class="hljs-number">2</span>)
+
+    b = <span class="hljs-built_in">reshape</span>([<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, <span class="hljs-number">5</span>, <span class="hljs-number">6</span>], [<span class="hljs-number">2</span>, <span class="hljs-number">3</span>])
+    <span class="hljs-built_in">print</span> <span class="hljs-string">&#x27;(3f6.1)&#x27;</span>, b(<span class="hljs-number">1</span>, :)
+    <span class="hljs-built_in">print</span> *, <span class="hljs-built_in">shape</span>(b)
+
+    n = <span class="hljs-number">5</span>
+    <span class="hljs-built_in">allocate</span>(u(<span class="hljs-number">0</span>:n))                    <span class="hljs-comment">! you choose the bounds</span>
+    u = [(<span class="hljs-built_in">sin</span>(<span class="hljs-number">0.1_dp</span> * i), i = <span class="hljs-number">0</span>, n)]
+    <span class="hljs-built_in">print</span> <span class="hljs-string">&#x27;(a, f8.5)&#x27;</span>, <span class="hljs-string">&#x27;du/dx &#x27;</span>, (u(<span class="hljs-number">2</span>) - u(<span class="hljs-number">0</span>)) / <span class="hljs-number">0.2_dp</span>
+    <span class="hljs-built_in">deallocate</span>(u)
+<span class="hljs-keyword">end</span> <span class="hljs-function"><span class="hljs-keyword">program</span></span> arrays</code></pre><div class="out"><pre>   1.0   4.0   9.0  16.0  25.0
+ sum          15  max at           5
+   2.0   3.0   4.0
+   0.0   0.0   3.0   4.0   5.0
+   1.0   3.0   5.0
+           2           3
+du/dx  0.99335</pre></div></div>
+<p>Indices start at 1 unless you say otherwise. Arrays are stored <strong>by column</strong>: the first index moves fastest, so it goes in the inner loop. Whole-array operations need no loop. <code>allocatable</code> arrays free themselves when they go out of scope.</p>
+<h2 id="control-flow">Control flow</h2>
+<div class="code runs" data-lang="fortran"><div class="cb"><span>Fortran</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-function"><span class="hljs-keyword">program</span></span> flow
+    <span class="hljs-keyword">implicit</span> <span class="hljs-keyword">none</span>
+    <span class="hljs-keyword">integer</span>, <span class="hljs-keyword">parameter</span> :: dp = <span class="hljs-keyword">kind</span>(<span class="hljs-number">1.0d0</span>)
+    <span class="hljs-keyword">real</span>(dp) :: x, new
+    <span class="hljs-keyword">integer</span> :: it
+    <span class="hljs-keyword">character</span>(len=<span class="hljs-number">8</span>) :: scheme
+
+    x = <span class="hljs-number">1</span>
+    <span class="hljs-keyword">do</span> it = <span class="hljs-number">1</span>, <span class="hljs-number">50</span>
+        new = <span class="hljs-number">0.5_dp</span> * (x + <span class="hljs-number">2</span> / x)
+        <span class="hljs-keyword">if</span> (<span class="hljs-built_in">abs</span>(new - x) &lt; <span class="hljs-number">1e-12_dp</span>) <span class="hljs-keyword">exit</span>
+        x = new
+    <span class="hljs-keyword">end</span> <span class="hljs-keyword">do</span>
+    <span class="hljs-built_in">print</span> <span class="hljs-string">&#x27;(f12.9, i4)&#x27;</span>, new, it
+
+    scheme = <span class="hljs-string">&#x27;roe&#x27;</span>
+    <span class="hljs-keyword">select</span> <span class="hljs-keyword">case</span> (<span class="hljs-built_in">trim</span>(scheme))
+    <span class="hljs-keyword">case</span> (<span class="hljs-string">&#x27;roe&#x27;</span>, <span class="hljs-string">&#x27;hllc&#x27;</span>)
+        <span class="hljs-built_in">print</span> *, <span class="hljs-string">&#x27;flux difference&#x27;</span>
+    <span class="hljs-keyword">case</span> <span class="hljs-keyword">default</span>
+        <span class="hljs-built_in">print</span> *, <span class="hljs-string">&#x27;other&#x27;</span>
+    <span class="hljs-keyword">end</span> <span class="hljs-keyword">select</span>
+<span class="hljs-keyword">end</span> <span class="hljs-function"><span class="hljs-keyword">program</span></span> flow</code></pre><div class="out"><pre> 1.414213562   6
+ flux difference</pre></div></div>
+<p><code>exit</code> leaves a loop (C&#39;s <code>break</code>) and <code>cycle</code> skips to the next pass. <code>do while (test)</code> also exists. <code>where (p &lt; 0) p = 0</code> acts on part of an array.</p>
+<h2 id="input-and-output">Input and output</h2>
+<div class="code runs" data-lang="fortran"><div class="cb"><span>Fortran</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-function"><span class="hljs-keyword">program</span></span> files
+    <span class="hljs-keyword">implicit</span> <span class="hljs-keyword">none</span>
+    <span class="hljs-keyword">integer</span>, <span class="hljs-keyword">parameter</span> :: dp = <span class="hljs-keyword">kind</span>(<span class="hljs-number">1.0d0</span>)
+    <span class="hljs-keyword">integer</span> :: u, ios, n
+    <span class="hljs-keyword">real</span>(dp) :: a, cl
+
+    open(<span class="hljs-keyword">newunit</span>=u, <span class="hljs-keyword">file</span>=<span class="hljs-string">&#x27;polar.dat&#x27;</span>, <span class="hljs-keyword">status</span>=<span class="hljs-string">&#x27;replace&#x27;</span>, <span class="hljs-keyword">action</span>=<span class="hljs-string">&#x27;write&#x27;</span>)
+    <span class="hljs-built_in">write</span>(u, <span class="hljs-string">&#x27;(2f10.4)&#x27;</span>) <span class="hljs-number">0.0_dp</span>, <span class="hljs-number">0.01_dp</span>
+    <span class="hljs-built_in">write</span>(u, <span class="hljs-string">&#x27;(2f10.4)&#x27;</span>) <span class="hljs-number">4.0_dp</span>, <span class="hljs-number">0.45_dp</span>
+    close(u)
+
+    open(<span class="hljs-keyword">newunit</span>=u, <span class="hljs-keyword">file</span>=<span class="hljs-string">&#x27;polar.dat&#x27;</span>, <span class="hljs-keyword">status</span>=<span class="hljs-string">&#x27;old&#x27;</span>, <span class="hljs-keyword">action</span>=<span class="hljs-string">&#x27;read&#x27;</span>)
+    n = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">do</span>
+        read(u, *, <span class="hljs-keyword">iostat</span>=ios) a, cl
+        <span class="hljs-keyword">if</span> (ios /= <span class="hljs-number">0</span>) <span class="hljs-keyword">exit</span>
+        n = n + <span class="hljs-number">1</span>
+        <span class="hljs-built_in">print</span> <span class="hljs-string">&#x27;(f5.1, es12.4)&#x27;</span>, a, cl
+    <span class="hljs-keyword">end</span> <span class="hljs-keyword">do</span>
+    close(u)
+    <span class="hljs-built_in">print</span> *, n, <span class="hljs-string">&#x27; lines&#x27;</span>
+<span class="hljs-keyword">end</span> <span class="hljs-function"><span class="hljs-keyword">program</span></span> files</code></pre><div class="out"><pre>  0.0  1.0000E-02
+  4.0  4.5000E-01
+           2  lines</pre></div></div>
+<div class="tw"><table><thead><tr><th>Format</th><th>Prints</th></tr></thead><tbody><tr><td><code>i5</code></td><td>integer, width 5</td></tr><tr><td><code>f8.3</code></td><td>decimal</td></tr><tr><td><code>es12.4</code></td><td>scientific</td></tr><tr><td><code>a</code></td><td>text</td></tr><tr><td><code>3f8.2</code></td><td>three numbers</td></tr><tr><td><code>*</code></td><td>whatever the compiler likes</td></tr></tbody></table></div>
+<p>Many codes read a <strong>namelist</strong>: <code>&amp;inputs mach = 6.0, aoa = 0.0 /</code> with <code>read(u, nml=inputs)</code>.</p>
+<div class="chal" data-c="languages/fortran-basics!thomas-algorithm" data-lang="fortran"><h3 id="thomas-algorithm">Exercise: Thomas algorithm</h3><p>Complete the subroutine that solves a tridiagonal system. <code>a</code> is below the diagonal, <code>b</code> on it, <code>c</code> above it. <code>d</code> comes in as the right side and goes out as the answer.</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-keyword">module</span> tri
+    <span class="hljs-keyword">implicit</span> <span class="hljs-keyword">none</span>
+    <span class="hljs-keyword">integer</span>, <span class="hljs-keyword">parameter</span> :: dp = <span class="hljs-keyword">kind</span>(<span class="hljs-number">1.0d0</span>)
+<span class="hljs-keyword">contains</span>
+    <span class="hljs-function"><span class="hljs-keyword">subroutine</span></span> thomas(a, b, c, d)
+        <span class="hljs-keyword">real</span>(dp), <span class="hljs-keyword">intent</span>(<span class="hljs-keyword">in</span>) :: a(:), b(:), c(:)
+        <span class="hljs-keyword">real</span>(dp), <span class="hljs-keyword">intent</span>(inout) :: d(:)
+        <span class="hljs-keyword">real</span>(dp) :: w(<span class="hljs-built_in">size</span>(d)), m
+        <span class="hljs-keyword">integer</span> :: i, n
+        n = <span class="hljs-built_in">size</span>(d)
+        w = b
+        <span class="hljs-keyword">do</span> i = <span class="hljs-number">2</span>, n
+            m = a(i) / w(i-<span class="hljs-number">1</span>)
+            w(i) = w(i) - m * c(i-<span class="hljs-number">1</span>)
+            d(i) = d(i) - m * d(i-<span class="hljs-number">1</span>)
+        <span class="hljs-keyword">end</span> <span class="hljs-keyword">do</span>
+        d(n) = d(n) / w(n)
+        <span class="hljs-keyword">do</span> i = n - <span class="hljs-number">1</span>, <span class="hljs-number">1</span>, -<span class="hljs-number">1</span>
+            d(i) = (d(i) - c(i) * d(i+<span class="hljs-number">1</span>)) / w(i)
+        <span class="hljs-keyword">end</span> <span class="hljs-keyword">do</span>
+    <span class="hljs-keyword">end</span> <span class="hljs-function"><span class="hljs-keyword">subroutine</span></span> thomas
+<span class="hljs-keyword">end</span> <span class="hljs-keyword">module</span> tri
+
+<span class="hljs-function"><span class="hljs-keyword">program</span></span> test
+    <span class="hljs-keyword">use</span> tri
+    <span class="hljs-keyword">implicit</span> <span class="hljs-keyword">none</span>
+    <span class="hljs-keyword">real</span>(dp) :: d(<span class="hljs-number">4</span>)
+    d = [<span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>]
+    <span class="hljs-keyword">call</span> thomas([<span class="hljs-number">0._dp</span>, -<span class="hljs-number">1._dp</span>, -<span class="hljs-number">1._dp</span>, -<span class="hljs-number">1._dp</span>], [<span class="hljs-number">2._dp</span>, <span class="hljs-number">2._dp</span>, <span class="hljs-number">2._dp</span>, <span class="hljs-number">2._dp</span>], &amp;
+                [-<span class="hljs-number">1._dp</span>, -<span class="hljs-number">1._dp</span>, -<span class="hljs-number">1._dp</span>, <span class="hljs-number">0._dp</span>], d)
+    <span class="hljs-built_in">print</span> <span class="hljs-string">&#x27;(4f8.4)&#x27;</span>, d
+<span class="hljs-keyword">end</span> <span class="hljs-function"><span class="hljs-keyword">program</span></span> test</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="languages/fortran-basics#78b77"></div>
+<div class="q" data-q="languages/fortran-basics#f9094"></div>
+<div class="q" data-q="languages/fortran-basics#1ef8c"></div>
+<div class="q" data-q="languages/fortran-basics#c7871"></div>
+<div class="q" data-q="languages/fortran-basics#aeb75"></div>
+<div class="q" data-q="languages/fortran-basics#93845"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/matlab/good-code.html"><span>Previous</span>Fast, tidy and tested MATLAB</a><a class="next" href="../../learn/languages/fortran-modules.html"><span>Next lesson</span>Fortran modules, types and C</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#why-learn-it">Why learn it</a></li><li><a href="#types-and-operators">Types and operators</a></li><li><a href="#arrays">Arrays</a></li><li><a href="#control-flow">Control flow</a></li><li><a href="#input-and-output">Input and output</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"languages/fortran-basics#78b77","q":"Write the line that every program unit should have so that undeclared names are errors.","e":"It goes before the declarations.","t":["implicit none"],"sq":1},{"id":"languages/fortran-basics#f9094","q":"Declare a double precision (\u003ccode>dp\u003c/code>) allocatable array \u003ccode>u\u003c/code> with two dimensions.","e":"Then \u003ccode>allocate(u(nx, ny))\u003c/code>.","t":["real(dp), allocatable :: u(:,:)","real(dp), allocatable :: u(:, :)","real(dp), dimension(:,:), allocatable :: u","real(dp), allocatable, dimension(:,:) :: u"],"sq":1},{"id":"languages/fortran-basics#1ef8c","q":"Write the header of a loop with \u003ccode>i\u003c/code> from \u003ccode>n\u003c/code> down to 1.","e":"It ends with \u003ccode>end do\u003c/code>.","t":["do i = n, 1, -1"],"sq":1},{"id":"languages/fortran-basics#c7871","q":"Write the Fortran constant one tenth in kind \u003ccode>dp\u003c/code>.","e":"Plain \u003ccode>0.1\u003c/code> is single precision and is already wrong in the ninth digit.","t":["0.1_dp","1.0e-1_dp",".1_dp"],"sq":1},{"id":"languages/fortran-basics#aeb75","q":"Compile \u003ccode>flux.f90\u003c/code> into the program \u003ccode>flux\u003c/code> with gfortran, optimization level 2 and all run-time checks.","e":"\u003ccode>-fcheck=all\u003c/code> catches indices out of bounds. Leave it out of production builds.","t":["gfortran -O2 -fcheck=all flux.f90 -o flux","gfortran -O2 -fcheck=all -o flux flux.f90","gfortran -fcheck=all -O2 flux.f90 -o flux","gfortran -fcheck=all -O2 -o flux flux.f90"],"sh":1,"sq":1},{"id":"languages/fortran-basics#93845","q":"In \u003ccode>u(i, j)\u003c/code>, which index should the inner loop use?","e":"Fortran stores by column, so the first index is contiguous.","c":["i","j"],"a":[0]}]</script>
+<script type="application/json" id="cdata">{"languages/fortran-basics!thomas-algorithm":{"lang":"fortran","start":"module tri\n    implicit none\n    integer, parameter :: dp = kind(1.0d0)\ncontains\n    subroutine thomas(a, b, c, d)\n        real(dp), intent(in) :: a(:), b(:), c(:)\n        real(dp), intent(inout) :: d(:)\n        real(dp) :: w(size(d)), m\n        integer :: i, n\n        n = size(d)\n        w = b\n        ! forward elimination, then back substitution\n\n    end subroutine thomas\nend module tri\n\nprogram test\n    use tri\n    implicit none\n    real(dp) :: d(4)\n    d = [1, 0, 0, 1]\n    call thomas([0._dp, -1._dp, -1._dp, -1._dp], [2._dp, 2._dp, 2._dp, 2._dp], &\n                [-1._dp, -1._dp, -1._dp, 0._dp], d)\n    print '(4f8.4)', d\nend program test","test":"","expect":"1.0000 1.0000 1.0000 1.0000"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

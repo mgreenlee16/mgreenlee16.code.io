@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building software and containers | Learn Code</title>
+<meta name="description" content="Install a solver from source, manage environments with Spack and conda, and freeze a setup in a container.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="hpc/builds-containers">
+<p class="crumb"><a href="../../lessons.html#hpc">Parallel computing and clusters</a>, lesson 6 of 6</p>
+<h1>Building software and containers</h1>
+<p class="lead">Install a solver from source, manage environments with Spack and conda, and freeze a setup in a container.</p>
+<p class="meta">About 35 minutes, 6 questions<span id="lprog"></span></p>
+<h2 id="the-usual-recipe">The usual recipe</h2>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>git <span class="hljs-built_in">clone</span> <span class="hljs-attr">--recursive</span> https://github.com/su2code/SU2.git
+<span class="hljs-built_in">cd</span> SU2
+git checkout v8.3.0
+./meson.py build <span class="hljs-attr">--prefix</span>=<span class="hljs-variable">$HOME</span>/apps/su2 <span class="hljs-attr">-Dwith-mpi</span>=enabled <span class="hljs-attr">--buildtype</span>=release
+./ninja <span class="hljs-attr">-C</span> build install</code></pre></div>
+<div class="tw"><table><thead><tr><th>Build system</th><th>Configure, build, install</th></tr></thead><tbody><tr><td>CMake</td><td><code>cmake -S . -B build</code>, <code>cmake --build build -j</code>, <code>cmake --install build</code></td></tr><tr><td>Autotools</td><td><code>./configure --prefix=...</code>, <code>make -j8</code>, <code>make install</code></td></tr><tr><td>Meson</td><td><code>meson setup build</code>, <code>ninja -C build install</code></td></tr><tr><td>Make only</td><td>edit <code>Makefile</code> or <code>make.inc</code>, <code>make -j8</code></td></tr><tr><td>OpenFOAM</td><td><code>source etc/bashrc</code>, <code>./Allwmake -j</code></td></tr></tbody></table></div>
+<p>Install in your home folder with <code>--prefix</code>; you need no administrator rights. Then tell the shell:</p>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-built_in">export</span> PATH=<span class="hljs-string">&quot;<span class="hljs-variable">$HOME</span>/apps/su2/bin:<span class="hljs-variable">$PATH</span>&quot;</span>
+<span class="hljs-built_in">export</span> LD_LIBRARY_PATH=<span class="hljs-string">&quot;<span class="hljs-variable">$HOME</span>/apps/lib:<span class="hljs-variable">$LD_LIBRARY_PATH</span>&quot;</span>
+<span class="hljs-built_in">export</span> PYTHONPATH=<span class="hljs-string">&quot;<span class="hljs-variable">$HOME</span>/apps/su2/bin:<span class="hljs-variable">$PYTHONPATH</span>&quot;</span></code></pre></div>
+<h2 id="when-it-fails">When it fails</h2>
+<div class="tw"><table><thead><tr><th>Message</th><th>Usually means</th></tr></thead><tbody><tr><td><code>fatal error: hdf5.h: No such file</code></td><td>headers missing: load the module, or add <code>-I</code></td></tr><tr><td><code>cannot find -lhdf5</code></td><td>library missing at link time: add <code>-L</code></td></tr><tr><td><code>undefined reference to dgesv_</code></td><td>link order, or a library not listed</td></tr><tr><td><code>error while loading shared libraries</code></td><td>found when linking, not when running: <code>LD_LIBRARY_PATH</code> or rpath</td></tr><tr><td><code>version GLIBCXX_3.4.30 not found</code></td><td>built with a newer compiler than the one now loaded</td></tr><tr><td><code>Illegal instruction</code></td><td>built with <code>-march=native</code> on another CPU</td></tr></tbody></table></div>
+<p><code>ldd ./program</code> lists the shared libraries and which are missing. Read the <strong>first</strong> error, and rebuild with one job so that messages do not mix. Use the same compiler and MPI for everything.</p>
+<h2 id="make">Make</h2>
+<div class="code"><div class="cb"><span>Makefile</span><button class="cp" type="button">Copy</button></div><pre><code>CC = mpicc
+CFLAGS = -O2 -Wall -MMD
+OBJ = main.o flux.o mesh.o
+
+<span class="hljs-section">solver: <span class="hljs-variable">$(OBJ)</span></span>
+	<span class="hljs-variable">$(CC)</span> <span class="hljs-variable">$^</span> -o <span class="hljs-variable">$@</span> -lm
+
+<span class="hljs-section">clean:</span>
+	rm -f <span class="hljs-variable">$(OBJ)</span> $(OBJ:.o=.d) solver
+
+<span class="hljs-keyword">-include</span> $(OBJ:.o=.d)
+<span class="hljs-meta"><span class="hljs-keyword">.PHONY</span>: clean</span></code></pre></div>
+<p><code>$@</code> is the target, <code>$^</code> all its sources and <code>$&lt;</code> the first one. Recipe lines start with a <strong>tab</strong>, not spaces.</p>
+<h2 id="package-managers">Package managers</h2>
+<p><strong>conda</strong> or <strong>mamba</strong>, from conda-forge, for Python and many solvers:</p>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>mamba create <span class="hljs-attr">-n</span> cfd python=3.12 numpy scipy matplotlib su2 openfoam
+mamba activate cfd
+mamba <span class="hljs-built_in">env</span> <span class="hljs-built_in">export</span> &gt; environment.yml</code></pre></div>
+<p><strong>Spack</strong> builds from source for the machine you are on, with any mix of compilers:</p>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>git <span class="hljs-built_in">clone</span> <span class="hljs-attr">--depth</span>=1 https://github.com/spack/spack.git
+. spack/share/spack/setup-env.sh
+spack install su2 %gcc ^openmpi
+spack load su2</code></pre></div>
+<h2 id="containers">Containers</h2>
+<p>A container holds a whole Linux system with your program in it, so it runs the same everywhere.</p>
+<div class="code"><div class="cb"><span>Dockerfile</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">FROM</span> ubuntu:<span class="hljs-number">24.04</span>
+<span class="hljs-keyword">RUN</span><span class="language-bash"> apt-get update &amp;&amp; apt-get install <span class="hljs-attr">-y</span> <span class="hljs-attr">--no-install-recommends</span> \
+    gcc g++ gfortran make cmake libopenmpi-dev openmpi-bin python3-numpy \
+    &amp;&amp; <span class="hljs-built_in">rm</span> <span class="hljs-attr">-rf</span> /var/lib/apt/lists/*</span>
+<span class="hljs-keyword">WORKDIR</span><span class="language-bash"> /app</span>
+<span class="hljs-keyword">COPY</span><span class="language-bash"> . .</span>
+<span class="hljs-keyword">RUN</span><span class="language-bash"> cmake <span class="hljs-attr">-S</span> . <span class="hljs-attr">-B</span> build <span class="hljs-attr">-DCMAKE_BUILD_TYPE</span>=Release &amp;&amp; cmake <span class="hljs-attr">--build</span> build <span class="hljs-attr">-j</span></span>
+<span class="hljs-keyword">ENTRYPOINT</span><span class="language-bash"> [<span class="hljs-string">&quot;./build/solver&quot;</span>]</span></code></pre></div>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>docker build <span class="hljs-attr">-t</span> mysolver .
+docker run <span class="hljs-attr">--rm</span> <span class="hljs-attr">-v</span> <span class="hljs-string">&quot;<span class="hljs-variable">$PWD</span>:/work&quot;</span> <span class="hljs-attr">-w</span> /work mysolver case.cfg</code></pre></div>
+<p><code>-v</code> shares a folder with the container. Clusters do not allow Docker, because it needs administrator rights. They use <strong>Apptainer</strong> (once called Singularity), which reads the same images:</p>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>apptainer pull docker://ubuntu:24.04
+apptainer <span class="hljs-built_in">exec</span> solver.sif ./solver case.cfg
+mpirun <span class="hljs-attr">-np</span> 64 apptainer <span class="hljs-built_in">exec</span> solver.sif ./solver case.cfg</code></pre></div>
+<h2 id="continuous-integration">Continuous integration</h2>
+<p>GitHub can build and test each push:</p>
+<div class="code"><div class="cb"><span>.github/workflows/test.yml</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-attr">name:</span> <span class="hljs-string">test</span>
+<span class="hljs-attr">on:</span> [<span class="hljs-string">push</span>, <span class="hljs-string">pull_request</span>]
+<span class="hljs-attr">jobs:</span>
+  <span class="hljs-attr">test:</span>
+    <span class="hljs-attr">runs-on:</span> <span class="hljs-string">ubuntu-latest</span>
+    <span class="hljs-attr">steps:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/checkout@v4</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">sudo</span> <span class="hljs-string">apt-get</span> <span class="hljs-string">update</span> <span class="hljs-string">&amp;&amp;</span> <span class="hljs-string">sudo</span> <span class="hljs-string">apt-get</span> <span class="hljs-string">install</span> <span class="hljs-string">-y</span> <span class="hljs-string">libopenmpi-dev</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">cmake</span> <span class="hljs-string">-S</span> <span class="hljs-string">.</span> <span class="hljs-string">-B</span> <span class="hljs-string">build</span> <span class="hljs-string">&amp;&amp;</span> <span class="hljs-string">cmake</span> <span class="hljs-string">--build</span> <span class="hljs-string">build</span> <span class="hljs-string">-j</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">ctest</span> <span class="hljs-string">--test-dir</span> <span class="hljs-string">build</span> <span class="hljs-string">--output-on-failure</span></code></pre></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="hpc/builds-containers#90579"></div>
+<div class="q" data-q="hpc/builds-containers#4520c"></div>
+<div class="q" data-q="hpc/builds-containers#c9c19"></div>
+<div class="q" data-q="hpc/builds-containers#41ddb"></div>
+<div class="q" data-q="hpc/builds-containers#8c35d"></div>
+<div class="q" data-q="hpc/builds-containers#cb7b1"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/hpc/clusters.html"><span>Previous</span>Clusters and Slurm</a><span></span></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#the-usual-recipe">The usual recipe</a></li><li><a href="#when-it-fails">When it fails</a></li><li><a href="#make">Make</a></li><li><a href="#package-managers">Package managers</a></li><li><a href="#containers">Containers</a></li><li><a href="#continuous-integration">Continuous integration</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"hpc/builds-containers#90579","q":"List the shared libraries that \u003ccode>./solver\u003c/code> needs, and see which are missing.","e":"Look for &quot;not found&quot;.","t":["ldd ./solver","ldd solver"],"sh":1,"sq":1},{"id":"hpc/builds-containers#4520c","q":"Add \u003ccode>$HOME/apps/bin\u003c/code> to the front of \u003ccode>PATH\u003c/code> for this session.","e":"Put the line in \u003ccode>~/.bashrc\u003c/code> to keep it.","t":["export PATH=\"$HOME/apps/bin:$PATH\"","export PATH=$HOME/apps/bin:$PATH","PATH=$HOME/apps/bin:$PATH"],"sh":1,"sq":1},{"id":"hpc/builds-containers#c9c19","q":"In a Makefile recipe, which variable means the target&#39;s name?","e":"\u003ccode>$&lt;\u003c/code> is the first source and \u003ccode>$^\u003c/code> all of them.","t":["$@"],"sq":1},{"id":"hpc/builds-containers#41ddb","q":"Build a Docker image called \u003ccode>cfd\u003c/code> from the Dockerfile in the current folder.","e":"The dot is the folder that is sent to the build.","t":["docker build -t cfd .","docker build . -t cfd"],"sh":1,"sq":1},{"id":"hpc/builds-containers#8c35d","q":"Run the program \u003ccode>solver\u003c/code> in the image \u003ccode>cfd.sif\u003c/code> with Apptainer.","e":"\u003ccode>apptainer shell cfd.sif\u003c/code> opens a prompt inside.","t":["apptainer exec cfd.sif solver","singularity exec cfd.sif solver"],"sh":1,"sq":1},{"id":"hpc/builds-containers#cb7b1","q":"A solver stops with &quot;error while loading shared libraries: libhdf5.so.310: cannot open shared object file&quot;. It was compiled yesterday. What do you do?","e":"","m":"The program was linked but the loader cannot find the library now, most often because the module that provides it is not loaded in this session or job. Load the same modules as at build time, check with \u003ccode>ldd\u003c/code>, or add the library&#39;s folder to \u003ccode>LD_LIBRARY_PATH\u003c/code> or to the rpath when linking.","r":["It is a run-time search problem, not a compile problem","Load the same modules or set the library path","Check with \u003ccode>ldd\u003c/code>"]}]</script>
+<script type="application/json" id="cdata">{}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

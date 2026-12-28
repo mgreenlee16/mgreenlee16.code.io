@@ -30,7 +30,9 @@ d.<span class="hljs-title function_ invoke__">mkdir</span>(parents=<span class="
 
 <span class="hljs-keyword">with</span> <span class="hljs-built_in">open</span>(d / <span class="hljs-string">&quot;note.txt&quot;</span>) <span class="hljs-keyword">as</span> f:
     <span class="hljs-keyword">for</span> line <span class="hljs-keyword">in</span> f:
-        <span class="hljs-built_in">print</span>(line.<span class="hljs-title function_ invoke__">strip</span>().<span class="hljs-title function_ invoke__">upper</span>())</code></pre><div class="out" hidden><pre></pre></div></div>
+        <span class="hljs-built_in">print</span>(line.<span class="hljs-title function_ invoke__">strip</span>().<span class="hljs-title function_ invoke__">upper</span>())</code></pre><div class="out"><pre>runs/M6/note.txt note .txt runs/M6
+QUIET TUNNEL
+M = 6</pre></div></div>
 <p><code>with</code> closes the file even if an error happens. <code>pathlib</code> works on every operating system.</p>
 <h2 id="pulling-numbers-out-of-a-log">Pulling numbers out of a log</h2>
 <div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> re
@@ -44,7 +46,7 @@ pat = re.<span class="hljs-title function_ invoke__">compile</span>(<span class=
 hist = {}
 <span class="hljs-keyword">for</span> name, value <span class="hljs-keyword">in</span> pat.<span class="hljs-title function_ invoke__">findall</span>(log):
     hist.<span class="hljs-title function_ invoke__">setdefault</span>(name, []).<span class="hljs-title function_ invoke__">append</span>(<span class="hljs-built_in">float</span>(value))
-<span class="hljs-built_in">print</span>(hist)</code></pre><div class="out" hidden><pre></pre></div></div>
+<span class="hljs-built_in">print</span>(hist)</code></pre><div class="out"><pre>{'Ux': [0.51, 0.11], 'p': [0.92, 0.35]}</pre></div></div>
 <p>Brackets in the pattern mark the parts you want back.</p>
 <h2 id="numpy-text-and-binary">NumPy text and binary</h2>
 <div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
@@ -53,7 +55,8 @@ np.<span class="hljs-title function_ invoke__">savetxt</span>(<span class="hljs-
 alpha, cl = np.<span class="hljs-title function_ invoke__">loadtxt</span>(<span class="hljs-string">&quot;polar.csv&quot;</span>, delimiter=<span class="hljs-string">&quot;,&quot;</span>, skiprows=<span class="hljs-number">1</span>, unpack=<span class="hljs-literal">True</span>)
 <span class="hljs-built_in">print</span>(alpha, cl)
 np.<span class="hljs-title function_ invoke__">savez_compressed</span>(<span class="hljs-string">&quot;run.npz&quot;</span>, alpha=alpha, cl=cl)
-<span class="hljs-built_in">print</span>(np.<span class="hljs-title function_ invoke__">load</span>(<span class="hljs-string">&quot;run.npz&quot;</span>)[<span class="hljs-string">&quot;cl&quot;</span>])</code></pre><div class="out" hidden><pre></pre></div></div>
+<span class="hljs-built_in">print</span>(np.<span class="hljs-title function_ invoke__">load</span>(<span class="hljs-string">&quot;run.npz&quot;</span>)[<span class="hljs-string">&quot;cl&quot;</span>])</code></pre><div class="out"><pre>[0. 4. 8.] [0.01 0.45 0.88]
+[0.01 0.45 0.88]</pre></div></div>
 <h2 id="pandas">pandas</h2>
 <p>A DataFrame is a table with named columns.</p>
 <div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
@@ -71,7 +74,23 @@ df[<span class="hljs-string">&quot;ld&quot;</span>] = df.<span class="hljs-prope
 <span class="hljs-built_in">print</span>(df.<span class="hljs-title function_ invoke__">head</span>(<span class="hljs-number">3</span>))
 <span class="hljs-built_in">print</span>(df[df.<span class="hljs-property">mach</span> == <span class="hljs-number">6</span>][[<span class="hljs-string">&quot;aoa&quot;</span>, <span class="hljs-string">&quot;ld&quot;</span>]].<span class="hljs-title function_ invoke__">round</span>(<span class="hljs-number">2</span>))
 <span class="hljs-built_in">print</span>(df.<span class="hljs-title function_ invoke__">groupby</span>(<span class="hljs-string">&quot;mach&quot;</span>).<span class="hljs-property">ld</span>.<span class="hljs-title function_ invoke__">max</span>().<span class="hljs-title function_ invoke__">round</span>(<span class="hljs-number">2</span>))
-<span class="hljs-built_in">print</span>(df.<span class="hljs-title function_ invoke__">pivot</span>(index=<span class="hljs-string">&quot;aoa&quot;</span>, columns=<span class="hljs-string">&quot;mach&quot;</span>, values=<span class="hljs-string">&quot;cd&quot;</span>))</code></pre><div class="out" hidden><pre></pre></div></div>
+<span class="hljs-built_in">print</span>(df.<span class="hljs-title function_ invoke__">pivot</span>(index=<span class="hljs-string">&quot;aoa&quot;</span>, columns=<span class="hljs-string">&quot;mach&quot;</span>, values=<span class="hljs-string">&quot;cd&quot;</span>))</code></pre><div class="out"><pre>   mach  aoa    cl     cd        ld
+0     4    0  0.00  0.021  0.000000
+1     4    4  0.18  0.029  6.206897
+2     6    0  0.00  0.017  0.000000
+   aoa    ld
+2    0  0.00
+3    4  5.77
+4    8  5.96
+mach
+4    6.21
+6    5.96
+Name: ld, dtype: float64
+mach      4      6
+aoa               
+0     0.021  0.017
+4     0.029  0.026
+8       NaN  0.052</pre></div></div>
 <div class="tw"><table><thead><tr><th>Task</th><th>Code</th></tr></thead><tbody><tr><td>read, write</td><td><code>pd.read_csv(&quot;f.csv&quot;)</code>, <code>df.to_csv(&quot;g.csv&quot;, index=False)</code></td></tr><tr><td>odd separators</td><td><code>pd.read_csv(f, sep=r&quot;\s+&quot;, comment=&quot;#&quot;)</code></td></tr><tr><td>look</td><td><code>df.head()</code>, <code>df.describe()</code>, <code>df.info()</code></td></tr><tr><td>filter rows</td><td><code>df[(df.mach &gt; 5) &amp; (df.cd &lt; 0.03)]</code></td></tr><tr><td>one cell</td><td><code>df.loc[3, &quot;cd&quot;]</code>, <code>df.iloc[0, 2]</code></td></tr><tr><td>sort</td><td><code>df.sort_values(&quot;cd&quot;)</code></td></tr><tr><td>missing values</td><td><code>df.dropna()</code>, <code>df.fillna(0)</code>, <code>df.isna().sum()</code></td></tr><tr><td>join tables</td><td><code>pd.merge(a, b, on=&quot;run&quot;)</code></td></tr><tr><td>stack tables</td><td><code>pd.concat([a, b])</code></td></tr></tbody></table></div>
 <p>Use <code>&amp;</code> and <code>|</code> with brackets round each test, not <code>and</code> and <code>or</code>.</p>
 <h2 id="many-runs-into-one-table">Many runs into one table</h2>
@@ -88,7 +107,11 @@ rows = []
     m, a = f.<span class="hljs-property">parent</span>.<span class="hljs-property">nam</span>e[<span class="hljs-number">1</span>:].<span class="hljs-title function_ invoke__">split</span>(<span class="hljs-string">&quot;_A&quot;</span>)
     last = pd.<span class="hljs-title function_ invoke__">read_csv</span>(f).<span class="hljs-property">ilo</span>c[-<span class="hljs-number">1</span>]
     rows.<span class="hljs-title function_ invoke__">append</span>({<span class="hljs-string">&quot;mach&quot;</span>: <span class="hljs-built_in">int</span>(m), <span class="hljs-string">&quot;aoa&quot;</span>: <span class="hljs-built_in">int</span>(a), <span class="hljs-string">&quot;cd&quot;</span>: last.<span class="hljs-property">cd</span>})
-<span class="hljs-built_in">print</span>(pd.<span class="hljs-title function_ invoke__">DataFrame</span>(rows))</code></pre><div class="out" hidden><pre></pre></div></div>
+<span class="hljs-built_in">print</span>(pd.<span class="hljs-title function_ invoke__">DataFrame</span>(rows))</code></pre><div class="out"><pre>   mach  aoa     cd
+0     4    0  0.040
+1     4    2  0.042
+2     6    0  0.060
+3     6    2  0.062</pre></div></div>
 <h2 id="running-other-programs">Running other programs</h2>
 <div class="code"><div class="cb"><span>Python</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">import</span> subprocess, shutil
 <span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
@@ -108,7 +131,7 @@ p = argparse.<span class="hljs-title function_ invoke__">ArgumentParser</span>(d
 p.<span class="hljs-title function_ invoke__">add_argument</span>(<span class="hljs-string">&quot;file&quot;</span>)
 p.<span class="hljs-title function_ invoke__">add_argument</span>(<span class="hljs-string">&quot;--mach&quot;</span>, <span class="hljs-built_in">type</span>=<span class="hljs-built_in">float</span>, default=<span class="hljs-number">6.0</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">&quot;freestream Mach number&quot;</span>)
 p.<span class="hljs-title function_ invoke__">add_argument</span>(<span class="hljs-string">&quot;--save&quot;</span>, action=<span class="hljs-string">&quot;store_true&quot;</span>)
-<span class="hljs-built_in">print</span>(p.<span class="hljs-title function_ invoke__">parse_args</span>([<span class="hljs-string">&quot;history.csv&quot;</span>, <span class="hljs-string">&quot;--mach&quot;</span>, <span class="hljs-string">&quot;4.5&quot;</span>]))</code></pre><div class="out" hidden><pre></pre></div></div>
+<span class="hljs-built_in">print</span>(p.<span class="hljs-title function_ invoke__">parse_args</span>([<span class="hljs-string">&quot;history.csv&quot;</span>, <span class="hljs-string">&quot;--mach&quot;</span>, <span class="hljs-string">&quot;4.5&quot;</span>]))</code></pre><div class="out"><pre>Namespace(file='history.csv', mach=4.5, save=False)</pre></div></div>
 <div class="chal" data-c="python/files-pandas!last-converged-value" data-lang="python"><h3 id="last-converged-value">Exercise: Last converged value</h3><p>Write <code>summary(text)</code> for a CSV with columns <code>iter</code>, <code>res</code> and <code>cd</code>. Return a dictionary with <code>&quot;iters&quot;</code>, the last iteration as an int, <code>&quot;cd&quot;</code>, the average of the last 3 values of <code>cd</code>, and <code>&quot;ok&quot;</code>, True when the last <code>res</code> is below 1e-6.</p>
 <div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
 <span class="hljs-keyword">from</span> io <span class="hljs-keyword">import</span> StringIO
@@ -132,7 +155,7 @@ p.<span class="hljs-title function_ invoke__">add_argument</span>(<span class="h
 </article>
 <aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#paths-and-text-files">Paths and text files</a></li><li><a href="#pulling-numbers-out-of-a-log">Pulling numbers out of a log</a></li><li><a href="#numpy-text-and-binary">NumPy text and binary</a></li><li><a href="#pandas">pandas</a></li><li><a href="#many-runs-into-one-table">Many runs into one table</a></li><li><a href="#running-other-programs">Running other programs</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
 <script type="application/json" id="qdata">[{"id":"python/files-pandas#78a0d","q":"Read \u003ccode>history.csv\u003c/code> into a DataFrame called \u003ccode>df\u003c/code> with pandas (\u003ccode>pd\u003c/code>).","e":"SU2 pads its column names with spaces: add \u003ccode>skipinitialspace=True\u003c/code>, then \u003ccode>df.columns.str.strip()\u003c/code>.","t":["df = pd.read_csv(\"history.csv\")"]},{"id":"python/files-pandas#a9b3c","q":"Select the rows of \u003ccode>df\u003c/code> where the column \u003ccode>mach\u003c/code> is above 5 and \u003ccode>cd\u003c/code> is below 0.03.","e":"The brackets round each test are required.","t":["df[(df.mach > 5) & (df.cd \u003c 0.03)]","df[(df[\"mach\"] > 5) & (df[\"cd\"] \u003c 0.03)]","df.query(\"mach > 5 and cd \u003c 0.03\")"]},{"id":"python/files-pandas#18af5","q":"Average the column \u003ccode>cd\u003c/code> for each value of \u003ccode>mach\u003c/code>.","e":"\u003ccode>groupby\u003c/code> splits, \u003ccode>mean\u003c/code> combines.","t":["df.groupby(\"mach\").cd.mean()","df.groupby(\"mach\")[\"cd\"].mean()"]},{"id":"python/files-pandas#65f15","q":"Open \u003ccode>run.log\u003c/code> for reading as \u003ccode>f\u003c/code>, so that it closes by itself. Write the first line.","e":"The file closes when the indented block ends.","t":["with open(\"run.log\") as f:","with open(\"run.log\", \"r\") as f:"]},{"id":"python/files-pandas#dd641","q":"Run the program \u003ccode>SU2_CFD case.cfg\u003c/code> from Python and raise an error if it fails.","e":"Without \u003ccode>check=True\u003c/code> a failed run goes unnoticed.","t":["subprocess.run([\"SU2_CFD\", \"case.cfg\"], check=True)"]}]</script>
-<script type="application/json" id="cdata">{"python/files-pandas!last-converged-value":{"lang":"python","start":"import pandas as pd\nfrom io import StringIO\n\ndef summary(text):\n    df = pd.read_csv(StringIO(text))\n    ...","test":"a = \"iter,res,cd\\n1,1,0.9\\n2,1e-3,0.020\\n3,1e-5,0.021\\n4,1e-7,0.022\\n\"\nb = \"iter,res,cd\\n10,1,1\\n20,0.5,2\\n30,0.2,3\\n\"\ns, t = summary(a), summary(b)\nassert s and s[\"iters\"] == 4 and abs(s[\"cd\"] - 0.021) \u003c 1e-12 and s[\"ok\"], s\nassert t[\"iters\"] == 30 and t[\"cd\"] == 2 and not t[\"ok\"], t\nprint(\"summaries are right\")","expect":""}}</script>
+<script type="application/json" id="cdata">{"python/files-pandas!last-converged-value":{"lang":"python","start":"import pandas as pd\nfrom io import StringIO\n\ndef summary(text):\n    df = pd.read_csv(StringIO(text))\n    ...","test":"a = \"iter,res,cd\\n1,1,0.9\\n2,1e-3,0.020\\n3,1e-5,0.021\\n4,1e-7,0.022\\n\"\nb = \"iter,res,cd\\n10,1,1\\n20,0.5,2\\n30,0.2,3\\n\"\ns, t = summary(a), summary(b)\nassert s and s[\"iters\"] == 4 and abs(s[\"cd\"] - 0.021) \u003c 1e-12 and s[\"ok\"], s\nassert t[\"iters\"] == 30 and t[\"cd\"] == 2 and not t[\"ok\"], t\nprint(\"summaries are right\")","expect":"summaries are right"}}</script>
 </main>
 <footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
 <script src="../../assets/js/ui.js"></script>

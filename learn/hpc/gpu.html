@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU programming | Learn Code</title>
+<meta name="description" content="How a GPU differs from a CPU, CUDA, Kokkos, OpenACC and JAX, and when it is worth it.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="hpc/gpu">
+<p class="crumb"><a href="../../lessons.html#hpc">Parallel computing and clusters</a>, lesson 4 of 6</p>
+<h1>GPU programming</h1>
+<p class="lead">How a GPU differs from a CPU, CUDA, Kokkos, OpenACC and JAX, and when it is worth it.</p>
+<p class="meta">About 40 minutes, 5 questions<span id="lprog"></span></p>
+<h2 id="a-different-machine">A different machine</h2>
+<p>A CPU has a few dozen strong cores. A GPU has thousands of weak ones that run the <strong>same instruction</strong> on different data, and memory with about ten times the bandwidth. It suits CFD well: the same formula on millions of cells.</p>
+<div class="tw"><table><thead><tr><th></th><th>CPU node</th><th>One data-center GPU</th></tr></thead><tbody><tr><td>Threads</td><td>64–200</td><td>tens of thousands</td></tr><tr><td>Memory</td><td>256–1000 GB</td><td>40–190 GB</td></tr><tr><td>Bandwidth</td><td>200–800 GB/s</td><td>2000–8000 GB/s</td></tr><tr><td>Good at</td><td>branches, mixed work</td><td>the same work on much data</td></tr></tbody></table></div>
+<p>The rules follow from that:</p>
+<ol>
+<li><strong>Data must be on the GPU.</strong> The link to the CPU is slow, 30–60 GB/s. Copy once at the start and once at the end, not every step.</li>
+<li><strong>Use a struct of arrays.</strong></li>
+<li><strong>No races</strong>: thousands of threads write at once.</li>
+<li><strong>Few branches</strong> inside kernels: threads in a group that take different branches wait for each other.</li>
+<li><strong>Give it enough work</strong>: below about 100,000 cells per GPU it is mostly idle.</li>
+</ol>
+<h2 id="cuda">CUDA</h2>
+<div class="code"><div class="cb"><span>heat.cu</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstdio&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;utility&gt;</span></span>
+
+<span class="hljs-function">__global__ <span class="hljs-type">void</span> <span class="hljs-title">step</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">double</span> *u, <span class="hljs-type">double</span> *v, <span class="hljs-type">int</span> nx, <span class="hljs-type">int</span> ny, <span class="hljs-type">double</span> r)</span>
+</span>{
+    <span class="hljs-type">int</span> i = blockIdx.x * blockDim.x + threadIdx.x;
+    <span class="hljs-type">int</span> j = blockIdx.y * blockDim.y + threadIdx.y;
+    <span class="hljs-keyword">if</span> (i &lt; <span class="hljs-number">1</span> || j &lt; <span class="hljs-number">1</span> || i &gt;= nx - <span class="hljs-number">1</span> || j &gt;= ny - <span class="hljs-number">1</span>) <span class="hljs-keyword">return</span>;
+    <span class="hljs-type">int</span> k = j * nx + i;
+    v[k] = u[k] + r * (u[k - <span class="hljs-number">1</span>] + u[k + <span class="hljs-number">1</span>] + u[k - nx] + u[k + nx] - <span class="hljs-number">4</span> * u[k]);
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span>
+</span>{
+    <span class="hljs-type">const</span> <span class="hljs-type">int</span> nx = <span class="hljs-number">1024</span>, ny = <span class="hljs-number">1024</span>;
+    <span class="hljs-type">double</span> *u, *v;
+    <span class="hljs-built_in">cudaMalloc</span>(&amp;u, nx * ny * <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">double</span>));
+    <span class="hljs-built_in">cudaMalloc</span>(&amp;v, nx * ny * <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">double</span>));
+    <span class="hljs-built_in">cudaMemset</span>(u, <span class="hljs-number">0</span>, nx * ny * <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">double</span>));
+    <span class="hljs-built_in">cudaMemset</span>(v, <span class="hljs-number">0</span>, nx * ny * <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">double</span>));
+    <span class="hljs-function">dim3 <span class="hljs-title">block</span><span class="hljs-params">(<span class="hljs-number">16</span>, <span class="hljs-number">16</span>)</span>, <span class="hljs-title">grid</span><span class="hljs-params">((nx + <span class="hljs-number">15</span>) / <span class="hljs-number">16</span>, (ny + <span class="hljs-number">15</span>) / <span class="hljs-number">16</span>)</span></span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> n = <span class="hljs-number">0</span>; n &lt; <span class="hljs-number">1000</span>; n++) {
+        step&lt;&lt;&lt;grid, block&gt;&gt;&gt;(u, v, nx, ny, <span class="hljs-number">0.2</span>);
+        std::<span class="hljs-built_in">swap</span>(u, v);
+    }
+    <span class="hljs-built_in">cudaDeviceSynchronize</span>();
+    <span class="hljs-built_in">cudaFree</span>(u);
+    <span class="hljs-built_in">cudaFree</span>(v);
+}</code></pre></div>
+<p>Compile with <code>nvcc -O3 heat.cu -o heat</code>. The function marked <code>__global__</code> is a <strong>kernel</strong>: it runs once for each thread, and each thread works out which cell it owns. <code>&lt;&lt;&lt;grid, block&gt;&gt;&gt;</code> says how many threads to launch. This example was not run here because this machine has no GPU.</p>
+<p>AMD&#39;s <strong>HIP</strong> is nearly the same with <code>hip</code> in place of <code>cuda</code>. Intel uses <strong>SYCL</strong>.</p>
+<h2 id="one-source-for-all-kokkos">One source for all: Kokkos</h2>
+<div class="code"><div class="cb"><span>C++</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-function">Kokkos::View&lt;<span class="hljs-type">double</span>**&gt; <span class="hljs-title">u</span><span class="hljs-params">(<span class="hljs-string">&quot;u&quot;</span>, nx, ny)</span>, <span class="hljs-title">v</span><span class="hljs-params">(<span class="hljs-string">&quot;v&quot;</span>, nx, ny)</span></span>;
+Kokkos::<span class="hljs-built_in">parallel_for</span>(<span class="hljs-string">&quot;step&quot;</span>,
+    Kokkos::MDRangePolicy&lt;Kokkos::Rank&lt;<span class="hljs-number">2</span>&gt;&gt;({<span class="hljs-number">1</span>, <span class="hljs-number">1</span>}, {nx - <span class="hljs-number">1</span>, ny - <span class="hljs-number">1</span>}),
+    <span class="hljs-built_in">KOKKOS_LAMBDA</span>(<span class="hljs-type">int</span> i, <span class="hljs-type">int</span> j) {
+        <span class="hljs-built_in">v</span>(i, j) = <span class="hljs-built_in">u</span>(i, j) + r * (<span class="hljs-built_in">u</span>(i<span class="hljs-number">-1</span>, j) + <span class="hljs-built_in">u</span>(i<span class="hljs-number">+1</span>, j) + <span class="hljs-built_in">u</span>(i, j<span class="hljs-number">-1</span>) + <span class="hljs-built_in">u</span>(i, j<span class="hljs-number">+1</span>) - <span class="hljs-number">4</span> * <span class="hljs-built_in">u</span>(i, j));
+    });
+<span class="hljs-type">double</span> big;
+Kokkos::<span class="hljs-built_in">parallel_reduce</span>(<span class="hljs-string">&quot;change&quot;</span>, n, <span class="hljs-built_in">KOKKOS_LAMBDA</span>(<span class="hljs-type">int</span> k, <span class="hljs-type">double</span> &amp;m) {
+    m = std::<span class="hljs-built_in">max</span>(m, std::<span class="hljs-built_in">abs</span>(v.<span class="hljs-built_in">data</span>()[k] - u.<span class="hljs-built_in">data</span>()[k]));
+}, Kokkos::<span class="hljs-built_in">Max</span>&lt;<span class="hljs-type">double</span>&gt;(big));</code></pre></div>
+<p>It compiles for NVIDIA, AMD, Intel and plain CPUs, and picks the memory layout for each. RAJA is similar. New solvers from the US national laboratories mostly use one of these.</p>
+<h2 id="directives-and-python">Directives and Python</h2>
+<p>OpenACC, common for Fortran: <code>!$acc parallel loop collapse(2) present(u, v)</code>. OpenMP: <code>#pragma omp target teams distribute parallel for</code>. In Python, <code>cupy</code> replaces <code>numpy</code>, and JAX compiles whole functions:</p>
+<div class="code"><div class="cb"><span>Python</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">import</span> jax, jax.numpy <span class="hljs-keyword">as</span> jnp
+<span class="hljs-keyword">from</span> functools <span class="hljs-keyword">import</span> partial
+
+<span class="hljs-meta">@partial(<span class="hljs-params">jax.jit, static_argnums=<span class="hljs-number">2</span></span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">run</span>(<span class="hljs-params">u, r, steps</span>):
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">step</span>(<span class="hljs-params">u, _</span>):
+        lap = u[:-<span class="hljs-number">2</span>, <span class="hljs-number">1</span>:-<span class="hljs-number">1</span>] + u[<span class="hljs-number">2</span>:, <span class="hljs-number">1</span>:-<span class="hljs-number">1</span>] + u[<span class="hljs-number">1</span>:-<span class="hljs-number">1</span>, :-<span class="hljs-number">2</span>] + u[<span class="hljs-number">1</span>:-<span class="hljs-number">1</span>, <span class="hljs-number">2</span>:] - <span class="hljs-number">4</span>*u[<span class="hljs-number">1</span>:-<span class="hljs-number">1</span>, <span class="hljs-number">1</span>:-<span class="hljs-number">1</span>]
+        <span class="hljs-keyword">return</span> u.<span class="hljs-property">a</span>t[<span class="hljs-number">1</span>:-<span class="hljs-number">1</span>, <span class="hljs-number">1</span>:-<span class="hljs-number">1</span>].<span class="hljs-title function_ invoke__">add</span>(r * lap), <span class="hljs-literal">None</span>
+    <span class="hljs-keyword">return</span> jax.<span class="hljs-property">lax</span>.<span class="hljs-title function_ invoke__">scan</span>(step, u, <span class="hljs-literal">None</span>, length=steps)[<span class="hljs-number">0</span>]</code></pre></div>
+<h2 id="cfd-on-gpus-today">CFD on GPUs today</h2>
+<p>Fluent has a native GPU solver. FUN3D, US3D, PyFR, NekRS, AMReX codes and STREAmS all run on GPUs. SU2 and OpenFOAM have partial or outside support. A modern GPU does the work of several CPU nodes for explicit methods, less for implicit ones with much communication.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="hpc/gpu#d1fa5"></div>
+<div class="q" data-q="hpc/gpu#e67d1"></div>
+<div class="q" data-q="hpc/gpu#b8451"></div>
+<div class="q" data-q="hpc/gpu#05e51"></div>
+<div class="q" data-q="hpc/gpu#ca066"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/hpc/mpi.html"><span>Previous</span>MPI</a><a class="next" href="../../learn/hpc/clusters.html"><span>Next lesson</span>Clusters and Slurm</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#a-different-machine">A different machine</a></li><li><a href="#cuda">CUDA</a></li><li><a href="#one-source-for-all-kokkos">One source for all: Kokkos</a></li><li><a href="#directives-and-python">Directives and Python</a></li><li><a href="#cfd-on-gpus-today">CFD on GPUs today</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"hpc/gpu#d1fa5","q":"In the CUDA kernel above, \u003ccode>u\u003c/code> has \u003ccode>nx\u003c/code> points per row. Write the index of the cell above, in row \u003ccode>j + 1\u003c/code>, given \u003ccode>k\u003c/code>.","e":"\u003ccode>k - nx\u003c/code> is the row below.","t":["k + nx"],"sq":1},{"id":"hpc/gpu#e67d1","q":"In CUDA, which keyword marks a function that runs on the GPU and is launched from the CPU?","e":"\u003ccode>__device__\u003c/code> marks a helper that is called from GPU code.","t":["__global__"],"sq":1},{"id":"hpc/gpu#b8451","q":"A field of 10 million doubles is copied to the GPU over a 40 GB/s link. How many milliseconds does it take?","e":"\u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmn>8\u003c/mn>\u003cmo>×\u003c/mo>\u003cmsup>\u003cmn>10\u003c/mn>\u003cmn>7\u003c/mn>\u003c/msup>\u003cmi mathvariant=\"normal\">/\u003c/mi>\u003cmn>4\u003c/mn>\u003cmo>×\u003c/mo>\u003cmsup>\u003cmn>10\u003c/mn>\u003cmn>10\u003c/mn>\u003c/msup>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">8\\times10^7/4\\times10^{10}\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.7278em;vertical-align:-0.0833em;\">\u003c/span>\u003cspan class=\"mord\">8\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">×\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:1.0641em;vertical-align:-0.25em;\">\u003c/span>\u003cspan class=\"mord\">1\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord\">0\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.8141em;\">\u003cspan style=\"top:-3.063em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mtight\">7\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003cspan class=\"mord\">/4\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">×\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.8141em;\">\u003c/span>\u003cspan class=\"mord\">1\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord\">0\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.8141em;\">\u003cspan style=\"top:-3.063em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mtight\">\u003cspan class=\"mord mtight\">10\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span> s. A kernel that updates it takes under 0.1 ms, so copying at each step would dominate.","n":2,"tol":0.04,"u":"ms"},{"id":"hpc/gpu#05e51","q":"Which data layout is usually better on a GPU?","e":"Neighboring threads then read neighboring numbers.","c":["Array of structs","Struct of arrays"],"a":[1]},{"id":"hpc/gpu#ca066","q":"A colleague&#39;s GPU port is slower than the CPU version. Name three things you would check.","e":"","m":"Whether data is copied between CPU and GPU at every step, whether the problem is large enough to fill the GPU, and whether parts of the loop still run on the CPU. Also the data layout, single against double precision on a consumer card, and heavy branching.","r":["Copies between host and device each step","Too little work per GPU","One more: layout, branching, serial parts, or slow double precision"]}]</script>
+<script type="application/json" id="cdata">{}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

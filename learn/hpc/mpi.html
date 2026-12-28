@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPI | Learn Code</title>
+<meta name="description" content="Many processes, each with its own memory, that send messages. How every large CFD code runs.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="hpc/mpi">
+<p class="crumb"><a href="../../lessons.html#hpc">Parallel computing and clusters</a>, lesson 3 of 6</p>
+<h1>MPI</h1>
+<p class="lead">Many processes, each with its own memory, that send messages. How every large CFD code runs.</p>
+<p class="meta">About 50 minutes, 6 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="processes-and-ranks">Processes and ranks</h2>
+<p>MPI starts many copies of your program. Each has its own memory and a number, its <strong>rank</strong>. They share nothing and cooperate by sending messages, so it works across thousands of machines.</p>
+<div class="code runs" data-lang="c"><div class="cb"><span>C</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;mpi.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">int</span> argc, <span class="hljs-type">char</span> **argv)</span>
+{
+    <span class="hljs-type">int</span> rank, size;
+    MPI_Init(&amp;argc, &amp;argv);
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+
+    <span class="hljs-type">double</span> mine = rank + <span class="hljs-number">1</span>, total;
+    MPI_Reduce(&amp;mine, &amp;total, <span class="hljs-number">1</span>, MPI_DOUBLE, MPI_SUM, <span class="hljs-number">0</span>, MPI_COMM_WORLD);
+    <span class="hljs-keyword">if</span> (rank == <span class="hljs-number">0</span>)
+        <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d ranks, total %g\n&quot;</span>, size, total);
+    MPI_Finalize();
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><div class="out"><pre>4 ranks, total 10</pre></div></div>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>mpicc <span class="hljs-attr">-O2</span> hello.c <span class="hljs-attr">-o</span> hello
+mpirun <span class="hljs-attr">-np</span> 4 ./hello</code></pre></div>
+<h2 id="collective-calls">Collective calls</h2>
+<p>Every rank must call them.</p>
+<div class="tw"><table><thead><tr><th>Call</th><th>Does</th><th>CFD use</th></tr></thead><tbody><tr><td><code>MPI_Bcast</code></td><td>one to all</td><td>the input file</td></tr><tr><td><code>MPI_Reduce</code></td><td>combine to one</td><td>print a residual</td></tr><tr><td><code>MPI_Allreduce</code></td><td>combine, everyone gets it</td><td>global time step, dot products</td></tr><tr><td><code>MPI_Gather</code>, <code>MPI_Scatter</code></td><td>collect, deal out</td><td>small output</td></tr><tr><td><code>MPI_Barrier</code></td><td>wait for all</td><td>timing. Rarely needed</td></tr></tbody></table></div>
+<div class="code"><div class="cb"><span>C</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-type">double</span> dt_local = cfl * dx / smax, dt;
+MPI_Allreduce(&amp;dt_local, &amp;dt, <span class="hljs-number">1</span>, MPI_DOUBLE, MPI_MIN, MPI_COMM_WORLD);</code></pre></div>
+<h2 id="ghost-cells">Ghost cells</h2>
+<p>Each rank owns a block of the mesh and keeps a layer of <strong>ghost cells</strong> that copy its neighbors&#39; edge cells. Before each step the ghosts are refreshed: the <strong>halo exchange</strong>.</p>
+<div class="code plain"><pre><code>rank 0:  [g][ owned cells ][g]
+                         ↕
+rank 1:                 [g][ owned cells ][g]</code></pre></div>
+<div class="code runs" data-lang="c"><div class="cb"><span>C</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;math.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;mpi.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdlib.h&gt;</span></span>
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">int</span> argc, <span class="hljs-type">char</span> **argv)</span>
+{
+    <span class="hljs-type">int</span> rank, size;
+    MPI_Init(&amp;argc, &amp;argv);
+    MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
+
+    <span class="hljs-type">int</span> N = <span class="hljs-number">64</span>, n = N / size;                       <span class="hljs-comment">/* interior points per rank */</span>
+    <span class="hljs-type">double</span> *u = <span class="hljs-built_in">calloc</span>(n + <span class="hljs-number">2</span>, <span class="hljs-keyword">sizeof</span> *u), *v = <span class="hljs-built_in">calloc</span>(n + <span class="hljs-number">2</span>, <span class="hljs-keyword">sizeof</span> *v), big = <span class="hljs-number">1</span>;
+    <span class="hljs-type">int</span> left  = rank &gt; <span class="hljs-number">0</span> ? rank - <span class="hljs-number">1</span> : MPI_PROC_NULL;
+    <span class="hljs-type">int</span> right = rank &lt; size - <span class="hljs-number">1</span> ? rank + <span class="hljs-number">1</span> : MPI_PROC_NULL;
+    <span class="hljs-keyword">if</span> (rank == size - <span class="hljs-number">1</span>) u[n + <span class="hljs-number">1</span>] = v[n + <span class="hljs-number">1</span>] = <span class="hljs-number">1</span>;  <span class="hljs-comment">/* u(0) = 0 and u(1) = 1 */</span>
+
+    <span class="hljs-type">int</span> it = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (; it &lt; <span class="hljs-number">100000</span> &amp;&amp; big &gt; <span class="hljs-number">1e-10</span>; it++) {
+        MPI_Sendrecv(&amp;u[<span class="hljs-number">1</span>], <span class="hljs-number">1</span>, MPI_DOUBLE, left, <span class="hljs-number">0</span>, &amp;u[n + <span class="hljs-number">1</span>], <span class="hljs-number">1</span>, MPI_DOUBLE, right, <span class="hljs-number">0</span>,
+                     MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        MPI_Sendrecv(&amp;u[n], <span class="hljs-number">1</span>, MPI_DOUBLE, right, <span class="hljs-number">1</span>, &amp;u[<span class="hljs-number">0</span>], <span class="hljs-number">1</span>, MPI_DOUBLE, left, <span class="hljs-number">1</span>,
+                     MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        <span class="hljs-type">double</span> d = <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">1</span>; i &lt;= n; i++) {
+            v[i] = <span class="hljs-number">0.5</span> * (u[i - <span class="hljs-number">1</span>] + u[i + <span class="hljs-number">1</span>]);
+            d = fmax(d, <span class="hljs-built_in">fabs</span>(v[i] - u[i]));
+        }
+        <span class="hljs-keyword">if</span> (rank == size - <span class="hljs-number">1</span>) v[n + <span class="hljs-number">1</span>] = <span class="hljs-number">1</span>;
+        <span class="hljs-type">double</span> *t = u; u = v; v = t;
+        MPI_Allreduce(&amp;d, &amp;big, <span class="hljs-number">1</span>, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD);
+    }
+    <span class="hljs-type">int</span> first = rank * n + <span class="hljs-number">1</span>;                       <span class="hljs-comment">/* exact answer is a straight line */</span>
+    <span class="hljs-type">double</span> e = <span class="hljs-number">0</span>, err;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">1</span>; i &lt;= n; i++) e = fmax(e, <span class="hljs-built_in">fabs</span>(u[i] - (first + i - <span class="hljs-number">1</span>) / (<span class="hljs-type">double</span>)(N + <span class="hljs-number">1</span>)));
+    MPI_Reduce(&amp;e, &amp;err, <span class="hljs-number">1</span>, MPI_DOUBLE, MPI_MAX, <span class="hljs-number">0</span>, MPI_COMM_WORLD);
+    <span class="hljs-keyword">if</span> (rank == <span class="hljs-number">0</span>) <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;converged: %d, error below 1e-6: %d\n&quot;</span>, big &lt;= <span class="hljs-number">1e-10</span>, err &lt; <span class="hljs-number">1e-6</span>);
+    <span class="hljs-built_in">free</span>(u); <span class="hljs-built_in">free</span>(v);
+    MPI_Finalize();
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><div class="out"><pre>converged: 1, error below 1e-6: 1</pre></div></div>
+<p><code>MPI_PROC_NULL</code> as a neighbor means &quot;nobody&quot;, so the ends need no special case.</p>
+<h2 id="deadlock">Deadlock</h2>
+<div class="code"><div class="cb"><span>C</span><button class="cp" type="button">Copy</button></div><pre><code>MPI_Send(...to right...);     <span class="hljs-comment">// every rank waits for its partner to receive</span>
+MPI_Recv(...from left...);    <span class="hljs-comment">// nobody ever gets here</span></code></pre></div>
+<p>This may work for small messages and hang for large ones. Use <code>MPI_Sendrecv</code>, or non-blocking calls:</p>
+<div class="code"><div class="cb"><span>C</span><button class="cp" type="button">Copy</button></div><pre><code>MPI_Request r[<span class="hljs-number">4</span>];
+MPI_Irecv(ghostL, n, MPI_DOUBLE, left,  <span class="hljs-number">0</span>, comm, &amp;r[<span class="hljs-number">0</span>]);
+MPI_Irecv(ghostR, n, MPI_DOUBLE, right, <span class="hljs-number">1</span>, comm, &amp;r[<span class="hljs-number">1</span>]);
+MPI_Isend(edgeR,  n, MPI_DOUBLE, right, <span class="hljs-number">0</span>, comm, &amp;r[<span class="hljs-number">2</span>]);
+MPI_Isend(edgeL,  n, MPI_DOUBLE, left,  <span class="hljs-number">1</span>, comm, &amp;r[<span class="hljs-number">3</span>]);
+<span class="hljs-comment">/* update the interior cells while the messages travel */</span>
+MPI_Waitall(<span class="hljs-number">4</span>, r, MPI_STATUSES_IGNORE);
+<span class="hljs-comment">/* now update the cells next to the ghosts */</span></code></pre></div>
+<h2 id="scaling">Scaling</h2>
+<ul>
+<li><strong>Strong scaling</strong>: the same mesh on more cores. Work per rank falls with volume but messages with surface, so it stops paying at some point. For implicit finite-volume codes that is about 10,000 to 50,000 cells per core.</li>
+<li><strong>Weak scaling</strong>: the mesh grows with the cores. Global sums (<code>Allreduce</code>) limit it.</li>
+</ul>
+<p>Efficiency is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><msub><mi>T</mi><mn>1</mn></msub><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>p</mi><mtext> </mtext><msub><mi>T</mi><mi>p</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">E = T_1/(p\,T_p)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>. METIS, ParMETIS and Scotch split an unstructured mesh so that parts are equal and few faces are cut.</p>
+<p>In Python use <code>mpi4py</code>: <code>comm.Allreduce(a, b, op=MPI.SUM)</code>. For files use parallel HDF5 or MPI-IO, not one file per rank.</p>
+<div class="chal" data-c="hpc/mpi!block-limits" data-lang="c"><h3 id="block-limits">Exercise: Block limits</h3><p>Write <code>void block(int N, int size, int rank, int *first, int *count)</code>: split <code>N</code> cells over <code>size</code> ranks so that counts differ by at most one, with the larger blocks first.</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;assert.h&gt;</span></span>
+
+<span class="hljs-type">void</span> <span class="hljs-title function_">block</span><span class="hljs-params">(<span class="hljs-type">int</span> N, <span class="hljs-type">int</span> size, <span class="hljs-type">int</span> rank, <span class="hljs-type">int</span> *first, <span class="hljs-type">int</span> *count)</span>
+{
+    <span class="hljs-type">int</span> base = N / size, extra = N % size;
+    *count = base + (rank &lt; extra);
+    *first = rank * base + (rank &lt; extra ? rank : extra);
+}</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="hpc/mpi#61393"></div>
+<div class="q" data-q="hpc/mpi#5fa45"></div>
+<div class="q" data-q="hpc/mpi#4a271"></div>
+<div class="q" data-q="hpc/mpi#1b09e"></div>
+<div class="q" data-q="hpc/mpi#35c4f"></div>
+<div class="q" data-q="hpc/mpi#83b2c"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/hpc/openmp.html"><span>Previous</span>OpenMP</a><a class="next" href="../../learn/hpc/gpu.html"><span>Next lesson</span>GPU programming</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#processes-and-ranks">Processes and ranks</a></li><li><a href="#collective-calls">Collective calls</a></li><li><a href="#ghost-cells">Ghost cells</a></li><li><a href="#deadlock">Deadlock</a></li><li><a href="#scaling">Scaling</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"hpc/mpi#61393","q":"Write the call that stores this process&#39;s number in \u003ccode>rank\u003c/code>, for the communicator with all processes.","e":"\u003ccode>MPI_Comm_size\u003c/code> gives how many there are.","t":["MPI_Comm_rank(MPI_COMM_WORLD, &rank);"],"sq":1},{"id":"hpc/mpi#5fa45","q":"Write the call that finds the smallest \u003ccode>dt_local\u003c/code> over all ranks and gives it to every rank in \u003ccode>dt\u003c/code>. Both are doubles.","e":"With \u003ccode>MPI_Reduce\u003c/code> only one rank would know the answer.","t":["MPI_Allreduce(&dt_local, &dt, 1, MPI_DOUBLE, MPI_MIN, MPI_COMM_WORLD);"],"sq":1},{"id":"hpc/mpi#4a271","q":"Start \u003ccode>./euler\u003c/code> with 64 processes.","e":"On a Slurm cluster \u003ccode>srun\u003c/code> is usual.","t":["mpirun -np 64 ./euler","mpirun -n 64 ./euler","mpiexec -n 64 ./euler","srun -n 64 ./euler"],"sh":1,"sq":1},{"id":"hpc/mpi#1b09e","q":"A case takes 800 s on 1 core and 20 s on 64 cores. What is the parallel efficiency, in percent?","e":"\u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmn>800\u003c/mn>\u003cmi mathvariant=\"normal\">/\u003c/mi>\u003cmo stretchy=\"false\">(\u003c/mo>\u003cmn>64\u003c/mn>\u003cmo>×\u003c/mo>\u003cmn>20\u003c/mn>\u003cmo stretchy=\"false\">)\u003c/mo>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">800/(64\\times20)\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:1em;vertical-align:-0.25em;\">\u003c/span>\u003cspan class=\"mord\">800/\u003c/span>\u003cspan class=\"mopen\">(\u003c/span>\u003cspan class=\"mord\">64\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">×\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:1em;vertical-align:-0.25em;\">\u003c/span>\u003cspan class=\"mord\">20\u003c/span>\u003cspan class=\"mclose\">)\u003c/span>\u003c/span>\u003c/span>\u003c/span>.","n":62.5,"tol":0.625,"u":"%"},{"id":"hpc/mpi#35c4f","q":"A cube of \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmsup>\u003cmn>100\u003c/mn>\u003cmn>3\u003c/mn>\u003c/msup>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">100^3\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.8141em;\">\u003c/span>\u003cspan class=\"mord\">10\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord\">0\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.8141em;\">\u003cspan style=\"top:-3.063em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mtight\">3\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span> cells is on one rank with one ghost layer on each side. How many ghost cells does it have, not counting edges and corners?","e":"Six faces of 10,000. That is 6% of the cells. With \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmsup>\u003cmn>20\u003c/mn>\u003cmn>3\u003c/mn>\u003c/msup>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">20^3\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.8141em;\">\u003c/span>\u003cspan class=\"mord\">2\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord\">0\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.8141em;\">\u003cspan style=\"top:-3.063em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mtight\">3\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span> cells it would be 30%.","n":60000,"tol":0,"u":""},{"id":"hpc/mpi#83b2c","q":"Two ranks both call \u003ccode>MPI_Send\u003c/code> to each other and then \u003ccode>MPI_Recv\u003c/code>. What can happen, and how do you fix it?","e":"","m":"A deadlock: each send may wait until the other side receives, and neither gets there. It may pass with small messages that the library buffers. Use \u003ccode>MPI_Sendrecv\u003c/code>, or non-blocking \u003ccode>MPI_Irecv\u003c/code> and \u003ccode>MPI_Isend\u003c/code> with \u003ccode>MPI_Waitall\u003c/code>.","r":["Both wait forever: a deadlock","Small messages can hide it","Use Sendrecv or non-blocking calls"]}]</script>
+<script type="application/json" id="cdata">{"hpc/mpi!block-limits":{"lang":"c","start":"#include \u003cstdio.h>\n#include \u003cassert.h>\n\nvoid block(int N, int size, int rank, int *first, int *count)\n{\n    *first = 0;\n    *count = 0;\n}","test":"int main(void)\n{\n    int f, c;\n    block(10, 4, 0, &f, &c); assert(f == 0 && c == 3);\n    block(10, 4, 1, &f, &c); assert(f == 3 && c == 3);\n    block(10, 4, 2, &f, &c); assert(f == 6 && c == 2);\n    block(10, 4, 3, &f, &c); assert(f == 8 && c == 2);\n    block(8, 4, 3, &f, &c);  assert(f == 6 && c == 2);\n    puts(\"blocks cover the mesh once\");\n}","expect":"blocks cover the mesh once"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

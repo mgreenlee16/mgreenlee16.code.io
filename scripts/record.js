@@ -12,7 +12,7 @@ const RUN = {
 };
 async function exec(lang, code, o = {}) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "rec-")); let [f, cmd] = RUN[lang](o.args && o.args.replace(/,/g, " ")); if (o.mpi) cmd = `mpicc -O1 -Wall m.c -o m -lm && mpirun --oversubscribe -n ${o.mpi} ./m`;
-  const fig = o.fig; if (fig && lang === "python") code += "\nimport matplotlib.pyplot as _p\n_p.savefig('fig.svg', bbox_inches='tight')\n"; if (fig && lang === "matlab") code = "graphics_toolkit('gnuplot'); figure('visible','off');\n" + code + "\nprint('fig.svg','-dsvg','-S640,400');\n";
+  if (lang === "matlab") code = "1;\n" + code; const fig = o.fig; if (fig && lang === "python") code += "\nimport matplotlib.pyplot as _p\n_p.savefig('fig.svg', bbox_inches='tight')\n"; if (fig && lang === "matlab") code = "graphics_toolkit('gnuplot'); figure('visible','off');\n" + code + "\nprint('fig.svg','-dsvg','-S640,440');\n";
   fs.writeFileSync(path.join(d, f), code.endsWith("\n") ? code : code + "\n"); const r = await sh(cmd, d); const svg = fig && fs.existsSync(path.join(d, "fig.svg")) ? fs.readFileSync(path.join(d, "fig.svg"), "utf8") : null; fs.rmSync(d, { recursive: true, force: true }); return Object.assign(r, { svg });
 }
 const cap = s => { const L = s.replace(/\s+$/, "").split("\n"); return L.length > 60 ? L.slice(0, 58).join("\n") + `\n… ${L.length - 58} more lines` : L.join("\n"); };
@@ -24,5 +24,6 @@ const norm = s => s.trim().split(/\s+/).join(" ");
     for (const c of L.challenges) { const k = "ch:" + c.id, h = require("crypto").createHash("sha1").update(c.solution + c.test + c.expect + c.start).digest("hex").slice(0, 10); live.add(k); if (!id.startsWith(pre) || (outputs[k] && outputs[k].h === h && !force)) continue; jobs.push(async () => { const x = await exec(c.lang, c.solution + (c.test ? "\n" + c.test : "")); if (x.c !== 0 || (c.expect && norm(x.o) !== norm(c.expect))) return console.log(`FAIL exercise ${k}\n${x.e.slice(-600)}\ngot: ${x.o.slice(0, 500)}\nwant: ${c.expect}\n`); if (c.test && c.lang === "python") { const y = await exec(c.lang, c.start + "\n" + c.test); if (y.c === 0) console.log(`WEAK exercise ${k}: the starter code already passes`); } outputs[k] = { ok: 1, h, out: cap(x.o) }; }); } }
   console.log(jobs.length + " blocks to run"); let i = 0; await Promise.all([0, 1, 2, 3].map(async () => { while (i < jobs.length) await jobs[i++](); }));
   if (!pre) for (const k in outputs) if (!live.has(k)) { if (outputs[k].fig) fs.rmSync(path.join(R, "assets/figs", k + ".svg"), { force: true }); delete outputs[k]; }
+  if (pre && fs.existsSync(OF)) { const now = JSON.parse(fs.readFileSync(OF)); for (const k in now) if (!(k in outputs)) outputs[k] = now[k]; }
   fs.writeFileSync(OF, "{\n" + Object.keys(outputs).sort().map(k => JSON.stringify(k) + ": " + JSON.stringify(outputs[k])).join(",\n") + "\n}\n"); console.log("recorded " + Object.keys(outputs).length);
 })();

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenMP | Learn Code</title>
+<meta name="description" content="Use all the cores of one machine by adding a few lines. Data sharing, reductions and races.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="hpc/openmp">
+<p class="crumb"><a href="../../lessons.html#hpc">Parallel computing and clusters</a>, lesson 2 of 6</p>
+<h1>OpenMP</h1>
+<p class="lead">Use all the cores of one machine by adding a few lines. Data sharing, reductions and races.</p>
+<p class="meta">About 40 minutes, 6 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="one-line">One line</h2>
+<div class="code runs" data-lang="c" data-args="-O2 -fopenmp -lm"><div class="cb"><span>C</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;math.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;omp.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span>
+{
+    <span class="hljs-type">const</span> <span class="hljs-type">int</span> n = <span class="hljs-number">1000000</span>;
+    <span class="hljs-type">double</span> h = <span class="hljs-number">1.0</span> / n, sum = <span class="hljs-number">0</span>;
+    <span class="hljs-meta">#<span class="hljs-keyword">pragma</span> omp parallel for reduction(+:sum)</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+        <span class="hljs-type">double</span> x = (i + <span class="hljs-number">0.5</span>) * h;
+        sum += <span class="hljs-number">4</span> / (<span class="hljs-number">1</span> + x * x);
+    }
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;pi = %.10f\n&quot;</span>, sum * h);
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;more than one thread available: %d\n&quot;</span>, omp_get_max_threads() &gt; <span class="hljs-number">1</span>);
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><div class="out"><pre>pi = 3.1415926536
+more than one thread available: 1</pre></div></div>
+<p>The program starts with one thread. At the pragma it forks into a team, the passes of the loop are shared out, and at the end the threads join.</p>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>gcc <span class="hljs-attr">-O2</span> <span class="hljs-attr">-fopenmp</span> pi.c <span class="hljs-attr">-o</span> pi <span class="hljs-attr">-lm</span>
+OMP_NUM_THREADS=8 ./pi</code></pre></div>
+<h2 id="shared-and-private">Shared and private</h2>
+<p>Variables declared <strong>outside</strong> the parallel region are shared by all threads. Those declared <strong>inside</strong> are private. Declare variables inside the loop and most problems disappear.</p>
+<div class="tw"><table><thead><tr><th>Clause</th><th>Meaning</th></tr></thead><tbody><tr><td><code>private(x)</code></td><td>each thread has its own <code>x</code>, not initialized</td></tr><tr><td><code>firstprivate(x)</code></td><td>own copy, starting from the outer value</td></tr><tr><td><code>reduction(+:s)</code></td><td>own copy, added together at the end. Also <code>*</code>, <code>max</code>, <code>min</code></td></tr><tr><td><code>default(none)</code></td><td>makes you list everything. Good for finding mistakes</td></tr></tbody></table></div>
+<h2 id="races">Races</h2>
+<p>If two threads write the same variable without coordination, the result depends on timing:</p>
+<div class="code"><div class="cb"><span>C</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-meta">#<span class="hljs-keyword">pragma</span> omp parallel for</span>
+<span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> f = <span class="hljs-number">0</span>; f &lt; nfaces; f++) {
+    r[owner[f]] += flux[f];      <span class="hljs-comment">// WRONG: two faces may share a cell</span>
+    r[neigh[f]] -= flux[f];
+}</code></pre></div>
+<p>Ways to fix it:</p>
+<ol>
+<li><code>#pragma omp atomic</code> before each update. Simple, slower.</li>
+<li><strong>Color</strong> the faces so that no two faces of one color touch the same cell, and do one color at a time.</li>
+<li>Loop over cells instead and compute each face twice.</li>
+<li>Each thread has its own copy of <code>r</code>, and they are added at the end.</li>
+</ol>
+<p>Find races with <code>-fsanitize=thread</code>, and by checking that the answer does not change with the number of threads.</p>
+<aside class="note warn"><b class="nt">Watch out</b><p>A race may give the right answer 99 times. A correct result on one run proves nothing.</p>
+</aside>
+<h2 id="schedules-and-overhead">Schedules and overhead</h2>
+<p><code>schedule(static)</code> divides the loop evenly: best when each pass costs the same. <code>schedule(dynamic, 64)</code> gives out pieces of 64 as threads finish: for uneven work such as chemistry. Starting a parallel region costs a few microseconds, so put it round the <strong>outer</strong> loop, and use <code>collapse(2)</code> for two nested loops.</p>
+<p><strong>False sharing</strong>: two threads write different variables that lie in the same cache line, and the line bounces between cores. Keep per-thread results in local variables.</p>
+<div class="code runs" data-lang="c" data-args="-O2 -fopenmp -lm"><div class="cb"><span>C</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;math.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdlib.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> U(i, j) u[(i) * n + (j)]</span>
+<span class="hljs-meta">#<span class="hljs-keyword">define</span> V(i, j) v[(i) * n + (j)]</span>
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span>
+{
+    <span class="hljs-type">int</span> n = <span class="hljs-number">65</span>, it = <span class="hljs-number">0</span>;
+    <span class="hljs-type">double</span> *u = <span class="hljs-built_in">calloc</span>(n * n, <span class="hljs-keyword">sizeof</span> *u), *v = <span class="hljs-built_in">calloc</span>(n * n, <span class="hljs-keyword">sizeof</span> *v), big = <span class="hljs-number">1</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++) U(<span class="hljs-number">0</span>, j) = V(<span class="hljs-number">0</span>, j) = <span class="hljs-number">1</span>;
+    <span class="hljs-keyword">while</span> (big &gt; <span class="hljs-number">1e-9</span> &amp;&amp; it &lt; <span class="hljs-number">50000</span>) {
+        big = <span class="hljs-number">0</span>;
+        <span class="hljs-meta">#<span class="hljs-keyword">pragma</span> omp parallel for reduction(max:big)</span>
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">1</span>; i &lt; n - <span class="hljs-number">1</span>; i++)
+            <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> j = <span class="hljs-number">1</span>; j &lt; n - <span class="hljs-number">1</span>; j++) {
+                V(i, j) = <span class="hljs-number">0.25</span> * (U(i<span class="hljs-number">-1</span>, j) + U(i+<span class="hljs-number">1</span>, j) + U(i, j<span class="hljs-number">-1</span>) + U(i, j+<span class="hljs-number">1</span>));
+                big = fmax(big, <span class="hljs-built_in">fabs</span>(V(i, j) - U(i, j)));
+            }
+        <span class="hljs-type">double</span> *t = u; u = v; v = t;
+        it++;
+    }
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;center %.5f after %d sweeps\n&quot;</span>, U(n / <span class="hljs-number">2</span>, n / <span class="hljs-number">2</span>), it);
+    <span class="hljs-built_in">free</span>(u); <span class="hljs-built_in">free</span>(v);
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><div class="out"><pre>center 0.25000 after 10868 sweeps</pre></div></div>
+<p>On machines with two sockets, memory belongs to the thread that touches it first. Initialize arrays in a parallel loop with the same schedule, and pin threads with <code>OMP_PROC_BIND=close OMP_PLACES=cores</code>.</p>
+<p><code>#pragma omp simd</code> asks for vector instructions. <code>#pragma omp target teams distribute parallel for</code> runs a loop on a GPU.</p>
+<h2 id="amdahl-s-law">Amdahl&#39;s law</h2>
+<p>If a fraction <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span> of the work is serial, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> cores give</p>
+<div class="eq"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>S</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>s</mi><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>s</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>p</mi></mrow></mfrac><mo>≤</mo><mfrac><mn>1</mn><mi>s</mi></mfrac></mrow><annotation encoding="application/x-tex">S(p) = \frac{1}{s + (1-s)/p} \le \frac1s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.2574em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">s</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal">p</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">s</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+<div class="lab" data-lab="amdahl"></div>
+<div class="chal" data-c="hpc/openmp!parallel-maximum-wave-speed" data-lang="c"><h3 id="parallel-maximum-wave-speed">Exercise: Parallel maximum wave speed</h3><p>Add one line so that this loop runs in parallel and is correct with any number of threads.</p>
+<details><summary>Hint</summary><p>You need a reduction with <code>max</code>.</p>
+</details><div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;math.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;assert.h&gt;</span></span>
+
+<span class="hljs-type">double</span> <span class="hljs-title function_">max_speed</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">double</span> *u, <span class="hljs-type">const</span> <span class="hljs-type">double</span> *a, <span class="hljs-type">int</span> n)</span>
+{
+    <span class="hljs-type">double</span> s = <span class="hljs-number">0</span>;
+    <span class="hljs-meta">#<span class="hljs-keyword">pragma</span> omp parallel for reduction(max:s)</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++)
+        s = fmax(s, <span class="hljs-built_in">fabs</span>(u[i]) + a[i]);
+    <span class="hljs-keyword">return</span> s;
+}</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="hpc/openmp#e742c"></div>
+<div class="q" data-q="hpc/openmp#db436"></div>
+<div class="q" data-q="hpc/openmp#82482"></div>
+<div class="q" data-q="hpc/openmp#ab621"></div>
+<div class="q" data-q="hpc/openmp#f1613"></div>
+<div class="q" data-q="hpc/openmp#18ff3"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/hpc/fast-code.html"><span>Previous</span>Writing fast code</a><a class="next" href="../../learn/hpc/mpi.html"><span>Next lesson</span>MPI</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#one-line">One line</a></li><li><a href="#shared-and-private">Shared and private</a></li><li><a href="#races">Races</a></li><li><a href="#schedules-and-overhead">Schedules and overhead</a></li><li><a href="#amdahl-s-law">Amdahl&#39;s law</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"hpc/openmp#e742c","q":"Write the pragma that runs the next loop in parallel and adds up \u003ccode>sum\u003c/code> safely.","e":"Each thread has its own \u003ccode>sum\u003c/code>, starting at 0.","t":["#pragma omp parallel for reduction(+:sum)","#pragma omp parallel for reduction(+ : sum)","#pragma omp parallel for reduction(+: sum)"],"sq":1},{"id":"hpc/openmp#db436","q":"Run \u003ccode>./solver\u003c/code> with 16 OpenMP threads, setting the variable on the same line.","e":"Or \u003ccode>export OMP_NUM_THREADS=16\u003c/code> in the job script.","t":["OMP_NUM_THREADS=16 ./solver"],"sh":1,"sq":1},{"id":"hpc/openmp#82482","q":"Which gcc flag turns OpenMP on?","e":"Without it the pragmas are ignored and the program runs on one core, with no warning.","t":["-fopenmp"],"sh":1,"sq":1},{"id":"hpc/openmp#ab621","q":"5% of a program is serial. What is the highest possible speedup with unlimited cores?","e":"\u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmn>1\u003c/mn>\u003cmi mathvariant=\"normal\">/\u003c/mi>\u003cmn>0.05\u003c/mn>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">1/0.05\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:1em;vertical-align:-0.25em;\">\u003c/span>\u003cspan class=\"mord\">1/0.05\u003c/span>\u003c/span>\u003c/span>\u003c/span>.","n":20,"tol":0.2,"u":""},{"id":"hpc/openmp#f1613","q":"5% is serial. What speedup do 16 cores give?","e":"\u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmn>1\u003c/mn>\u003cmi mathvariant=\"normal\">/\u003c/mi>\u003cmo stretchy=\"false\">(\u003c/mo>\u003cmn>0.05\u003c/mn>\u003cmo>+\u003c/mo>\u003cmn>0.95\u003c/mn>\u003cmi mathvariant=\"normal\">/\u003c/mi>\u003cmn>16\u003c/mn>\u003cmo stretchy=\"false\">)\u003c/mo>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">1/(0.05 + 0.95/16)\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:1em;vertical-align:-0.25em;\">\u003c/span>\u003cspan class=\"mord\">1/\u003c/span>\u003cspan class=\"mopen\">(\u003c/span>\u003cspan class=\"mord\">0.05\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">+\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:1em;vertical-align:-0.25em;\">\u003c/span>\u003cspan class=\"mord\">0.95/16\u003c/span>\u003cspan class=\"mclose\">)\u003c/span>\u003c/span>\u003c/span>\u003c/span>.","n":9.143,"tol":0.09143000000000001,"u":""},{"id":"hpc/openmp#18ff3","q":"The residual loop over faces gives slightly different answers on each run with 8 threads. Explain the bug and give one fix.","e":"","m":"Two threads can process faces that share a cell and update \u003ccode>r[cell]\u003c/code> at the same time, so one addition is lost: a data race. Fix it by coloring the faces, using \u003ccode>atomic\u003c/code> updates, giving each thread its own residual array, or looping over cells.","r":["It is a data race on cells shared by faces in different threads","One valid fix: coloring, atomic, private copies or a loop over cells"]}]</script>
+<script type="application/json" id="cdata">{"hpc/openmp!parallel-maximum-wave-speed":{"lang":"c","start":"#include \u003cmath.h>\n#include \u003cstdio.h>\n#include \u003cassert.h>\n\ndouble max_speed(const double *u, const double *a, int n)\n{\n    double s = 0;\n    for (int i = 0; i \u003c n; i++)\n        s = fmax(s, fabs(u[i]) + a[i]);\n    return s;\n}","test":"int main(void)\n{\n    enum { n = 100000 };\n    static double u[n], a[n];\n    for (int i = 0; i \u003c n; i++) { u[i] = sin(i); a[i] = 1; }\n    u[77777] = -9;\n    for (int k = 0; k \u003c 20; k++) assert(max_speed(u, a, n) == 10);\n    puts(\"the maximum is right every time\");\n}","expect":"the maximum is right every time"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+<script src="../../assets/js/plot.js"></script>
+<script src="../../assets/js/num.js"></script>
+<script src="../../assets/js/blocksim.js"></script>
+<script src="../../assets/js/shellsim.js"></script>
+<script src="../../assets/js/cases.js"></script>
+<script src="../../assets/js/labkit.js"></script>
+<script src="../../assets/js/labs/comp.js"></script>
+</body>
+</html>

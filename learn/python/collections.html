@@ -30,7 +30,10 @@ res[<span class="hljs-number">0</span>] = <span class="hljs-number">1.0</span>
 res.<span class="hljs-title function_ invoke__">extend</span>([<span class="hljs-number">1e-3</span>, <span class="hljs-number">2e-4</span>])
 <span class="hljs-built_in">print</span>(<span class="hljs-built_in">sorted</span>(res), <span class="hljs-built_in">max</span>(res), <span class="hljs-number">0.1</span> <span class="hljs-keyword">in</span> res)
 last = res.<span class="hljs-title function_ invoke__">pop</span>()
-<span class="hljs-built_in">print</span>(last, res)</code></pre><div class="out" hidden><pre></pre></div></div>
+<span class="hljs-built_in">print</span>(last, res)</code></pre><div class="out"><pre>0.5 0.004 4
+[0.1, 0.02] [0.004, 0.02, 0.1, 0.5]
+[0.0002, 0.001, 0.004, 0.02, 0.1, 1.0] 1.0 True
+0.0002 [1.0, 0.1, 0.02, 0.004, 0.001]</pre></div></div>
 <p>A slice <code>a[start:stop:step]</code> includes <code>start</code> and leaves out <code>stop</code>. Any part may be missing. Negative indices count from the end.</p>
 <aside class="note warn"><b class="nt">Watch out</b><p><code>b = a</code> does not copy a list. Both names refer to the same one, so changing <code>b</code> changes <code>a</code>. Copy with <code>b = a.copy()</code> or <code>a[:]</code>, and nested lists with <code>copy.deepcopy(a)</code>.</p>
 </aside>
@@ -44,7 +47,13 @@ cfg[<span class="hljs-string">&quot;CFL_NUMBER&quot;</span>] = <span class="hljs
 runs = {(<span class="hljs-number">6</span>, <span class="hljs-number">0</span>): <span class="hljs-number">0.012</span>, (<span class="hljs-number">6</span>, <span class="hljs-number">2</span>): <span class="hljs-number">0.015</span>}         <span class="hljs-comment"># tuples can be keys</span>
 <span class="hljs-built_in">print</span>(runs[<span class="hljs-number">6</span>, <span class="hljs-number">2</span>])
 merged = cfg | {<span class="hljs-string">&quot;AOA&quot;</span>: <span class="hljs-number">2.0</span>}
-<span class="hljs-built_in">print</span>(merged[<span class="hljs-string">&quot;AOA&quot;</span>], cfg[<span class="hljs-string">&quot;AOA&quot;</span>])</code></pre><div class="out" hidden><pre></pre></div></div>
+<span class="hljs-built_in">print</span>(merged[<span class="hljs-string">&quot;AOA&quot;</span>], cfg[<span class="hljs-string">&quot;AOA&quot;</span>])</code></pre><div class="out"><pre>6.0 not set
+MACH_NUMBER= 6.0
+AOA= 0.0
+CFL_NUMBER= 5
+True ['MACH_NUMBER', 'AOA', 'CFL_NUMBER']
+0.015
+2.0 0.0</pre></div></div>
 <p><code>cfg[&quot;TYPO&quot;]</code> raises <code>KeyError</code>. <code>get</code> returns a default instead.</p>
 <h2 id="comprehensions">Comprehensions</h2>
 <div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code>machs = [<span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">6</span>, <span class="hljs-number">8</span>]
@@ -54,7 +63,11 @@ merged = cfg | {<span class="hljs-string">&quot;AOA&quot;</span>: <span class="h
 total = <span class="hljs-built_in">sum</span>(x*x <span class="hljs-keyword">for</span> x <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1000</span>))         <span class="hljs-comment"># a generator: no list is built</span>
 <span class="hljs-built_in">print</span>(total)
 grid = [(i, j) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">2</span>) <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">3</span>)]
-<span class="hljs-built_in">print</span>(grid)</code></pre><div class="out" hidden><pre></pre></div></div>
+<span class="hljs-built_in">print</span>(grid)</code></pre><div class="out"><pre>[1.8, 4.2, 8.2, 13.8]
+[6, 8]
+{2: 1.8, 4: 4.2, 6: 8.2, 8: 13.8}
+332833500
+[(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2)]</pre></div></div>
 <p>Read one from the middle: <em>for</em> each item, <em>if</em> it passes, take the <em>expression</em>. If it does not fit on a line, write a loop.</p>
 <h2 id="unpacking-and-useful-tools">Unpacking and useful tools</h2>
 <div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> Counter, defaultdict, namedtuple
@@ -72,7 +85,11 @@ faces = defaultdict(<span class="hljs-built_in">list</span>)
     faces[f].<span class="hljs-title function_ invoke__">append</span>(cell)
 <span class="hljs-built_in">print</span>(<span class="hljs-built_in">dict</span>(faces))
 <span class="hljs-built_in">print</span>(Counter(<span class="hljs-string">&quot;AACGTA&quot;</span>).<span class="hljs-title function_ invoke__">most_common</span>(<span class="hljs-number">1</span>))
-<span class="hljs-built_in">print</span>([<span class="hljs-string">f&quot;M<span class="hljs-subst">{m}</span>_A<span class="hljs-subst">{a}</span>&quot;</span> <span class="hljs-keyword">for</span> m, a <span class="hljs-keyword">in</span> product([<span class="hljs-number">4</span>, <span class="hljs-number">6</span>], [<span class="hljs-number">0</span>, <span class="hljs-number">2</span>])])</code></pre><div class="out" hidden><pre></pre></div></div>
+<span class="hljs-built_in">print</span>([<span class="hljs-string">f&quot;M<span class="hljs-subst">{m}</span>_A<span class="hljs-subst">{a}</span>&quot;</span> <span class="hljs-keyword">for</span> m, a <span class="hljs-keyword">in</span> product([<span class="hljs-number">4</span>, <span class="hljs-number">6</span>], [<span class="hljs-number">0</span>, <span class="hljs-number">2</span>])])</code></pre><div class="out"><pre>1 [2, 3]
+6 Run(mach=6, aoa=0, cd=0.012)
+{'a': [0, 1], 'b': [1]}
+[('A', 3)]
+['M4_A0', 'M4_A2', 'M6_A0', 'M6_A2']</pre></div></div>
 <p><code>sorted(runs, key=lambda r: r.cd)</code> sorts by any rule. <code>zip(*rows)</code> turns rows into columns.</p>
 <h2 id="speed">Speed</h2>
 <p><code>x in some_list</code> scans the whole list. <code>x in some_set</code> takes the same time whatever the size. For numbers, use NumPy arrays, not lists.</p>
@@ -104,7 +121,7 @@ faces = defaultdict(<span class="hljs-built_in">list</span>)
 </article>
 <aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#the-four-containers">The four containers</a></li><li><a href="#lists-and-slices">Lists and slices</a></li><li><a href="#dictionaries">Dictionaries</a></li><li><a href="#comprehensions">Comprehensions</a></li><li><a href="#unpacking-and-useful-tools">Unpacking and useful tools</a></li><li><a href="#speed">Speed</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
 <script type="application/json" id="qdata">[{"id":"python/collections#35990","q":"Write a list comprehension that converts every string \u003ccode>s\u003c/code> in the list \u003ccode>words\u003c/code> to a float.","e":"\u003ccode>list(map(float, words))\u003c/code> does the same.","t":["[float(s) for s in words]"]},{"id":"python/collections#97e85","q":"Write the slice of \u003ccode>x\u003c/code> that leaves out the first and the last element.","e":"These are the interior points of a grid.","t":["x[1:-1]"]},{"id":"python/collections#09675","q":"Get the value of \u003ccode>&quot;AOA&quot;\u003c/code> from the dictionary \u003ccode>cfg\u003c/code>, or 0 if it is missing, without raising an error.","e":"Plain \u003ccode>cfg[&quot;AOA&quot;]\u003c/code> would raise \u003ccode>KeyError\u003c/code>.","t":["cfg.get(\"AOA\", 0)","cfg.get(\"AOA\", 0.0)"]},{"id":"python/collections#8d79d","q":"Write the header of a loop over the keys \u003ccode>k\u003c/code> and values \u003ccode>v\u003c/code> of the dictionary \u003ccode>cfg\u003c/code>.","e":"Looping over \u003ccode>cfg\u003c/code> itself gives only the keys.","t":["for k, v in cfg.items():","for (k, v) in cfg.items():"]},{"id":"python/collections#e3b9a","q":"\u003cp>What does this print?\u003c/p>\n\u003cdiv class=\"code\">\u003cdiv class=\"cb\">\u003cspan>Python\u003c/span>\u003cbutton class=\"cp\" type=\"button\">Copy\u003c/button>\u003c/div>\u003cpre>\u003ccode>a = [\u003cspan class=\"hljs-number\">1\u003c/span>, \u003cspan class=\"hljs-number\">2\u003c/span>, \u003cspan class=\"hljs-number\">3\u003c/span>]\nb = a\nb.\u003cspan class=\"hljs-title function_ invoke__\">append\u003c/span>(\u003cspan class=\"hljs-number\">4\u003c/span>)\n\u003cspan class=\"hljs-built_in\">print\u003c/span>(\u003cspan class=\"hljs-built_in\">len\u003c/span>(a))\u003c/code>\u003c/pre>\u003c/div>\n","e":"\u003ccode>b = a\u003c/code> makes a second name, not a copy.","n":4,"tol":0,"u":""},{"id":"python/collections#efe02","q":"Sort the list of dictionaries \u003ccode>runs\u003c/code> by the value under \u003ccode>&quot;cd&quot;\u003c/code>, smallest first, giving a new list. Use a lambda with parameter \u003ccode>r\u003c/code>.","e":"\u003ccode>runs.sort(key=...)\u003c/code> sorts in place instead.","t":["sorted(runs, key=lambda r: r[\"cd\"])"]}]</script>
-<script type="application/json" id="cdata">{"python/collections!parse-an-su2-config":{"lang":"python","start":"def parse(text):\n    cfg = {}\n    for line in text.splitlines():\n        pass\n    return cfg","test":"t = \"\"\"% a comment\nMACH_NUMBER= 6.0\n\nSOLVER= RANS\nMARKER_FAR= ( farfield )\nCFL_NUMBER=5\n\"\"\"\nc = parse(t)\nassert c.get(\"MACH_NUMBER\") == 6.0 and isinstance(c[\"MACH_NUMBER\"], float), \"numbers become floats\"\nassert c[\"SOLVER\"] == \"RANS\", \"text stays text\"\nassert c[\"MARKER_FAR\"] == \"( farfield )\"\nassert c[\"CFL_NUMBER\"] == 5.0\nassert len(c) == 4, \"comments and blank lines are skipped\"\nprint(\"config parsed\")","expect":""}}</script>
+<script type="application/json" id="cdata">{"python/collections!parse-an-su2-config":{"lang":"python","start":"def parse(text):\n    cfg = {}\n    for line in text.splitlines():\n        pass\n    return cfg","test":"t = \"\"\"% a comment\nMACH_NUMBER= 6.0\n\nSOLVER= RANS\nMARKER_FAR= ( farfield )\nCFL_NUMBER=5\n\"\"\"\nc = parse(t)\nassert c.get(\"MACH_NUMBER\") == 6.0 and isinstance(c[\"MACH_NUMBER\"], float), \"numbers become floats\"\nassert c[\"SOLVER\"] == \"RANS\", \"text stays text\"\nassert c[\"MARKER_FAR\"] == \"( farfield )\"\nassert c[\"CFL_NUMBER\"] == 5.0\nassert len(c) == 4, \"comments and blank lines are skipped\"\nprint(\"config parsed\")","expect":"config parsed"}}</script>
 </main>
 <footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
 <script src="../../assets/js/ui.js"></script>
