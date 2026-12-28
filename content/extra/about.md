@@ -22,7 +22,7 @@ The output below a code example is real: a run of exactly that code made for thi
 | Python | Python 3.13, NumPy, SciPy, Cantera, OpenMDAO, h5py |
 | C, C++, Fortran | GCC and gfortran, OpenMP, Open MPI |
 | MATLAB examples | **GNU Octave 8.4**, not MATLAB |
-| Julia, Rust, JavaScript, shell | their own programs |
+| Julia, Rust, JavaScript, shell | Julia, rustc, Node.js, Bash |
 | OpenFOAM | v2412 |
 | SU2 | 8.3.0 |
 | CalculiX, Gmsh, FEniCSx, ParaView, XFOIL | current open releases |

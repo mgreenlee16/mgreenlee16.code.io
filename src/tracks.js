@@ -34,6 +34,6 @@ module.exports = [
     lessons: ["cad", "openvsp", "xfoil-avl", "gmsh", "paraview", "figures", "optimization"] },
   { id: "data", title: "Data, testing and machine learning", short: "Data and ML", blurb: "Spectra from wind-tunnel sensors, uncertainty, regression, neural networks and scientific file formats.",
     lessons: ["signals", "uncertainty", "statistics", "machine-learning", "physics-ml", "file-formats"] },
-  { id: "practice", title: "Working as an engineer", short: "Practice", blurb: "Papers, reproducible research, legacy codes, AI assistants, export control, portfolios and internships.",
+  { id: "practice", title: "Working as an engineer", short: "Career", blurb: "Papers, reproducible research, legacy codes, AI assistants, export control, portfolios and internships.",
     lessons: ["latex", "research-software", "legacy-codes", "credibility", "portfolio"] },
 ];

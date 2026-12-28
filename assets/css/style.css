@@ -188,3 +188,4 @@ body.home main{max-width:none;padding:0 0 4rem}
 @media print{.top,.foot,.toc,.pn,.done,.cb button{display:none}main{max-width:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .cbar{display:flex;gap:.6rem;align-items:center}.cbar i{flex:0 1 14rem;height:.7rem;border-radius:2px}.cbar em{font-style:normal}
+.lg.four{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
