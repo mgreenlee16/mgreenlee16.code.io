@@ -6,7 +6,7 @@ const args = process.argv.slice(2), force = args.includes("--force"), pre = args
 const sh = (cmd, cwd, stdin, t = 90000) => new Promise(ok => { const p = spawn("bash", ["-c", cmd], { cwd, env: Object.assign({}, process.env, { MPLBACKEND: "Agg", OMP_NUM_THREADS: "4", OMPI_ALLOW_RUN_AS_ROOT: "1", OMPI_ALLOW_RUN_AS_ROOT_CONFIRM: "1", GNUTERM: "svg", LC_ALL: "C.UTF-8" }) }); let o = "", e = ""; const k = setTimeout(() => { e += "TIMEOUT"; p.kill("SIGKILL"); }, t); p.stdout.on("data", d => o += d); p.stderr.on("data", d => e += d); p.on("close", c => { clearTimeout(k); ok({ c, o, e }); }); p.stdin.end(stdin || ""); });
 const JULIA = process.env.JULIA || "julia";
 const RUN = {
-  python: () => ["m.py", "python3 m.py"], matlab: () => ["m.m", "octave --no-gui --quiet --norc --eval \"page_screen_output(false); warning('off','all'); source('m.m')\""],
+  python: () => ["m.py", "python3 m.py"], matlab: () => ["m.m", "octave --no-gui --quiet --norc --eval \"page_screen_output(false); warning('off','all'); pkg load control; source('m.m')\""],
   c: a => ["m.c", `gcc -std=c17 -Wall ${a || "-O1"} m.c -o m -lm && ./m`], cpp: a => ["m.cpp", `g++ -std=c++20 -Wall -I/usr/include/eigen3 ${a || "-O1"} m.cpp -o m && ./m`],
   fortran: a => ["m.f90", `gfortran -Wall ${a || "-O1"} m.f90 -o m && ./m`], rust: () => ["m.rs", "rustc -O m.rs -o m 2>&1 && ./m"], julia: () => ["m.jl", JULIA + " --startup-file=no m.jl"], js: () => ["m.js", "node m.js"], bash: () => ["m.sh", "bash m.sh"], make: () => ["Makefile", "make -n"], lua: () => ["m.lua", "lua m.lua"],
 };

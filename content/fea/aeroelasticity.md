@@ -27,35 +27,60 @@ Bending and torsion couple. As speed grows, their frequencies approach, and one 
 
 :::lab flutter
 
+Two methods for the same wing section. The first uses lift from the angle alone. The second uses **Theodorsen's function** $C(k)$, which gives the weaker, delayed lift of an oscillating section, with reduced frequency $k=\omega b/U$:
+
 ```python run file=flutter.py
 import numpy as np
-# typical section: plunge h (down) and pitch alpha, quasi-steady lift at the quarter chord
-m, b, rho = 2.0, 0.10, 1.225                       # kg/m, half chord in m, air
-xa, ra2 = 0.2, 0.25                                # offset of the mass center, radius of gyration squared (in b)
-a = -0.2                                           # elastic axis, in half chords behind mid-chord
-wh, wa = 2*np.pi*4.0, 2*np.pi*8.0                  # uncoupled frequencies
-M = m*np.array([[1, xa*b], [xa*b, ra2*b*b]])
-Ks = m*np.diag([wh**2, ra2*b*b*wa**2])
-def eig(U):
-    q, e = 0.5*rho*U*U, (0.5 + a)*b                # e: quarter chord to elastic axis
-    CLa = 2*np.pi
-    L = q*2*b*CLa
-    Ka = np.array([[0, L], [0, -L*e]])             # lift from alpha
-    Ca = L/U*np.array([[1, (0.5 - a)*b], [-e, -e*(0.5 - a)*b]])      # lift from motion
-    Ca += np.pi*rho*b*b*U*np.array([[0, 1], [0, (0.5 - a)*b]])       # air carried along: damps pitch
-    A = np.block([[np.zeros((2, 2)), np.eye(2)], [-np.linalg.solve(M, Ks + Ka), -np.linalg.solve(M, Ca)]])
-    return np.linalg.eigvals(A)
-Us = np.arange(0.5, 60, 0.05)
-g = np.array([eig(U).real.max() for U in Us])
-Uf = Us[np.argmax(g > 1e-9)]
-lam = eig(Uf); k = lam[np.argmax(lam.real)]
-print(f"flutter at {Uf:.1f} m/s, {abs(k.imag)/(2*np.pi):.2f} Hz")
-print(f"divergence at {np.sqrt(2*Ks[1, 1]/(rho*2*b*2*np.pi*(0.5 + a)*b)):.1f} m/s")
+from scipy.special import hankel2
+
+# typical section, lengths in half chords b, time in 1/wa. mu = m/(pi rho b^2)
+mu, r2, xa, a, s = 20, 0.24, 0.1, -0.2, 0.4       # s = wh/wa
+M = np.array([[1, xa], [xa, r2]])
+K = np.diag([s*s, r2])
+
+def steady(V):
+    """Lift from the angle only, no lag, no damping."""
+    A = 2*V*V/mu*np.array([[0, 1], [0, -(0.5 + a)]])
+    return np.sqrt(np.linalg.eigvals(-np.linalg.solve(M, K + A)).astype(complex))
+
+def theodorsen(k):
+    h0, h1 = hankel2(0, k), hankel2(1, k)
+    return h1/(h1 + 1j*h0)
+
+def pk(V, w, tol=1e-10):
+    """p-k method: follow one mode that starts near frequency w."""
+    p = 1j*w
+    for _ in range(200):
+        C = theodorsen(max(abs(p.imag)/V, 1e-4))
+        Ma = 1/mu*np.array([[1, -a], [-a, 1/8 + a*a]])
+        Ca = V/mu*(np.array([[0, 1], [0, 0.5 - a]]) + 2*C*np.array([[1, 0.5 - a], [-(0.5 + a), -(0.5 + a)*(0.5 - a)]]))
+        Ka = 2*V*V*C/mu*np.array([[0, 1], [0, -(0.5 + a)]])
+        S = np.block([[np.zeros((2, 2)), np.eye(2)], [-np.linalg.solve(M + Ma, K + Ka), -np.linalg.solve(M + Ma, Ca)]])
+        e = np.linalg.eigvals(S)
+        new = e[np.argmin(abs(e - p))]
+        if abs(new - p) < tol: break
+        p = 0.5*(p + new)
+    return new
+
+V1 = next(V for V in np.arange(0.5, 4, 0.001) if abs(steady(V).real).max() > 1e-6)
+print(f"steady flow: frequencies meet at U/(b wa) = {V1:.3f}")
+modes = [0.4, 1.0]
+for V in np.arange(0.5, 4, 0.004):
+    modes = [pk(V, m.imag if isinstance(m, complex) else m) for m in modes]
+    if max(m.real for m in modes) > 0: break
+w = max(modes, key=lambda m: m.real)
+print(f"p-k with Theodorsen: U/(b wa) = {V:.3f}, w/wa = {w.imag:.3f}, k = {w.imag/V:.3f}")
+b, fa = 0.10, 8.0
+print(f"with b = {b} m and torsion at {fa} Hz: flutter at {V*b*2*np.pi*fa:.1f} m/s, {w.imag*fa:.1f} Hz")
+print(f"divergence at U/(b wa) = {np.sqrt(mu*r2/(1 + 2*a)):.3f}")
 ```
 
-Without the "air carried along" term, pitch damping has the wrong sign, and the model flutters at any speed. That is a classic mistake, and a result of 0.5 m/s should make you look for it.
+The steady-flow value 1.843 is the one Hodges and Pierce's textbook gives for this section.
 
-**Quasi-steady** aerodynamics is a first guess. Real analysis uses **unsteady** aerodynamics: Theodorsen's function $C(k)$ with reduced frequency $k=\omega b/U$, the doublet-lattice method (Nastran SOL 145), or unsteady CFD.
+> [!warn]
+> Do not mix the two halfway. If you add lift from the motion but leave out the lag, $C(k)=1$, the pitch mode gets false negative damping, and this wing seems to flutter at any speed. A flutter speed of almost zero should send you back to the model.
+
+For whole wings use the doublet-lattice method (Nastran SOL 145) or unsteady CFD.
 
 Fixes: move mass forward (lead in the leading edge), raise torsional stiffness, separate the frequencies.
 
