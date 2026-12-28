@@ -7,16 +7,17 @@
   const NAME = { python: "Python", matlab: "MATLAB", c: "C", cpp: "C++", fortran: "Fortran", rust: "Rust", julia: "Julia", js: "JavaScript" };
 
   // ---------- Python ----------
-  const WORKER = `let py;self.onmessage=async e=>{const m=e.data;try{if(!py){postMessage({s:"Loading Python (about 10 MB the first time)…"});importScripts(m.url+"pyodide.js");py=await loadPyodide({indexURL:m.url,env:{MPLBACKEND:"Agg",HOME:"/home/pyodide"}});}
+  const WORKER = `let py;self.onmessage=async e=>{const m=e.data;try{if(!py){postMessage({s:"Loading Python (about 10 MB the first time)…"});const M=await import(m.url+"pyodide.mjs");py=await M.loadPyodide({indexURL:m.url,env:{MPLBACKEND:"Agg",HOME:"/home/pyodide"}});}
 let n=0;const w=t=>{n+=t.length;if(n<200000)postMessage({o:t+"\\n"})};py.setStdout({batched:w});py.setStderr({batched:w});
 if(m.files)for(const f in m.files)py.FS.writeFile(f,m.files[f]);
 postMessage({s:"Loading packages…"});await py.loadPackagesFromImports(m.code,{messageCallback(){}});postMessage({s:"Running…"});
+await py.runPythonAsync("import warnings;warnings.filterwarnings('ignore',message='.*non-interactive.*');warnings.filterwarnings('ignore',message='.*parameter as float.*')");
 const g=py.toPy({__name__:"__main__"});await py.runPythonAsync(m.code,{globals:g,filename:"your_code.py"});
 if(m.code.includes("matplotlib")){const r=await py.runPythonAsync("import matplotlib.pyplot as _p,io as _i,base64 as _b\\n_r=[]\\nfor _n in _p.get_fignums():\\n    _f=_p.figure(_n);_s=_i.BytesIO();_f.savefig(_s,format='png',dpi=130,bbox_inches='tight');_r.append(_b.b64encode(_s.getvalue()).decode())\\n_p.close('all')\\n'|'.join(_r)");if(r)postMessage({f:r.split("|")});}
 postMessage({d:1});}catch(x){let t=String(x.message||x);const i=t.indexOf('File "your_code.py"');if(i>0)t="Traceback (most recent call last):\\n  "+t.slice(i);postMessage({d:1,e:t.trim()});}};`;
   let W = null, busy = null;
   function python(code, cb) {
-    if (!W) { W = new Worker(URL.createObjectURL(new Blob([WORKER], { type: "text/javascript" }))); W.onerror = e => { const c = busy; W = null; busy = null; if (c) c.done("Python could not be loaded. It comes from cdn.jsdelivr.net, so check your connection."); }; W.onmessage = e => { const m = e.data, c = busy; if (!c) return; if (m.s) c.status(m.s); if (m.o) c.out(m.o); if (m.f) m.f.forEach(b => c.img("data:image/png;base64," + b)); if (m.d) { busy = null; c.done(m.e && /NetworkError|importScripts|Failed to fetch/.test(m.e) ? "Python could not be loaded. It comes from cdn.jsdelivr.net, so check your connection." : m.e); } }; }
+    if (!W) { W = new Worker(URL.createObjectURL(new Blob([WORKER], { type: "text/javascript" })), { type: "module" }); W.onerror = e => { const c = busy; W = null; busy = null; if (c) c.done("Python could not be loaded. It comes from cdn.jsdelivr.net, so check your connection."); }; W.onmessage = e => { const m = e.data, c = busy; if (!c) return; if (m.s) c.status(m.s); if (m.o) c.out(m.o); if (m.f) m.f.forEach(b => c.img("data:image/png;base64," + b)); if (m.d) { busy = null; c.done(m.e && /NetworkError|dynamically imported|Failed to fetch|Importing a module/.test(m.e) ? "Python could not be loaded. It comes from cdn.jsdelivr.net, so check your connection." : m.e); } }; }
     if (busy) { cb.done("Another program is still running. Stop it first."); return () => {}; }
     busy = cb; W.postMessage({ code, url: PY }); return () => { if (W) W.terminate(); W = null; busy = null; cb.done("Stopped."); };
   }

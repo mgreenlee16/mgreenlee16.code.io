@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About | Learn Code</title>
-<meta name="description" content="x">
+<meta name="description" content="How the site works, where its material comes from, and what was and was not tested.">
 <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./assets/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="./assets/css/style.css">
@@ -14,7 +14,27 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="top-in"><a class="brand" href="./index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="./lessons.html">Lessons</a><a href="./labs.html">Labs</a><a href="./practice.html">Practice</a><a href="./cards.html">Flashcards</a><a href="./compare.html">Compare languages</a><a href="./atlas.html">Tool atlas</a><a href="./plans.html">Plans</a><a href="./playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
 <main id="main">
-<div class="prose narrow"><h1>x</h1><p class="lead">x</p></div>
+<div class="prose narrow"><h1>About</h1><p class="lead">How the site works, where its material comes from, and what was and was not tested.</p><p>144 lessons, 37 interactive labs, 970 questions and 104 coding exercises, for an aerospace student who wants to program, simulate and check the results. 877 of the questions are free response: you type syntax, commands, numbers or an explanation. A few are multiple choice.</p>
+<h2 id="how-it-works">How it works</h2>
+<ul>
+<li><strong>Answers.</strong> Typed answers are compared after small differences in spacing and quotes are removed. Several correct versions are accepted, but not every possible one. If yours is right and is not accepted, mark it as correct yourself. Numbers have a tolerance. For explanations you grade yourself against a model answer and a list of points.</li>
+<li><strong>Python</strong> runs in your browser. The first run downloads Python (Pyodide) from cdn.jsdelivr.net, which can take up to a minute.</li>
+<li><strong>C, C++, Fortran, Julia and Rust.</strong> When you press Run, the code in the box is <strong>sent to godbolt.org</strong> (Compiler Explorer), which compiles and runs it. Never paste code there that is private, proprietary or export-controlled.</li>
+<li><strong>MATLAB</strong> cannot run here. Use your own MATLAB or GNU Octave, and compare with the output shown.</li>
+<li><strong>Progress</strong> is saved only in this browser. There is no account and no tracking. Clearing site data deletes it.</li>
+</ul>
+<h2 id="what-was-tested">What was tested</h2>
+<p>The output below a code example is real: a run of exactly that code made for this site.</p>
+<div class="tw"><table><thead><tr><th>Material</th><th>Checked with</th></tr></thead><tbody><tr><td>Python</td><td>Python 3.13, NumPy, SciPy, Cantera, OpenMDAO, h5py</td></tr><tr><td>C, C++, Fortran</td><td>GCC and gfortran, OpenMP, Open MPI</td></tr><tr><td>MATLAB examples</td><td><strong>GNU Octave 8.4</strong>, not MATLAB</td></tr><tr><td>Julia, Rust, JavaScript, shell</td><td>their own programs</td></tr><tr><td>OpenFOAM</td><td>v2412</td></tr><tr><td>SU2</td><td>8.3.0</td></tr><tr><td>CalculiX, Gmsh, FEniCSx, ParaView, XFOIL</td><td>current open releases</td></tr></tbody></table></div>
+<p><strong>Not run</strong>, and written from public documentation: Ansys products, STAR-CCM+, Simulink, Nastran, Abaqus, Eilmer, AVL, OpenVSP, PyTorch, CUDA, and all restricted codes (DPLR, LAURA, US3D, FUN3D, STABL and others). Lessons say so at the top or next to the code. Menus and options change between versions: trust the manual of yours.</p>
+<p>The labs are teaching models. They are checked against exact solutions where these exist, but they are not design tools.</p>
+<h2 id="reference-values">Reference values</h2>
+<p>Published numbers used as checks include Ghia, Ghia and Shin (1982) for the lid-driven cavity, Orszag (1971) for plane Poiseuille flow, Malik (1990) for compressible boundary-layer stability, Sod (1978) for the shock tube, and NASA&#39;s Turbulence Modeling Resource for flat plates and airfoils.</p>
+<h2 id="mistakes">Mistakes</h2>
+<p>There are some. If a lesson disagrees with your textbook, manual or advisor, check with a small example, and trust the example.</p>
+<h2 id="licenses">Licenses</h2>
+<p>KaTeX and CodeMirror are under the MIT license. The typefaces are under the SIL Open Font License. Product names belong to their owners, and none of these companies or agencies has reviewed or endorsed this site.</p>
+</div>
 </main>
 <footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="./about.html">About, sources and what was tested</a></p></div></footer>
 <script src="./assets/js/ui.js"></script>

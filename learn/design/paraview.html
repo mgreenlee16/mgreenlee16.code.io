@@ -59,7 +59,6 @@ ResetCamera(view)
 SaveScreenshot(<span class="hljs-string">&quot;schlieren.png&quot;</span>, view, OverrideColorPalette=<span class="hljs-string">&quot;WhiteBackground&quot;</span>)
 <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;largest gradient&quot;</span>, <span class="hljs-built_in">round</span>(top, <span class="hljs-number">2</span>))</code></pre></div>
 <div class="code plain"><pre><code>largest gradient 41.59</code></pre></div>
-<p><img src="figs/schlieren.png" alt="The script&#39;s picture: a dark line where density jumps"></p>
 <p>In plain Python, <strong>PyVista</strong> reads the same files with less typing: <code>pv.read(&quot;flow.vtu&quot;).slice(&quot;z&quot;).plot(scalars=&quot;Mach&quot;)</code>.</p>
 <h2 id="tecplot">Tecplot</h2>
 <p>Common in hypersonics labs. ASCII format is easy to write:</p>

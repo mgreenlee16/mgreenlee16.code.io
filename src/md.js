@@ -89,7 +89,7 @@ function parse(src, ctx) {
       }
       if (!num && !ty.length && !model && (!ans.length || c.length < 2)) throw new Error("question without answer: " + q[0]);
       if (model && rub.length < 2) throw new Error("self-graded question needs at least 2 rubric points: " + q[0]);
-      if (!exp && !model) throw new Error("question without explanation: " + q[0]);
+      if (!exp && !model && !ty.length && !/drill$/.test(ctx.lesson)) throw new Error("question without explanation: " + q[0]);
       const Q = { id: ctx.lesson + "#" + hash(q.join("\n")).slice(0, 5), q: inline(q.join("\n")), e: inline(exp) };
       if (num) { Q.n = num.v; Q.tol = num.tol; Q.u = inline(num.u); } else if (ty.length) { Q.t = ty; if (shell) Q.sh = 1; if (/^(c|cpp|languages|hpc)\//.test(ctx.lesson)) Q.sq = 1; } else if (model) { Q.m = inline(model); Q.r = rub.map(inline); } else { Q.c = c.map(inline); Q.a = ans; }
       ctx.quiz.push(Q); out += `<div class="q" data-q="${Q.id}"></div>\n`; continue;
