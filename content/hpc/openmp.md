@@ -138,6 +138,8 @@ int main(void)
     for (int k = 0; k < 20; k++) assert(max_speed(u, a, n) == 10);
     puts("the maximum is right every time");
 }
+---need
+#\s*pragma\s+omp\s+parallel\s+for\b.*\breduction\s*\(\s*max\s*:\s*s\s*\) || The answer is right, but the loop is not parallel with a safe maximum yet.
 ---solution
 #include <math.h>
 #include <stdio.h>

@@ -20,7 +20,8 @@ Python runs in the page with Pyodide, loaded from cdn.jsdelivr.net. C, C++, Fort
 - `content/outputs.json`: recorded output of every example. `assets/figs/`: recorded plots.
 - `src/`: tracks, labs, page templates and the lesson parser. `scripts/`: build and record.
 - `assets/js/`: site code. `num.js` holds the numerics of the labs.
-- `learn/`, `labs/`, `*.html` and `assets/js/data-*.js` are **built**. Do not edit them by hand.
+- `src/groups.js`: the menus of the top bar and the groups of tracks. `content/langs.js`: facts and topics per language. `content/syntax/`: one whole program per language, cut into the syntax sheet.
+- `learn/`, `labs/`, `lang/`, `*.html` and `assets/js/data-*.js` are **built**. Do not edit them by hand.
 
 ## Commands
 
@@ -29,10 +30,14 @@ npm install          # only to rebuild the editor bundle or fonts
 npm run build        # writes all pages
 npm run record c/    # runs the code of one track and stores the output (needs its compilers)
 npm test             # questions, links, engines
+node tests/syntax.js   # runs the seven programs behind the syntax sheet
+PYODIDE=/path node tests/live.js godbolt   # presses every Run and Check button against the real services (also: matlab, python)
 npm run browser      # every page in Chromium at two sizes (needs Playwright)
 ```
 
 `tests/python.js` runs all Python code in the browser's Python. See the comment at its top.
+
+An exercise can also have a `---need` part: lines of `pattern || message` that the source must match. A leading `!` means that it must not match.
 
 ## Writing a lesson
 

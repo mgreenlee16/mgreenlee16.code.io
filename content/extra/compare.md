@@ -375,6 +375,17 @@ println(size(A), " ", sum(A, dims=1))
 # columns are contiguous, as in Fortran
 ```
 
+```rust run
+fn main() {
+    let mut a = [[0.0; 3]; 2];             // size fixed; use the ndarray package for large ones
+    a[0][2] = 5.0;
+    a[1] = [1.0, 2.0, 3.0];
+    let sum: Vec<f64> = (0..3).map(|j| a[0][j] + a[1][j]).collect();
+    println!("{} x {} {:?}", a.len(), a[0].len(), sum);
+    // rows are contiguous, as in C
+}
+```
+
 ## Solve a linear system
 
 ```python run
@@ -415,6 +426,17 @@ int main(void) {                       /* or call LAPACKE_dgesv */
 }
 ```
 
+```cpp run
+#include <Eigen/Dense>
+#include <iostream>
+int main() {
+    Eigen::Matrix3d A{{4, 1, 0}, {1, 3, -1}, {0, -1, 2}};
+    Eigen::Vector3d b{1, 2, 3};
+    Eigen::Vector3d x = A.partialPivLu().solve(b);
+    std::cout << x.transpose() << '\n' << ((A * x - b).norm() < 1e-12) << '\n';
+}
+```
+
 ```fortran run
 program p
   implicit none
@@ -442,6 +464,27 @@ using LinearAlgebra
 A = [4.0 1 0; 1 3 -1; 0 -1 2]; b = [1.0, 2, 3]
 x = A \ b
 println(x, " ", norm(A*x - b) < 1e-12)
+```
+
+```rust run
+fn main() {                                // in practice: the nalgebra package
+    let mut a = [[4.0, 1.0, 0.0, 1.0], [1.0, 3.0, -1.0, 2.0], [0.0, -1.0, 2.0, 3.0]];
+    let n = a.len();
+    for k in 0..n {
+        let p = (k..n).max_by(|&i, &j| f64::abs(a[i][k]).total_cmp(&f64::abs(a[j][k]))).unwrap();
+        a.swap(k, p);
+        for i in k + 1..n {
+            let f = a[i][k] / a[k][k];
+            for j in k..=n { a[i][j] -= f * a[k][j]; }
+        }
+    }
+    let mut x = vec![0.0; n];
+    for i in (0..n).rev() {
+        let known: f64 = (i + 1..n).map(|j| a[i][j] * x[j]).sum();
+        x[i] = (a[i][n] - known) / a[i][i];
+    }
+    println!("{x:.6?}");
+}
 ```
 
 ## Integrate an ODE
@@ -525,6 +568,22 @@ function rk4(f, y, h, n)
     return y
 end
 println(rk4(f, [1.0, 0.0], 0.01, 1000)[1])     # in practice: DifferentialEquations.jl
+```
+
+```rust run
+fn f(y: [f64; 2]) -> [f64; 2] { [y[1], -y[0]] }
+fn add(y: [f64; 2], s: f64, d: [f64; 2]) -> [f64; 2] { [y[0] + s * d[0], y[1] + s * d[1]] }
+fn main() {
+    let (mut y, h) = ([1.0, 0.0], 0.01);
+    for _ in 0..1000 {                     // classical RK4
+        let a = f(y);
+        let b = f(add(y, h / 2.0, a));
+        let c = f(add(y, h / 2.0, b));
+        let d = f(add(y, h, c));
+        for i in 0..2 { y[i] += h / 6.0 * (a[i] + 2.0 * b[i] + 2.0 * c[i] + d[i]); }
+    }
+    println!("{:.6}", y[0]);
+}
 ```
 
 ## Read numbers from text

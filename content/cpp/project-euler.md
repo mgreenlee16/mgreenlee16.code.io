@@ -1,5 +1,5 @@
 ---
-title: "Project: a 1-D Euler solver in C++"
+title: Project: a 1-D Euler solver in C++
 blurb: Build a finite-volume compressible solver with an HLLC flux and check it on Sod's shock tube.
 mins: 80
 ---

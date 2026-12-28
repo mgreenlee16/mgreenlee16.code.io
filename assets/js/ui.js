@@ -16,6 +16,14 @@
   $$("[data-size]").forEach(b => b.onclick = () => { let s = +(S.get("size", 100)) || 100; s = Math.max(80, Math.min(150, s + 8 * b.dataset.size)); document.documentElement.style.fontSize = s + "%"; S.raw("size", s); });
   const menu = $(".menu"); menu.onclick = () => { const o = $(".top").classList.toggle("open"); menu.setAttribute("aria-expanded", o); };
 
+  // one menu open at a time; a click outside or Escape closes it
+  const nms = $$(".nm"); nms.forEach(d => d.addEventListener("toggle", () => { if (d.open) nms.forEach(o => { if (o !== d) o.open = false; }); }));
+  document.addEventListener("click", e => { nms.forEach(d => { if (d.open && (!d.contains(e.target) || e.target.closest("a"))) d.open = false; }); if (!e.target.closest(".top") || e.target.closest(".top nav a")) { $(".top").classList.remove("open"); menu.setAttribute("aria-expanded", false); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") nms.forEach(d => { if (d.open) { d.open = false; $("summary", d).focus(); } }); });
+
+  // the list of the track's lessons: beside the text on wide screens, folded above it on others
+  const rail = $(".rail"), wide = matchMedia("(min-width:80rem)"); if (rail) { const f = () => { rail.open = wide.matches; }; wide.addEventListener("change", f); f(); }
+
   // copy buttons
   document.addEventListener("click", async e => { const b = e.target.closest(".cp"); if (!b) return; const c = b.closest(".code"), t = c._ed ? c._ed.state.doc.toString() : $("code", c).textContent; try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; } catch (x) { b.textContent = "Copy failed"; } setTimeout(() => { b.textContent = "Copy"; }, 1500); });
 
@@ -40,5 +48,6 @@
     setDone(id, v) { const d = S.get("done", {}); if (v) d[id] = 1; else delete d[id]; S.set("done", d); if (v) S.set("last", id); document.dispatchEvent(new Event("progress")); },
     q: () => S.get("q", {}), answer(id, ok) { const q = S.get("q", {}); q[id] = ok ? (q[id] === 1 || q[id] === undefined ? 1 : Math.min(1, q[id] + 1)) : -1; S.set("q", q); document.dispatchEvent(new Event("progress")); },
   };
+  $$(".rail a").forEach(a => { if (P.done(a.dataset.id)) { a.classList.add("on"); a.append(h("span", { class: "sr-only" }, " (done)")); } });
   window.UI = { ROOT, S, $, $$, h, load, P, touch: matchMedia("(hover: none)").matches };
 })();

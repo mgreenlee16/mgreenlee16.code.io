@@ -123,6 +123,8 @@ int main(void)
     assert(norms(u, 1, &b) == 1 && b == 1);
     puts("one pass, same answer");
 }
+---need
+!\bfor\b[\s\S]*\bfor\b || The answers are right, but there are still two loops.
 ---solution
 #include <stdio.h>
 #include <math.h>

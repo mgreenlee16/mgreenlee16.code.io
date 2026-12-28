@@ -32,6 +32,9 @@ html.forEach(f => { const t = text[f].replace(/<script type="application\/json"[
   for (const m of t.matchAll(/(?:href|src)="([^"]*)"/g)) { let u = m[1].replace(/&amp;/g, "&"); if (/^(https?:|mailto:|data:)/.test(u)) { ok(!u.startsWith("http:"), f + ": insecure link " + u); continue; } const [p0, a] = u.split("#"), p = p0.split("?")[0], g = p ? path.normalize(p.startsWith("/") ? p.slice(1) : path.join(path.dirname(f), p)) : f; ok(!p.startsWith("/"), f + ": absolute link " + u); ok(fs.existsSync(path.join(R, g)), f + ": missing " + u); if (a && ids[g]) ok(ids[g].has(a), f + ": missing anchor " + u); } });
 window.SEARCH.forEach(s => ok(fs.existsSync(path.join(R, s.u.split("#")[0])), "search: " + s.u));
 
+// Exercises with a rule about the source: the solution follows it and the starting code does not.
+{ const { parse } = require("../src/md.js"); let k = 0; for (const t of require("../src/tracks.js")) for (const l of t.lessons) { const id = t.id + "/" + l; parse(fs.readFileSync(path.join(R, "content", id + ".md"), "utf8"), { root: "", lesson: id, outputs: {} }).challenges.forEach(c => (c.need || []).forEach(([re, , not]) => { k++; ok(new RegExp(re).test(c.solution) !== !!not, c.id + ": solution breaks its rule"); ok(new RegExp(re).test(c.start) === !!not, c.id + ": start already follows the rule"); })); } ok(k >= 2, "source rules"); }
+
 // Data pages.
 const cards = require("../content/cards.js"), atlas = require("../content/atlas.js"); Object.entries(cards).forEach(([k, d]) => { ok(d.length >= 10, "deck " + k); d.forEach(c => ok(c.length === 2 && c[0] && c[1], "card " + c)); });
 ok(new Set(atlas.map(a => a.name)).size === atlas.length, "atlas names"); atlas.forEach(a => ok(["open", "free", "commercial", "restricted"].includes(a.lic) && a.cat && a.note && (!a.url || /^https:\/\//.test(a.url)), "atlas " + a.name));

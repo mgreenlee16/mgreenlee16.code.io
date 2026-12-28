@@ -47,13 +47,14 @@ function codeBlock(code, info, ctx) {
   if (!LANG[lang]) throw new Error("unknown language " + lang);
   const o = {}; opts.forEach(x => { const [k, v] = x.split("="); o[k] = v === undefined ? true : v; });
   const id = hash(lang + "\n" + code);
-  const name = o.file ? esc(o.file) : LANG[lang][0];
-  if (!o.run && !o.check) return `<div class="code${lang === "text" ? " plain" : ""}">${name || lang !== "text" ? `<div class="cb"><span>${name}</span><button class="cp" type="button">Copy</button></div>` : ""}<pre><code>${hl(code, lang)}</code></pre></div>\n`;
+  const TAG = { python: 1, matlab: 1, c: 1, cpp: 1, fortran: 1, julia: 1, rust: 1, js: 1, bash: 1 }; const name = o.file ? esc(o.file) : LANG[lang][0], cbn = `<span${TAG[lang] ? ` class="lt" data-l="${lang}"` : ""}>${name}</span>`;
+  if (o.mpi) { o.check = true; o.run = false; } // needs mpirun, which the online compilers lack
+  if (!o.run && !o.check) return `<div class="code${lang === "text" ? " plain" : ""}">${name || lang !== "text" ? `<div class="cb">${cbn}<button class="cp" type="button">Copy</button></div>` : ""}<pre><code>${hl(code, lang)}</code></pre></div>\n`;
   ctx.runs.push({ id, lang, code, opts: o });
   const rec = ctx.outputs[id];
   const fig = rec && rec.fig ? `<div class="figout"><img src="${ctx.root}assets/figs/${id}.svg" alt="The plot this code draws" loading="lazy"></div>` : "";
-  if (o.check && !o.run) return `<div class="code"><div class="cb"><span>${name}</span><button class="cp" type="button">Copy</button></div><pre><code>${hl(code, lang)}</code></pre>${rec && rec.out && !o.quiet ? `<div class="out"><pre>${esc(rec.out)}</pre></div>` : ""}${fig}</div>\n`;
-  return `<div class="code runs" data-lang="${lang}"${o.args ? ` data-args="${esc(o.args.replace(/,/g, " "))}"` : ""}${o.auto ? " data-auto" : ""}><div class="cb"><span>${name}</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code>${hl(code, lang)}</code></pre><div class="out"${rec && rec.out ? "" : " hidden"}><pre>${rec ? esc(rec.out) : ""}</pre></div>${fig}</div>\n`;
+  if (o.check && !o.run) return `<div class="code"><div class="cb">${cbn}<button class="cp" type="button">Copy</button></div><pre><code>${hl(code, lang)}</code></pre>${rec && rec.out && !o.quiet ? `<div class="out"><pre>${esc(rec.out)}</pre></div>` : ""}${fig}</div>\n`;
+  return `<div class="code runs" data-lang="${lang}"${o.args ? ` data-args="${esc(o.args.replace(/,/g, " "))}"` : ""}${o.auto ? " data-auto" : ""}><div class="cb">${cbn}<button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code>${hl(code, lang)}</code></pre><div class="out"${rec && rec.out ? "" : " hidden"}><pre>${rec ? esc(rec.out) : ""}</pre></div>${fig}</div>\n`;
 }
 
 function parse(src, ctx) {
@@ -96,10 +97,12 @@ function parse(src, ctx) {
     }
     if (L.startsWith(":::lab ")) { flush(); const r = /^:::lab (\S+)(?: (.*))?$/.exec(L); ctx.labs.push(r[1]); out += `<div class="lab" data-lab="${r[1]}"${r[2] ? ` data-opts="${esc(r[2])}"` : ""}></div>\n`; continue; }
     if (L.startsWith(":::challenge ")) {
-      flush(); const r = /^:::challenge (\S+) (.*)$/.exec(L); const p = { prompt: [], start: [], test: [], expect: [], solution: [], hint: [] }; let k = "prompt";
-      for (i++; lines[i] !== ":::"; i++) { if (i >= lines.length) throw new Error("unclosed challenge"); const s = /^---(start|test|expect|solution|hint)$/.exec(lines[i]); if (s) k = s[1]; else p[k].push(lines[i]); }
+      flush(); const r = /^:::challenge (\S+) (.*)$/.exec(L); const p = { prompt: [], start: [], test: [], expect: [], need: [], solution: [], hint: [] }; let k = "prompt";
+      for (i++; lines[i] !== ":::"; i++) { if (i >= lines.length) throw new Error("unclosed challenge"); const s = /^---(start|test|expect|need|solution|hint)$/.exec(lines[i]); if (s) k = s[1]; else p[k].push(lines[i]); }
       const J = k => p[k].join("\n").trim();
       const ch = { id: ctx.lesson + "!" + slugify(r[2]), lang: r[1], title: r[2], start: p.start.join("\n").replace(/^\n+|\s+$/g, ""), test: J("test"), expect: J("expect"), solution: p.solution.join("\n").replace(/^\n+|\s+$/g, "") };
+      // "need" lines are "pattern || message", checked against the source after the program passes. A leading "!" means that the pattern must be absent.
+      ch.need = p.need.filter(x => x.trim()).map(x => { const [re, m] = x.split(" || "), not = re[0] === "!"; if (!m) throw new Error("need without message: " + r[2]); return [not ? re.slice(1) : re, m.trim(), not ? 1 : 0]; });
       if (!ch.solution || (!ch.test && !ch.expect)) throw new Error("challenge needs a solution and test: " + r[2]);
       ctx.challenges.push(ch);
       out += `<div class="chal" data-c="${esc(ch.id)}" data-lang="${ch.lang}"><h3 id="${slugify(r[2])}">Exercise: ${mk.parseInline(r[2])}</h3>${mk.parse(J("prompt"))}${J("hint") ? `<details><summary>Hint</summary>${mk.parse(J("hint"))}</details>` : ""}<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code>${hl(ch.solution, ch.lang)}</code></pre></div></details></div>\n`;

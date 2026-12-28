@@ -1,5 +1,5 @@
 ---
-title: "Project: a heat-shield solver in C"
+title: Project: a heat-shield solver in C
 blurb: Put it all together. A 1-D transient heat conduction code for a tile that is heated on one side, checked against an exact solution.
 mins: 75
 ---

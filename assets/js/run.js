@@ -38,16 +38,17 @@ postMessage({d:1});}catch(x){let t=String(x.message||x);const i=t.indexOf('File 
   }
   const FLAGS = { c: "-std=c17 -Wall -O1", cpp: "-std=c++20 -Wall -O1", fortran: "-Wall -O1", rust: "-O", julia: "" };
   const eigenOf = code => /#include\s*<Eigen/.test(code) ? [{ id: "eigen", version: "340" }] : [], flagsOf = (lang, args) => [FLAGS[lang], args, lang === "c" ? "-lm" : ""].filter(Boolean).join(" ");
-  function remote(lang, code, args, cb, input) {
-    const ac = new AbortController(); let over = false; cb.status("Compiling on godbolt.org…");
+  function remote(lang, code, args, cb, input, again) {
+    const ac = new AbortController(); let over = false, redo = null; cb.status("Compiling on godbolt.org…");
     (async () => {
       const c = await compilerFor(lang);
       const r = await fetch(`${CE}/api/compiler/${c.id}/compile`, { method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ source: code, compiler: c.id, lang: REMOTE[lang][0], options: { userArguments: flagsOf(lang, args), executeParameters: { args: [], stdin: input || "" }, compilerOptions: { executorRequest: true }, filters: { execute: true }, tools: [], libraries: eigenOf(code) }, allowStoreCodeDebug: false }) });
       if (!r.ok) throw new Error("status " + r.status); const j = await r.json(), tx = a => (a || []).map(x => x.text).join("\n").replace(/\x1b\[[0-9;]*[mK]/g, ""); if (over) return;
+      if (lang === "julia" && j.timedOut && !again) { cb.status("The free service was busy. Trying once more…"); redo = remote(lang, code, args, Object.assign({}, cb, { status: () => {} }), input, true); return; }
       const b = j.buildResult || {}, warn = tx(b.stderr); if (warn.trim()) cb.out(warn.trim() + "\n", "warn"); if (b.code) return cb.done("The compiler reported errors, shown above."); const o = tx(j.stdout); if (o) cb.out(o + "\n"); const e = tx(j.stderr); if (e.trim()) cb.out(e + "\n", "warn");
       cb.done(j.timedOut ? "The program ran too long and was stopped." : j.code ? `The program ended with exit code ${j.code}.` : null);
     })().catch(e => { if (!over) cb.done("Could not reach Compiler Explorer (" + e.message + "). Try OnlineGDB under Open in, or compile it on your computer."); });
-    return () => { over = true; ac.abort(); cb.done("Stopped."); };
+    return () => { over = true; ac.abort(); if (redo) redo(); cb.done("Stopped."); };
   }
 
   // ---------- MATLAB code, run by GNU Octave ----------
@@ -122,7 +123,7 @@ const t=setInterval(()=>{const o=document.querySelector("#o .sagecell_sessionOut
       rb.onclick = () => { vd.textContent = ""; go(rb, out, lang, get(), ""); };
       const paste = () => { const inp = h("textarea", { rows: 4, "aria-label": "Paste your program's output", placeholder: "Paste the output here" }), pb = h("button", { type: "button", class: "btn sm ghost" }, "Check this output"); pb.onclick = () => same(inp.value, d.expect) ? verdict(true, "Correct. The output matches.") : verdict(false, "Not yet: the output should be\n" + d.expect); return h("details", { class: "paste" }, h("summary", {}, "Ran it somewhere else? Paste the output"), h("div", { class: "row col" }, inp, pb)); };
       const runs = can(lang), pd = (lang === "matlab" || !runs) && d.expect ? paste() : null; if (!runs) pd.open = true;
-      cb.onclick = () => { vd.textContent = ""; if (pd && outside(get())) { pd.open = true; $("textarea", pd).focus(); verdict(false, "This code draws a plot or uses the control package, so it cannot be checked here. Press Run, then paste the output below."); return; } go(cb, out, lang, get() + (d.test ? "\n" + d.test : ""), "", (t, e) => { if (e) verdict(false, /Assertion/.test(e) ? "Not yet: a test failed. The last line above says which." : "Not yet: the program did not finish cleanly."); else if (d.test || same(t, d.expect)) verdict(true, "Correct. Every test passed."); else verdict(false, "Not yet: the output should be\n" + d.expect); }); };
+      cb.onclick = () => { vd.textContent = ""; if (pd && outside(get())) { pd.open = true; $("textarea", pd).focus(); verdict(false, "This code draws a plot or uses the control package, so it cannot be checked here. Press Run, then paste the output below."); return; } go(cb, out, lang, get() + (d.test ? "\n" + d.test : ""), "", (t, e) => { if (e) verdict(false, /Assertion/.test(e) ? "Not yet: a test failed. The last line above says which." : "Not yet: the program did not finish cleanly."); else if (!(d.test && !d.out) && !same(t, d.expect)) verdict(false, "Not yet: the output should be\n" + d.expect); else { const src = get().replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""), miss = (d.need || []).find(([re, , not]) => new RegExp(re).test(src) === !!not); if (miss) verdict(false, "Almost: " + miss[1]); else verdict(true, d.test ? "Correct. Every test passed." : "Correct. The output matches."); } }); };
       rs.onclick = () => { S.set(key, null); if (v) v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: d.start } }); vd.textContent = ""; };
       box.append(ta, h("div", { class: "row" }, runs ? [rb, cb] : null, openIn(lang, get), rs), vd, out); if (pd) box.append(pd);
     }
