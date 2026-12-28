@@ -20,8 +20,9 @@
 <li><strong>Answers.</strong> Typed answers are compared after small differences in spacing and quotes are removed. Several correct versions are accepted, but not every possible one. If yours is right and is not accepted, mark it as correct yourself. Numbers have a tolerance. For explanations you grade yourself against a model answer and a list of points.</li>
 <li><strong>Python</strong> runs in your browser. The first run downloads Python (Pyodide) from cdn.jsdelivr.net, which can take up to a minute.</li>
 <li><strong>C, C++, Fortran, Julia and Rust.</strong> When you press Run, the code in the box is <strong>sent to godbolt.org</strong> (Compiler Explorer), which compiles and runs it. Never paste code there that is private, proprietary or export-controlled.</li>
-<li><strong>MATLAB</strong> cannot run here. Use your own MATLAB or GNU Octave, and compare with the output shown.</li>
-<li><strong>Progress</strong> is saved only in this browser. There is no account and no tracking. Clearing site data deletes it.</li>
+<li><strong>MATLAB</strong> itself cannot run in a web page. Run sends the code to <strong>sagecell.sagemath.org</strong>, a free service that runs it in GNU Octave, which reads most MATLAB code. Code that draws plots or uses the control package opens in <strong>octave-online.net</strong> in a new tab instead. Simulink models need your own MATLAB.</li>
+<li><strong>Open in</strong> sends the code to other tools. <strong>OnlineGDB</strong> is a debugger in the browser for C, C++, Fortran and Rust: set breakpoints, step, and watch variables. The code is copied for you, so paste it there. <strong>Compiler Explorer</strong> and <strong>Octave Online</strong> open with the code filled in. The rule about private code holds for all of them.</li>
+<li><strong>Progress</strong> is saved only in this browser. There is no account, and this site does not track you. The outside services have their own policies. Clearing site data deletes it.</li>
 </ul>
 <h2 id="what-was-tested">What was tested</h2>
 <p>The output below a code example is real: a run of exactly that code made for this site.</p>

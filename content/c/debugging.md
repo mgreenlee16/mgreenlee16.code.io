@@ -68,6 +68,35 @@ Program received signal SIGFPE, Arithmetic exception.
 
 After a crash, `backtrace` is nearly always the first command to type. VS Code's debugger is the same thing with buttons. To debug one MPI rank, start `xterm -e gdb ./solver` under `mpirun`.
 
+### Debug in the browser
+
+You can practice this without installing anything. The program below should print 5.00. Run it first, then find out why it does not:
+
+```c run
+#include <stdio.h>
+
+double average(const double *u, int n)
+{
+    double sum = 0.0;
+    for (int i = 0; i <= n; i++)
+        sum += u[i];
+    return sum / n;
+}
+
+int main(void)
+{
+    double data[5] = {2.0, 4.0, 6.0, 8.0, 100.0};
+    printf("average of the first four: %.2f\n", average(data, 4));
+}
+```
+
+1. Choose **Open in**, then **OnlineGDB**. The code is copied and the site opens in a new tab.
+2. Replace the example there with the copied code. Set a breakpoint on the line `sum += u[i];` by clicking beside its line number.
+3. Press **Debug** and start the program. It stops at the breakpoint.
+4. Continue from stop to stop, and watch `i` and `sum` in the list of local variables. The commands of the table above also work in its console.
+
+How many times does the loop stop, and what is `i` the last time? Then correct one character.
+
 ## Catch NaN where it starts
 
 ```c run

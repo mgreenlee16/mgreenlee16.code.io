@@ -12,7 +12,7 @@ Lessons, labs and written practice in programming, CFD, FEA and GNC, for an aero
 
 ## Running code
 
-Python runs in the page with Pyodide, loaded from cdn.jsdelivr.net. C, C++, Fortran, Julia and Rust are sent to godbolt.org when the reader presses Run. MATLAB cannot run in the page: its examples show output from GNU Octave. Progress is kept in the browser only.
+Python runs in the page with Pyodide, loaded from cdn.jsdelivr.net. C, C++, Fortran, Julia and Rust are sent to godbolt.org when the reader presses Run. MATLAB code is sent to sagecell.sagemath.org, which runs it in GNU Octave. Code with plots or the control package opens in octave-online.net instead. The Open in menu passes code to OnlineGDB, Compiler Explorer, Octave Online and MATLAB Online. Progress is kept in the browser only.
 
 ## Folders
 

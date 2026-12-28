@@ -85,6 +85,13 @@ th{border-bottom:2px solid var(--soft)}
 .cb span{flex:1;overflow-wrap:anywhere}
 .cb button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.15rem .6rem;cursor:pointer}
 .cb button:hover{border-color:var(--soft)}
+.cb{flex-wrap:wrap;position:relative}.cb>span{min-width:2.5rem}.cb .oi{position:static}
+@media(max-width:480px){.cb{gap:.3rem;padding-left:.7rem}.cb button,.cb .oi summary{padding:.15rem .45rem}}
+.code:has(.oi[open]){overflow:visible}
+.oi{position:relative;margin:0}.oi summary{list-style:none;cursor:pointer;font-size:.88rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.4rem .8rem;white-space:nowrap}.oi summary::-webkit-details-marker{display:none}.oi summary::after{content:" \25BE"}.oi summary:hover{border-color:var(--soft)}.cb .oi summary{font-size:inherit;padding:.15rem .6rem}
+.oi div{position:absolute;right:0;top:calc(100% + .3rem);z-index:20;width:min(19rem,80vw);background:var(--bg);border:1px solid var(--soft);border-radius:6px;box-shadow:0 6px 20px #0004;overflow:hidden}.cb .oi div{right:.5rem}.row .oi div,.rowb .oi div{right:auto;left:0}
+.oi a{display:block;padding:.6rem .8rem;color:var(--ink);text-decoration:none;font-size:.86rem;line-height:1.4}.oi a+a{border-top:1px solid var(--line)}.oi a:hover,.oi a:focus-visible{background:var(--wash)}.oi a span{display:block;color:var(--soft)}
+.paste{margin:.6rem 0;font-size:.92rem}.paste summary{cursor:pointer}#pg textarea{width:100%;font-family:inherit;margin-top:.5rem}
 .cb .rn{background:var(--amber);border-color:var(--amber);color:#17130a;font-weight:700}
 pre,code,.ci,.edbox{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 pre{margin:0;padding:.8rem .9rem;overflow-x:auto;font-size:.86rem;line-height:1.6;tab-size:4}
@@ -185,7 +192,7 @@ body.home main{max-width:none;padding:0 0 4rem}
 .rowb{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
 .at td:first-child{min-width:9rem;font-weight:700}.at td{min-width:8rem}.at td:last-child{min-width:16rem}
 .narrow{max-width:46rem}
-@media print{.top,.foot,.toc,.pn,.done,.cb button{display:none}main{max-width:none}}
+@media print{.top,.foot,.toc,.pn,.done,.cb button,.oi{display:none}main{max-width:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .cbar{display:flex;gap:.6rem;align-items:center}.cbar i{flex:0 1 14rem;height:.7rem;border-radius:2px}.cbar em{font-style:normal}
 .lg.four{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}

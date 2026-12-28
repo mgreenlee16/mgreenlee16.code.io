@@ -291,6 +291,7 @@
 "cb52eed286": {"out":"[ 2. -5.]"},
 "cc1bd9f24a": {"out":"source = ((pi**2*nu - 1)*exp(t) + pi*cos(pi*x))*exp(-2*t)*sin(pi*x)\n((pow(M_PI, 2)*nu - 1)*exp(t) + M_PI*cos(M_PI*x))*exp(-2*t)*sin(M_PI*x)"},
 "cc753c3e63": {"out":"error: Mach number must be positive, got -1\n1.6875"},
+"ccf1d5e415": {"out":"average of the first four: 30.00"},
 "cde192becc": {"out":"AR  4: formula 3.883, lifting line 4.028 per rad, e = 0.972\nAR  8: formula 4.906, lifting line 4.838 per rad, e = 0.937\nAR 16: formula 5.547, lifting line 5.407 per rad, e = 0.882\nbest taper for AR 8: 0.35"},
 "ce55c90e4c": {"out":"Gas(gamma=1.4, R=287.05) 347.22"},
 "ce816bda97": {"out":"T0/T = 8.20, p0/p = 1579"},

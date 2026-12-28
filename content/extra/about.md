@@ -10,8 +10,9 @@ mins: 5
 - **Answers.** Typed answers are compared after small differences in spacing and quotes are removed. Several correct versions are accepted, but not every possible one. If yours is right and is not accepted, mark it as correct yourself. Numbers have a tolerance. For explanations you grade yourself against a model answer and a list of points.
 - **Python** runs in your browser. The first run downloads Python (Pyodide) from cdn.jsdelivr.net, which can take up to a minute.
 - **C, C++, Fortran, Julia and Rust.** When you press Run, the code in the box is **sent to godbolt.org** (Compiler Explorer), which compiles and runs it. Never paste code there that is private, proprietary or export-controlled.
-- **MATLAB** cannot run here. Use your own MATLAB or GNU Octave, and compare with the output shown.
-- **Progress** is saved only in this browser. There is no account and no tracking. Clearing site data deletes it.
+- **MATLAB** itself cannot run in a web page. Run sends the code to **sagecell.sagemath.org**, a free service that runs it in GNU Octave, which reads most MATLAB code. Code that draws plots or uses the control package opens in **octave-online.net** in a new tab instead. Simulink models need your own MATLAB.
+- **Open in** sends the code to other tools. **OnlineGDB** is a debugger in the browser for C, C++, Fortran and Rust: set breakpoints, step, and watch variables. The code is copied for you, so paste it there. **Compiler Explorer** and **Octave Online** open with the code filled in. The rule about private code holds for all of them.
+- **Progress** is saved only in this browser. There is no account, and this site does not track you. The outside services have their own policies. Clearing site data deletes it.
 
 ## What was tested
 
