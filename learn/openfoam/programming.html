@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programming OpenFOAM | Learn Code</title>
+<meta name="description" content="Write your own solver and boundary condition, and read the C++ that others wrote.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="openfoam/programming">
+<p class="crumb"><a href="../../lessons.html#openfoam">OpenFOAM</a>, lesson 9 of 9</p>
+<h1>Programming OpenFOAM</h1>
+<p class="lead">Write your own solver and boundary condition, and read the C++ that others wrote.</p>
+<p class="meta">About 50 minutes, 6 questions<span id="lprog"></span></p>
+<h2 id="equations-as-code">Equations as code</h2>
+<p>This is why people choose OpenFOAM. The equation</p>
+<div class="eq"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">∂</mi><mi>T</mi></mrow><mrow><mi mathvariant="normal">∂</mi><mi>t</mi></mrow></mfrac><mo>+</mo><mi mathvariant="normal">∇</mi><mo>⋅</mo><mo stretchy="false">(</mo><mi>ϕ</mi><mi>T</mi><mo stretchy="false">)</mo><mo>−</mo><mi mathvariant="normal">∇</mi><mo>⋅</mo><mo stretchy="false">(</mo><msub><mi>D</mi><mi>T</mi></msub><mi mathvariant="normal">∇</mi><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\frac{\partial T}{\partial t}+\nabla\cdot(\phi T)-\nabla\cdot(D_T\nabla T)=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal">t</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord">∇</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">ϕT</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord">∇</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">∇</span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span></span></div>
+<p>is written as</p>
+<div class="code"><div class="cb"><span>C++</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-function">fvScalarMatrix <span class="hljs-title">TEqn</span>
+<span class="hljs-params">(
+    fvm::ddt(T) + fvm::div(phi, T) - fvm::laplacian(DT, T)
+)</span></span>;
+TEqn.<span class="hljs-built_in">solve</span>();</code></pre></div>
+<ul>
+<li><code>fvm::</code> is <strong>implicit</strong>: it fills a matrix.</li>
+<li><code>fvc::</code> is <strong>explicit</strong>: it calculates a field now, from known values: <code>fvc::grad(p)</code>, <code>fvc::flux(U)</code>.</li>
+</ul>
+<h2 id="a-complete-solver">A complete solver</h2>
+<div class="code"><div class="cb"><span>convDiffFoam/convDiffFoam.C</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;fvCFD.H&quot;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">(<span class="hljs-type">int</span> argc, <span class="hljs-type">char</span> *argv[])</span>
+</span>{
+    <span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;setRootCaseLists.H&quot;</span></span>
+    <span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;createTime.H&quot;</span></span>
+    <span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;createMesh.H&quot;</span></span>
+
+    <span class="hljs-function">IOdictionary <span class="hljs-title">props</span>
+    <span class="hljs-params">(
+        IOobject(<span class="hljs-string">&quot;transportProperties&quot;</span>, runTime.constant(), mesh,
+                 IOobject::MUST_READ, IOobject::NO_WRITE)
+    )</span></span>;
+    <span class="hljs-function"><span class="hljs-type">const</span> dimensionedScalar <span class="hljs-title">DT</span><span class="hljs-params">(<span class="hljs-string">&quot;DT&quot;</span>, dimViscosity, props)</span></span>;
+
+    <span class="hljs-function">volScalarField <span class="hljs-title">T</span>
+    <span class="hljs-params">(
+        IOobject(<span class="hljs-string">&quot;T&quot;</span>, runTime.timeName(), mesh, IOobject::MUST_READ, IOobject::AUTO_WRITE), mesh
+    )</span></span>;
+    <span class="hljs-function">volVectorField <span class="hljs-title">U</span>
+    <span class="hljs-params">(
+        IOobject(<span class="hljs-string">&quot;U&quot;</span>, runTime.timeName(), mesh, IOobject::MUST_READ, IOobject::NO_WRITE), mesh
+    )</span></span>;
+    <span class="hljs-function">surfaceScalarField <span class="hljs-title">phi</span><span class="hljs-params">(<span class="hljs-string">&quot;phi&quot;</span>, fvc::flux(U))</span></span>;
+
+    <span class="hljs-keyword">while</span> (runTime.<span class="hljs-built_in">loop</span>())
+    {
+        Info&lt;&lt; <span class="hljs-string">&quot;Time = &quot;</span> &lt;&lt; runTime.<span class="hljs-built_in">timeName</span>() &lt;&lt; nl;
+
+        <span class="hljs-function">fvScalarMatrix <span class="hljs-title">TEqn</span>
+        <span class="hljs-params">(
+            fvm::ddt(T) + fvm::div(phi, T) - fvm::laplacian(DT, T)
+        )</span></span>;
+        TEqn.<span class="hljs-built_in">solve</span>();
+
+        runTime.<span class="hljs-built_in">write</span>();
+    }
+
+    Info&lt;&lt; <span class="hljs-string">&quot;Average T = &quot;</span> &lt;&lt; T.<span class="hljs-built_in">weightedAverage</span>(mesh.<span class="hljs-built_in">V</span>()).<span class="hljs-built_in">value</span>() &lt;&lt; nl &lt;&lt; <span class="hljs-string">&quot;End&quot;</span> &lt;&lt; endl;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre></div>
+<div class="code"><div class="cb"><span>convDiffFoam/Make/files</span><button class="cp" type="button">Copy</button></div><pre><code>convDiffFoam.C
+
+EXE = <span class="hljs-variable">$(FOAM_USER_APPBIN)</span>/convDiffFoam</code></pre></div>
+<div class="code"><div class="cb"><span>convDiffFoam/Make/options</span><button class="cp" type="button">Copy</button></div><pre><code>EXE_INC = \
+    -I<span class="hljs-variable">$(LIB_SRC)</span>/finiteVolume/lnInclude \
+    -I<span class="hljs-variable">$(LIB_SRC)</span>/meshTools/lnInclude
+
+EXE_LIBS = \
+    -lfiniteVolume \
+    -lmeshTools</code></pre></div>
+<p>Compile with <code>wmake</code> in the folder. Exactly this code was compiled against v2412 and tested on 1-D flow with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">u=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>T</mi></msub><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">D_T=0.1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.1</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T(0)=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mopen">(</span><span class="mord">0</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">T(1)=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mopen">(</span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>, where the exact answer is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msup><mi>e</mi><mrow><mn>10</mn><mi>x</mi></mrow></msup><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><msup><mi>e</mi><mn>10</mn></msup><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(e^{10x}-1)/(e^{10}-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span><span class="mord mathnormal mtight">x</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span>. With 100 cells the largest error was <strong>3.2 × 10⁻⁴</strong>.</p>
+<aside class="note key"><b class="nt">Key idea</b><p>Test every solver you write against an exact solution before you use it.</p>
+</aside>
+<h2 id="the-main-classes">The main classes</h2>
+<div class="tw"><table><thead><tr><th>Class</th><th>Holds</th></tr></thead><tbody><tr><td><code>volScalarField</code>, <code>volVectorField</code></td><td>values in cells, with units and boundaries</td></tr><tr><td><code>surfaceScalarField</code></td><td>values on faces, such as the flux <code>phi</code></td></tr><tr><td><code>dimensionedScalar</code></td><td>a number with units</td></tr><tr><td><code>fvMesh</code></td><td><code>mesh.C()</code>, <code>mesh.V()</code>, <code>mesh.Sf()</code>, <code>mesh.owner()</code></td></tr><tr><td><code>autoPtr&lt;...&gt;</code></td><td>chosen at run time, such as a turbulence model</td></tr></tbody></table></div>
+<p>Loops over cells: <code>forAll(T, celli) { T[celli] = ...; }</code>. Then call <code>T.correctBoundaryConditions();</code>.</p>
+<p>Useful operations: <code>magSqr(U)</code>, <code>U &amp; U</code> (dot), <code>U ^ B</code> (cross), <code>symm(gradU)</code>, <code>tr(gradU)</code>, <code>max(T, Tmin)</code>.</p>
+<h2 id="a-coded-boundary-condition">A coded boundary condition</h2>
+<p>No separate compiling: OpenFOAM builds it when the case starts.</p>
+<div class="code"><div class="cb"><span>0/U</span><button class="cp" type="button">Copy</button></div><pre><code>lid
+{
+    type    codedFixedValue;
+    <span class="hljs-function">value   <span class="hljs-title">uniform</span> <span class="hljs-params">(<span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span>)</span></span>;
+    name    smoothLid;
+    code
+    #{
+        <span class="hljs-type">const</span> vectorField&amp; Cf = <span class="hljs-built_in">patch</span>().<span class="hljs-built_in">Cf</span>();
+        vectorField&amp; U = *<span class="hljs-keyword">this</span>;
+        <span class="hljs-built_in">forAll</span>(Cf, i)
+        {
+            <span class="hljs-type">const</span> scalar x = Cf[i].<span class="hljs-built_in">x</span>();
+            U[i] = <span class="hljs-built_in">vector</span>(<span class="hljs-number">16</span>*<span class="hljs-built_in">sqr</span>(x)*<span class="hljs-built_in">sqr</span>(<span class="hljs-number">1</span> - x), <span class="hljs-number">0</span>, <span class="hljs-number">0</span>);
+        }
+    #};
+}</code></pre></div>
+<p>OpenFOAM refuses to run coded entries as the root user, because a case file can then contain any program. That is also why this snippet was not run for this lesson. <strong>Read other people&#39;s cases for <code>#{ ... #}</code> before you run them.</strong> <code>codedSource</code> and <code>coded</code> function objects work the same way.</p>
+<h2 id="extend-an-existing-solver">Extend an existing solver</h2>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-built_in">cp</span> <span class="hljs-attr">-r</span> <span class="hljs-variable">$FOAM_SOLVERS</span>/incompressible/icoFoam myIcoFoam
+<span class="hljs-built_in">cd</span> myIcoFoam
+<span class="hljs-built_in">mv</span> icoFoam.C myIcoFoam.C
+sed <span class="hljs-attr">-i</span> <span class="hljs-string">&#x27;s/icoFoam/myIcoFoam/g; s/FOAM_APPBIN/FOAM_USER_APPBIN/&#x27;</span> Make/files
+wmake</code></pre></div>
+<p><code>EXE = $(FOAM_USER_APPBIN)/...</code> matters: never write into the main installation.</p>
+<p>To add a turbulence model or a boundary condition, copy the nearest existing one, rename the class, build a library with <code>LIB = $(FOAM_USER_LIBBIN)/libmyModels</code>, and load it with <code>libs (myModels);</code> in <code>controlDict</code>.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="openfoam/programming#c4ea7"></div>
+<div class="q" data-q="openfoam/programming#da3a9"></div>
+<div class="q" data-q="openfoam/programming#c6ae4"></div>
+<div class="q" data-q="openfoam/programming#095b1"></div>
+<div class="q" data-q="openfoam/programming#b45c2"></div>
+<div class="q" data-q="openfoam/programming#55bea"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/openfoam/post-parallel.html"><span>Previous</span>Post-processing and parallel runs</a><a class="next" href="../../learn/su2/first-case.html"><span>Next lesson</span>Your first SU2 case</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#equations-as-code">Equations as code</a></li><li><a href="#a-complete-solver">A complete solver</a></li><li><a href="#the-main-classes">The main classes</a></li><li><a href="#a-coded-boundary-condition">A coded boundary condition</a></li><li><a href="#extend-an-existing-solver">Extend an existing solver</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"openfoam/programming#c4ea7","q":"Write the term for implicit diffusion of \u003ccode>T\u003c/code> with coefficient \u003ccode>DT\u003c/code>.","e":"\u003ccode>fvc::laplacian\u003c/code> would calculate it from old values.","t":["fvm::laplacian(DT, T)"]},{"id":"openfoam/programming#da3a9","q":"Write the C++ term for the explicit gradient of \u003ccode>p\u003c/code>.","e":"A \u003ccode>volVectorField\u003c/code>.","t":["fvc::grad(p)"]},{"id":"openfoam/programming#c6ae4","q":"Write the lines that build and solve the matrix for \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmi mathvariant=\"normal\">∂\u003c/mi>\u003cmi>T\u003c/mi>\u003cmi mathvariant=\"normal\">/\u003c/mi>\u003cmi mathvariant=\"normal\">∂\u003c/mi>\u003cmi>t\u003c/mi>\u003cmo>=\u003c/mo>\u003cmi mathvariant=\"normal\">∇\u003c/mi>\u003cmo>⋅\u003c/mo>\u003cmo stretchy=\"false\">(\u003c/mo>\u003cmsub>\u003cmi>D\u003c/mi>\u003cmi>T\u003c/mi>\u003c/msub>\u003cmi mathvariant=\"normal\">∇\u003c/mi>\u003cmi>T\u003c/mi>\u003cmo stretchy=\"false\">)\u003c/mo>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">\\partial T/\\partial t=\\nabla\\cdot(D_T\\nabla T)\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:1em;vertical-align:-0.25em;\">\u003c/span>\u003cspan class=\"mord\" style=\"margin-right:0.0556em;\">∂\u003c/span>\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T\u003c/span>\u003cspan class=\"mord\">/\u003c/span>\u003cspan class=\"mord\" style=\"margin-right:0.0556em;\">∂\u003c/span>\u003cspan class=\"mord mathnormal\">t\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003cspan class=\"mrel\">=\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6833em;\">\u003c/span>\u003cspan class=\"mord\">∇\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">⋅\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:1em;vertical-align:-0.25em;\">\u003c/span>\u003cspan class=\"mopen\">(\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.0278em;\">D\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t vlist-t2\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.3283em;\">\u003cspan style=\"top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mathnormal mtight\" style=\"margin-right:0.1389em;\">T\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003cspan class=\"vlist-s\">​\u003c/span>\u003c/span>\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.15em;\">\u003cspan>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003cspan class=\"mord\">∇\u003c/span>\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T\u003c/span>\u003cspan class=\"mclose\">)\u003c/span>\u003c/span>\u003c/span>\u003c/span> in one statement, starting with \u003ccode>solve(\u003c/code>.","e":"Both forms are common.","t":["solve(fvm::ddt(T) - fvm::laplacian(DT, T));","solve(fvm::ddt(T) == fvm::laplacian(DT, T));","solve( fvm::ddt(T) == fvm::laplacian(DT, T) );"]},{"id":"openfoam/programming#095b1","q":"What command compiles the solver in the current folder?","e":"\u003ccode>wclean\u003c/code> removes the results of earlier builds.","t":["wmake"],"sh":1},{"id":"openfoam/programming#b45c2","q":"You write \u003ccode>T + U\u003c/code> for a scalar and a vector field, or add a pressure to a temperature. When do you find out?","e":"Types are checked by the compiler, units when the program runs.","c":["The first does not compile, the second stops at run time with a dimension error","Both give wrong numbers without a message","Both stop at run time"],"a":[0]},{"id":"openfoam/programming#55bea","q":"Add a heat source \u003ccode>S\u003c/code> (a \u003ccode>volScalarField\u003c/code> with units of K/s) to the equation of the solver above. Write the matrix expression.","e":"","m":"\u003ccode>fvm::ddt(T) + fvm::div(phi, T) - fvm::laplacian(DT, T) == S\u003c/code>. A source that depends on T and is negative should be made implicit, for example \u003ccode>== S0 - fvm::Sp(beta, T)\u003c/code>, which strengthens the diagonal.","r":["Source on the right side with \u003ccode>==\u003c/code>, or subtracted on the left","Implicit \u003ccode>fvm::Sp\u003c/code> for sinks proportional to T"]}]</script>
+<script type="application/json" id="cdata">{}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

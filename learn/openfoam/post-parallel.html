@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-processing and parallel runs | Learn Code</title>
+<meta name="description" content="Function objects, sampling, ParaView, plotting residuals, and running on many cores.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="openfoam/post-parallel">
+<p class="crumb"><a href="../../lessons.html#openfoam">OpenFOAM</a>, lesson 8 of 9</p>
+<h1>Post-processing and parallel runs</h1>
+<p class="lead">Function objects, sampling, ParaView, plotting residuals, and running on many cores.</p>
+<p class="meta">About 35 minutes, 5 questions<span id="lprog"></span></p>
+<h2 id="function-objects">Function objects</h2>
+<p>They compute while the solver runs, or afterwards:</p>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>postProcess <span class="hljs-attr">-list</span>                         <span class="hljs-comment"># everything available</span>
+postProcess <span class="hljs-attr">-func</span> <span class="hljs-string">&quot;mag(U)&quot;</span>
+postProcess <span class="hljs-attr">-func</span> <span class="hljs-string">&quot;grad(p)&quot;</span> <span class="hljs-attr">-latestTime</span>
+simpleFoam <span class="hljs-attr">-postProcess</span> <span class="hljs-attr">-func</span> wallShearStress
+foamMonitor <span class="hljs-attr">-l</span> postProcessing/residuals/0/solverInfo.dat   <span class="hljs-comment"># live plot, needs gnuplot</span></code></pre></div>
+<h2 id="sampling">Sampling</h2>
+<div class="code"><div class="cb"><span>OpenFOAM dictionary</span><button class="cp" type="button">Copy</button></div><pre><code>functions
+{
+    residuals { type solverInfo; <span class="hljs-built_in">libs</span> (utilityFunctionObjects); <span class="hljs-built_in">fields</span> (<span class="hljs-string">&quot;.*&quot;</span>); }
+
+    centerline
+    {
+        type            sets;
+        <span class="hljs-built_in">libs</span>            (sampling);
+        writeControl    writeTime;
+        setFormat       csv;
+        <span class="hljs-built_in">fields</span>          (U p);
+        interpolationScheme cellPoint;
+        sets
+        {
+            x05 { type uniform; axis y; <span class="hljs-built_in">start</span> (<span class="hljs-number">0.5</span> <span class="hljs-number">0.001</span> <span class="hljs-number">0.05</span>); <span class="hljs-built_in">end</span> (<span class="hljs-number">0.5</span> <span class="hljs-number">0.999</span> <span class="hljs-number">0.05</span>); nPoints <span class="hljs-number">101</span>; }
+        }
+    }
+
+    wall
+    {
+        type            surfaces;
+        <span class="hljs-built_in">libs</span>            (sampling);
+        writeControl    writeTime;
+        surfaceFormat   raw;
+        <span class="hljs-built_in">fields</span>          (p wallShearStress);
+        surfaces { w { type patch; <span class="hljs-built_in">patches</span> (wing); } }
+    }
+
+    probes
+    {
+        type            probes;
+        <span class="hljs-built_in">libs</span>            (sampling);
+        <span class="hljs-built_in">fields</span>          (p);
+        <span class="hljs-built_in">probeLocations</span>  ((<span class="hljs-number">0.5</span> <span class="hljs-number">0.1</span> <span class="hljs-number">0</span>) (<span class="hljs-number">0.8</span> <span class="hljs-number">0.1</span> <span class="hljs-number">0</span>));
+    }
+}</code></pre></div>
+<p><code>centerline</code> is what produced the cavity comparison in <a href="../../learn/openfoam/first-case.html">Your first case</a>. Results go to <code>postProcessing/&lt;name&gt;/&lt;time&gt;/</code>. Read them with NumPy or pandas:</p>
+<div class="code runs" data-lang="python"><div class="cb"><span>read.py</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> io
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+text = <span class="hljs-string">&quot;&quot;&quot;y,U_0,U_1,U_2
+0.2106,-0.15512,0.0312,0
+0.4501,-0.209571,0.0397672,0
+0.7096,-0.0151,0.0521,0
+&quot;&quot;&quot;</span>
+d = np.<span class="hljs-title function_ invoke__">genfromtxt</span>(io.<span class="hljs-title function_ invoke__">StringIO</span>(text), delimiter=<span class="hljs-string">&quot;,&quot;</span>, names=<span class="hljs-literal">True</span>)   <span class="hljs-comment"># use the file name here</span>
+i = np.<span class="hljs-title function_ invoke__">argmin</span>(d[<span class="hljs-string">&quot;U_0&quot;</span>])
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;lowest u&quot;</span>, d[<span class="hljs-string">&quot;U_0&quot;</span>][i], <span class="hljs-string">&quot;at y =&quot;</span>, d[<span class="hljs-string">&quot;y&quot;</span>][i])</code></pre><div class="out"><pre>lowest u -0.209571 at y = 0.4501</pre></div></div>
+<h2 id="parallel">Parallel</h2>
+<div class="code"><div class="cb"><span>system/decomposeParDict</span><button class="cp" type="button">Copy</button></div><pre><code>numberOfSubdomains <span class="hljs-number">4</span>;
+method          scotch;       <span class="hljs-comment">// no more input needed</span></code></pre></div>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>decomposePar
+mpirun <span class="hljs-attr">-np</span> 4 simpleFoam <span class="hljs-attr">-parallel</span> &gt; log.simpleFoam 2&gt;&amp;1
+reconstructPar <span class="hljs-attr">-latestTime</span></code></pre></div>
+<p><code>decomposePar</code> for the 1600-cell cavity on 4 parts reports 400 cells each and 80 faces between processors. Those faces are the communication.</p>
+<ul>
+<li>Give each core at least 20,000 to 50,000 cells. Fewer, and it waits for messages.</li>
+<li>Forgetting <code>-parallel</code> starts four copies of the same serial run, all writing to the same files.</li>
+<li>ParaView opens <code>processor*</code> folders directly: choose &quot;Decomposed Case&quot;.</li>
+<li><code>-fileHandler collated</code> writes one file set instead of thousands. Clusters like that.</li>
+</ul>
+<div class="lab" data-lab="slurm-builder"></div>
+<h2 id="paraview">ParaView</h2>
+<p><code>touch case.foam</code>, then open it. Turn on only the parts and fields you need. Filters for every day: Slice, Clip, Contour, Plot Over Line, Stream Tracer, Integrate Variables, Extract Block. See <a href="../../learn/design/paraview.html">ParaView</a>.</p>
+<h2 id="scripts">Scripts</h2>
+<p>A tutorial&#39;s <code>Allrun</code> loads helper functions:</p>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-meta">#!/bin/sh</span>
+<span class="hljs-built_in">cd</span> <span class="hljs-string">&quot;<span class="hljs-variable">${0%/*}</span>&quot;</span> || <span class="hljs-built_in">exit</span>
+. <span class="hljs-variable">${WM_PROJECT_DIR:?}</span>/bin/tools/RunFunctions
+restore0Dir                       <span class="hljs-comment"># copy 0.orig to 0</span>
+runApplication blockMesh          <span class="hljs-comment"># writes log.blockMesh and skips it if the log exists</span>
+runApplication decomposePar
+runParallel $(getApplication)
+runApplication reconstructPar <span class="hljs-attr">-latestTime</span></code></pre></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="openfoam/post-parallel#89a54"></div>
+<div class="q" data-q="openfoam/post-parallel#da8d5"></div>
+<div class="q" data-q="openfoam/post-parallel#bcd12"></div>
+<div class="q" data-q="openfoam/post-parallel#8f498"></div>
+<div class="q" data-q="openfoam/post-parallel#d393a"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/openfoam/compressible.html"><span>Previous</span>Compressible and high-speed flow</a><a class="next" href="../../learn/openfoam/programming.html"><span>Next lesson</span>Programming OpenFOAM</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#function-objects">Function objects</a></li><li><a href="#sampling">Sampling</a></li><li><a href="#parallel">Parallel</a></li><li><a href="#paraview">ParaView</a></li><li><a href="#scripts">Scripts</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"openfoam/post-parallel#89a54","q":"Write the command that runs \u003ccode>simpleFoam\u003c/code> on 16 processes.","e":"On a cluster it is often \u003ccode>srun simpleFoam -parallel\u003c/code>.","t":["mpirun -np 16 simpleFoam -parallel","mpirun -n 16 simpleFoam -parallel"],"sh":1},{"id":"openfoam/post-parallel#da8d5","q":"Write the command that joins only the last time of a parallel run.","e":"\u003ccode>reconstructParMesh\u003c/code> is for meshes made in parallel.","t":["reconstructPar -latestTime"],"sh":1},{"id":"openfoam/post-parallel#bcd12","q":"In \u003ccode>decomposeParDict\u003c/code>, write the line for 32 parts.","e":"It must match \u003ccode>mpirun -np\u003c/code>.","t":["numberOfSubdomains 32;"]},{"id":"openfoam/post-parallel#8f498","q":"A mesh has 6 million cells. With 50,000 cells per core, how many cores do you ask for?","e":"Test the speed at 60 and 120 before a large campaign.","n":120,"tol":0,"u":""},{"id":"openfoam/post-parallel#d393a","q":"Your run with \u003ccode>mpirun -np 8 rhoCentralFoam\u003c/code> is no faster and the log shows every line eight times. What is wrong?","e":"","m":"The \u003ccode>-parallel\u003c/code> flag is missing. MPI started eight independent serial runs of the full case, and all write the same result files. Stop it, clean the results, run \u003ccode>decomposePar\u003c/code> and start again with \u003ccode>-parallel\u003c/code>.","r":["Missing \u003ccode>-parallel\u003c/code>","Eight serial copies are running"]}]</script>
+<script type="application/json" id="cdata">{}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+<script src="../../assets/js/plot.js"></script>
+<script src="../../assets/js/num.js"></script>
+<script src="../../assets/js/blocksim.js"></script>
+<script src="../../assets/js/shellsim.js"></script>
+<script src="../../assets/js/cases.js"></script>
+<script src="../../assets/js/labkit.js"></script>
+<script src="../../assets/js/labs/builders.js"></script>
+</body>
+</html>

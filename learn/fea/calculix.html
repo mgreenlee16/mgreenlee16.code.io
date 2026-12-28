@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CalculiX | Learn Code</title>
+<meta name="description" content="A free solver with Abaqus-style input: write a deck, run it, and read results with Python.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="fea/calculix">
+<p class="crumb"><a href="../../lessons.html#fea">Finite element analysis</a>, lesson 9 of 13</p>
+<h1>CalculiX</h1>
+<p class="lead">A free solver with Abaqus-style input: write a deck, run it, and read results with Python.</p>
+<p class="meta">About 45 minutes, 6 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="what-it-is">What it is</h2>
+<p><strong>CalculiX</strong> has two programs: <code>ccx</code>, the solver, and <code>cgx</code>, a pre- and post-processor. Input files look like Abaqus decks, so learning it teaches you both. Front ends: PrePoMax (Windows, easy), FreeCAD&#39;s FEM workbench, Mecway.</p>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-built_in">sudo</span> apt install calculix-ccx calculix-cgx gmsh
+ccx beam                 <span class="hljs-comment"># reads beam.inp, writes beam.frd, beam.dat, beam.sta</span>
+<span class="hljs-built_in">export</span> OMP_NUM_THREADS=4 <span class="hljs-comment"># use four cores</span></code></pre></div>
+<h2 id="a-deck">A deck</h2>
+<p>Lines with one <code>*</code> are keywords, <code>**</code> is a comment. No units: be consistent.</p>
+<div class="code"><div class="cb"><span>beam.inp</span><button class="cp" type="button">Copy</button></div><pre><code>** cantilever, 1000 N at the tip. meters, newtons
+*INCLUDE, INPUT=mesh.inp
+*MATERIAL, NAME=ALU
+*ELASTIC
+70.0E9, 0.33
+*DENSITY
+2700.0
+*SOLID SECTION, ELSET=BEAM, MATERIAL=ALU
+*BOUNDARY
+FIX, 1, 3
+*STEP
+*STATIC
+*CLOAD
+TIP, 3, -58.8235
+*NODE FILE
+U
+*EL FILE
+S
+*NODE PRINT, NSET=TIP, TOTALS=ONLY
+U
+*NODE PRINT, NSET=FIX, TOTALS=ONLY
+RF
+*END STEP</code></pre></div>
+<ul>
+<li><code>*BOUNDARY</code>: <code>set, first direction, last direction, value</code>. Value 0 if missing.</li>
+<li><code>*CLOAD</code>: force on <strong>each</strong> node of the set. 17 nodes × 58.8 N = 1000 N.</li>
+<li><code>*DLOAD</code>: pressure on faces, <code>element, P4, value</code>.</li>
+<li><code>*NODE FILE</code>, <code>*EL FILE</code> go to the <code>.frd</code> for pictures. <code>*NODE PRINT</code>, <code>*EL PRINT</code> go to the <code>.dat</code> as text.</li>
+</ul>
+<p>Other steps: <code>*FREQUENCY</code> with the number of modes, <code>*BUCKLE</code>, <code>*DYNAMIC</code>, <code>*HEAT TRANSFER</code>, <code>*STATIC</code> with <code>*STEP, NLGEOM</code>.</p>
+<p>Real output of the frequency step for this beam:</p>
+<div class="code plain"><pre><code>     E I G E N V A L U E   O U T P U T
+
+ MODE NO    EIGENVALUE                       FREQUENCY
+                                     REAL PART            IMAGINARY PART
+                           (RAD/TIME)      (CYCLES/TIME     (RAD/TIME)
+
+      1   0.6791369E+05   0.2606026E+03   0.4147618E+02   0.0000000E+00
+      2   0.2657742E+06   0.5155330E+03   0.8204962E+02   0.0000000E+00
+      3   0.2611656E+07   0.1616062E+04   0.2572042E+03   0.0000000E+00</code></pre></div>
+<p>41.48 Hz is bending about the thin side. Theory: 41.13 Hz. The clamp stops the section from contracting sideways, which stiffens it slightly.</p>
+<h2 id="mesh-from-gmsh">Mesh from Gmsh</h2>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>gmsh <span class="hljs-attr">-3</span> <span class="hljs-attr">-order</span> 2 <span class="hljs-attr">-format</span> inp part.geo <span class="hljs-attr">-o</span> mesh.inp</code></pre></div>
+<p>Physical groups become <code>ELSET</code>s, and with <code>Mesh.SaveGroupsOfNodes = 1;</code> also <code>NSET</code>s. Gmsh writes line and surface elements too (<code>T3D3</code>, <code>CPS6</code>): delete those blocks or they add stiffness. In 3-D keep only the <code>C3D10</code> blocks.</p>
+<h2 id="read-the-result-file">Read the result file</h2>
+<p>The <code>.frd</code> format has fixed columns, 12 characters for each number:</p>
+<div class="code runs" data-lang="python"><div class="cb"><span>frd.py</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">def</span> <span class="hljs-title function_">read_frd</span>(<span class="hljs-params">lines</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Return node coordinates and all result blocks of the last step.&quot;&quot;&quot;</span>
+    xyz, res, name = {}, {}, <span class="hljs-literal">None</span>
+    <span class="hljs-keyword">for</span> l <span class="hljs-keyword">in</span> lines:
+        <span class="hljs-keyword">if</span> l.<span class="hljs-title function_ invoke__">startswith</span>(<span class="hljs-string">&quot;    2C&quot;</span>): name = <span class="hljs-string">&quot;xyz&quot;</span>
+        <span class="hljs-keyword">elif</span> l.<span class="hljs-title function_ invoke__">startswith</span>(<span class="hljs-string">&quot; -4&quot;</span>): name = l.<span class="hljs-title function_ invoke__">split</span>()[<span class="hljs-number">1</span>]; res[name] = {}
+        <span class="hljs-keyword">elif</span> l.<span class="hljs-title function_ invoke__">startswith</span>(<span class="hljs-string">&quot; -3&quot;</span>): name = <span class="hljs-literal">None</span>
+        <span class="hljs-keyword">elif</span> l.<span class="hljs-title function_ invoke__">startswith</span>(<span class="hljs-string">&quot; -1&quot;</span>) <span class="hljs-keyword">and</span> name:
+            node = <span class="hljs-built_in">int</span>(l[<span class="hljs-number">3</span>:<span class="hljs-number">13</span>])
+            row = [<span class="hljs-built_in">float</span>(l[i:i+<span class="hljs-number">12</span>]) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">13</span>, <span class="hljs-built_in">len</span>(l.<span class="hljs-title function_ invoke__">rstrip</span>()), <span class="hljs-number">12</span>)]
+            (xyz <span class="hljs-keyword">if</span> name == <span class="hljs-string">&quot;xyz&quot;</span> <span class="hljs-keyword">else</span> res[name])[node] = row
+    <span class="hljs-keyword">return</span> xyz, res
+
+demo = <span class="hljs-string">&quot;&quot;&quot;    2C                             2                                     1
+ -1         1 0.00000E+00 0.00000E+00 0.00000E+00
+ -1         2 1.00000E+00 0.00000E+00 0.00000E+00
+ -3
+ -4  DISP        4    1
+ -1         1 0.00000E+00 0.00000E+00 0.00000E+00
+ -1         2-8.53452E-05-2.60016E-07-1.14286E-03
+ -3
+&quot;&quot;&quot;</span>.<span class="hljs-title function_ invoke__">split</span>(<span class="hljs-string">&quot;\n&quot;</span>)
+xyz, res = read_frd(demo)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;tip moves&quot;</span>, res[<span class="hljs-string">&quot;DISP&quot;</span>][<span class="hljs-number">2</span>][<span class="hljs-number">2</span>]*<span class="hljs-number">1000</span>, <span class="hljs-string">&quot;mm&quot;</span>)</code></pre><div class="out"><pre>tip moves -1.1428600000000002 mm</pre></div></div>
+<p>Numbers may touch each other when they are negative, so <code>split()</code> fails here. Slice by column.</p>
+<p>To see it in ParaView, convert with <code>ccx2paraview beam.frd vtu</code>.</p>
+<h2 id="errors">Errors</h2>
+<div class="tw"><table><thead><tr><th>Message</th><th>Fix</th></tr></thead><tbody><tr><td><code>*ERROR reading *BOUNDARY: node set ... has not yet been defined</code></td><td>define the set earlier, check spelling</td></tr><tr><td><code>nonpositive jacobian</code></td><td>element numbering or bad shape</td></tr><tr><td><code>zero pivot</code>, huge displacement</td><td>not enough supports</td></tr><tr><td><code>no convergence</code></td><td>smaller increments</td></tr></tbody></table></div>
+<div class="chal" data-c="fea/calculix!write-node-sets" data-lang="python"><h3 id="write-node-sets">Exercise: Write node sets</h3><p>Write <code>nset(name, nodes)</code>: the text of a <code>*NSET</code> block with at most 16 numbers per line, separated by <code>, </code>. Each line but the last ends with a comma. End with a newline.</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-keyword">def</span> <span class="hljs-title function_">nset</span>(<span class="hljs-params">name, nodes</span>):
+    rows = [<span class="hljs-string">&quot;, &quot;</span>.<span class="hljs-title function_ invoke__">join</span>(<span class="hljs-built_in">map</span>(<span class="hljs-built_in">str</span>, nodes[i:i+<span class="hljs-number">16</span>])) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">0</span>, <span class="hljs-built_in">len</span>(nodes), <span class="hljs-number">16</span>)]
+    <span class="hljs-keyword">return</span> <span class="hljs-string">f&quot;*NSET, NSET=<span class="hljs-subst">{name}</span>\n&quot;</span> + <span class="hljs-string">&quot;,\n&quot;</span>.<span class="hljs-title function_ invoke__">join</span>(rows) + <span class="hljs-string">&quot;\n&quot;</span></code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="fea/calculix#55ed5"></div>
+<div class="q" data-q="fea/calculix#41a00"></div>
+<div class="q" data-q="fea/calculix#d04f2"></div>
+<div class="q" data-q="fea/calculix#d2c73"></div>
+<div class="q" data-q="fea/calculix#ebf86"></div>
+<div class="q" data-q="fea/calculix#643ea"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/fea/thermal.html"><span>Previous</span>Heat transfer and thermal stress</a><a class="next" href="../../learn/fea/fenicsx.html"><span>Next lesson</span>FEniCSx</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#what-it-is">What it is</a></li><li><a href="#a-deck">A deck</a></li><li><a href="#mesh-from-gmsh">Mesh from Gmsh</a></li><li><a href="#read-the-result-file">Read the result file</a></li><li><a href="#errors">Errors</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"fea/calculix#55ed5","q":"Write the command that solves \u003ccode>wing.inp\u003c/code>.","e":"Without the extension.","t":["ccx wing"],"sh":1},{"id":"fea/calculix#41a00","q":"Write the data line under \u003ccode>*BOUNDARY\u003c/code> that fixes directions 1 to 3 of the set \u003ccode>FIX\u003c/code>.","e":"Solid elements have no rotations, so 1 to 3 is a full clamp.","t":["FIX, 1, 3","FIX,1,3"]},{"id":"fea/calculix#d04f2","q":"Write the keyword line that starts an eigenfrequency calculation.","e":"The next line gives the number of modes.","t":["*FREQUENCY"]},{"id":"fea/calculix#d2c73","q":"\u003ccode>*CLOAD\u003c/code> with \u003ccode>TIP, 3, -100\u003c/code> and 25 nodes in \u003ccode>TIP\u003c/code>. What is the total force in N?","e":"The value is per node. Use \u003ccode>*DLOAD\u003c/code> or weighted nodal forces for an even traction.","n":-2500,"tol":0,"u":"N"},{"id":"fea/calculix#ebf86","q":"Write the two lines for a linear elastic material with \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmi>E\u003c/mi>\u003cmo>=\u003c/mo>\u003cmn>210000\u003c/mn>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">E=210000\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6833em;\">\u003c/span>\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.0576em;\">E\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003cspan class=\"mrel\">=\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">210000\u003c/span>\u003c/span>\u003c/span>\u003c/span> and \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmi>ν\u003c/mi>\u003cmo>=\u003c/mo>\u003cmn>0.3\u003c/mn>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">\\nu=0.3\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.4306em;\">\u003c/span>\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.0637em;\">ν\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003cspan class=\"mrel\">=\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">0.3\u003c/span>\u003c/span>\u003c/span>\u003c/span> (in MPa), starting with the keyword.","e":"The numbers go on the line after the keyword.","t":["*ELASTIC 210000, 0.3","*ELASTIC 210000., 0.3","*ELASTIC 210000,0.3"]},{"id":"fea/calculix#643ea","q":"A deck made from Gmsh gives a plate that is much too stiff at its edges. What is the likely cause?","e":"","m":"Gmsh also exported the boundary lines and surfaces as truss or shell elements. If they get a section or are included in a set with material, they add stiffness. Remove all element blocks except the ones you want to use.","r":["Extra lower-dimensional elements were exported","Delete them from the mesh file"]}]</script>
+<script type="application/json" id="cdata">{"fea/calculix!write-node-sets":{"lang":"python","start":"def nset(name, nodes):\n    ...","test":"t = nset(\"TIP\", list(range(1, 19)))\nL = t.split(\"\\n\")\nassert L[0] == \"*NSET, NSET=TIP\" and len(L) == 4 and L[3] == \"\"\nassert L[1] == \", \".join(map(str, range(1, 17))) + \",\" and L[2] == \"17, 18\"\nprint(t)","expect":"*NSET, NSET=TIP\n1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,\n17, 18"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

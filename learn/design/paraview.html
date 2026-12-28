@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ParaView and Tecplot | Learn Code</title>
+<meta name="description" content="Filters, pipelines, and scripts that make the same figure for every case.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="design/paraview">
+<p class="crumb"><a href="../../lessons.html#design">Geometry, meshing and design tools</a>, lesson 5 of 7</p>
+<h1>ParaView and Tecplot</h1>
+<p class="lead">Filters, pipelines, and scripts that make the same figure for every case.</p>
+<p class="meta">About 40 minutes, 5 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="pipeline-thinking">Pipeline thinking</h2>
+<p>You open a file, add <strong>filters</strong>, and each makes a new object in the Pipeline Browser. Press <strong>Apply</strong> after changes.</p>
+<div class="tw"><table><thead><tr><th>Filter</th><th>Use</th></tr></thead><tbody><tr><td>Slice, Clip</td><td>look inside</td></tr><tr><td>Contour</td><td>isosurfaces: shocks from ∇ρ, vortices from Q</td></tr><tr><td>Stream Tracer</td><td>streamlines</td></tr><tr><td>Plot Over Line</td><td>profiles as a graph and CSV</td></tr><tr><td>Calculator</td><td>new variables: <code>mag(U)/340</code></td></tr><tr><td>Gradient</td><td>∇ρ, vorticity, Q-criterion</td></tr><tr><td>Extract Surface, Extract Block</td><td>walls only</td></tr><tr><td>Integrate Variables</td><td>forces and flow rates</td></tr><tr><td>Resample To Image</td><td>uniform data for Python</td></tr></tbody></table></div>
+<p>Formats: <code>.vtu</code>, <code>.vts</code>, <code>.pvtu</code>, <code>.foam</code> (an empty file for OpenFOAM), <code>.cgns</code>, Plot3D, Tecplot ASCII, <code>.xdmf</code>, <code>.case</code>.</p>
+<h2 id="numerical-schlieren">Numerical schlieren</h2>
+<div class="eq"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>S</mi><mo>=</mo><mi>exp</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mo>−</mo><mi>k</mi><mfrac><mrow><mi mathvariant="normal">∣</mi><mi mathvariant="normal">∇</mi><mi>ρ</mi><mi mathvariant="normal">∣</mi></mrow><mrow><mi mathvariant="normal">∣</mi><mi mathvariant="normal">∇</mi><mi>ρ</mi><msub><mi mathvariant="normal">∣</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></mrow></mfrac><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">S=\exp\left(-k\frac{|\nabla\rho|}{|\nabla\rho|_{max}}\right)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="mop">exp</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord">−</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">∣∇</span><span class="mord mathnormal">ρ</span><span class="mord"><span class="mord">∣</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">ma</span><span class="mord mathnormal mtight">x</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">∣∇</span><span class="mord mathnormal">ρ</span><span class="mord">∣</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span></span></span></span></span></div>
+<p>Use Gradient on <code>Density</code>, then Calculator <code>exp(-15*mag(Gradient)/MAX)</code>, gray colormap. A knife edge corresponds to one component, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∂</mi><mi>ρ</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">∂</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">\partial\rho/\partial y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal">ρ</span><span class="mord">/</span><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span>.</p>
+<h2 id="scripts">Scripts</h2>
+<p><code>pvpython</code> runs without a window. Tools, <strong>Start Trace</strong> records your clicks as Python: the best way to learn the names.</p>
+<p>This script was run for this lesson on a small test file:</p>
+<div class="code"><div class="cb"><span>make_test.py</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pyvista <span class="hljs-keyword">as</span> pv
+x, y = np.<span class="hljs-title function_ invoke__">meshgrid</span>(np.<span class="hljs-title function_ invoke__">linspace</span>(<span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">201</span>), np.<span class="hljs-title function_ invoke__">linspace</span>(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">101</span>), indexing=<span class="hljs-string">&quot;ij&quot;</span>)
+g = pv.<span class="hljs-title function_ invoke__">StructuredGrid</span>(x, y, <span class="hljs-number">0</span>*x)
+shock = <span class="hljs-number">0.35</span>*x + <span class="hljs-number">0.1</span>                                    <span class="hljs-comment"># an oblique &quot;shock&quot; as a test picture</span>
+rho = <span class="hljs-number">1</span> + <span class="hljs-number">1.5</span>/(<span class="hljs-number">1</span> + np.<span class="hljs-title function_ invoke__">exp</span>((y - shock)/<span class="hljs-number">0.008</span>))
+g[<span class="hljs-string">&quot;Density&quot;</span>] = rho.<span class="hljs-title function_ invoke__">ravel</span>(order=<span class="hljs-string">&quot;F&quot;</span>)
+g.<span class="hljs-title function_ invoke__">save</span>(<span class="hljs-string">&quot;test.vts&quot;</span>)</code></pre></div>
+<div class="code"><div class="cb"><span>schlieren.py</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-comment"># pvpython schlieren.py test.vts</span>
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">from</span> paraview.simple <span class="hljs-keyword">import</span> *
+data = OpenDataFile(sys.<span class="hljs-property">arg</span>v[<span class="hljs-number">1</span>])
+grad = Gradient(Input=data, ScalarArray=[<span class="hljs-string">&quot;POINTS&quot;</span>, <span class="hljs-string">&quot;Density&quot;</span>], ResultArrayName=<span class="hljs-string">&quot;grad&quot;</span>)
+grad.<span class="hljs-title function_ invoke__">UpdatePipeline</span>()
+top = <span class="hljs-built_in">max</span>(<span class="hljs-built_in">abs</span>(v) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">2</span>) <span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> grad.<span class="hljs-property">PointDat</span>a[<span class="hljs-string">&quot;grad&quot;</span>].<span class="hljs-title function_ invoke__">GetRange</span>(i))
+sch = Calculator(Input=grad, ResultArrayName=<span class="hljs-string">&quot;schlieren&quot;</span>, Function=<span class="hljs-string">f&quot;exp(-3*mag(grad)/<span class="hljs-subst">{top}</span>)&quot;</span>)
+line = PlotOverLine(Input=data, Point1=[<span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>], Point2=[<span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>], Resolution=<span class="hljs-number">200</span>)
+SaveData(<span class="hljs-string">&quot;profile.csv&quot;</span>, proxy=line)
+view = GetActiveViewOrCreate(<span class="hljs-string">&quot;RenderView&quot;</span>)
+view.<span class="hljs-property">ViewSize</span> = [<span class="hljs-number">1200</span>, <span class="hljs-number">600</span>]
+view.<span class="hljs-property">OrientationAxesVisibility</span> = <span class="hljs-number">0</span>
+d = Show(sch, view)
+ColorBy(d, (<span class="hljs-string">&quot;POINTS&quot;</span>, <span class="hljs-string">&quot;schlieren&quot;</span>))
+GetColorTransferFunction(<span class="hljs-string">&quot;schlieren&quot;</span>).<span class="hljs-title function_ invoke__">ApplyPreset</span>(<span class="hljs-string">&quot;Grayscale&quot;</span>, <span class="hljs-literal">True</span>)
+d.<span class="hljs-title function_ invoke__">SetScalarBarVisibility</span>(view, <span class="hljs-literal">False</span>)
+view.<span class="hljs-property">InteractionMode</span> = <span class="hljs-string">&quot;2D&quot;</span>
+ResetCamera(view)
+SaveScreenshot(<span class="hljs-string">&quot;schlieren.png&quot;</span>, view, OverrideColorPalette=<span class="hljs-string">&quot;WhiteBackground&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;largest gradient&quot;</span>, <span class="hljs-built_in">round</span>(top, <span class="hljs-number">2</span>))</code></pre></div>
+<div class="code plain"><pre><code>largest gradient 41.59</code></pre></div>
+<p><img src="figs/schlieren.png" alt="The script&#39;s picture: a dark line where density jumps"></p>
+<p>In plain Python, <strong>PyVista</strong> reads the same files with less typing: <code>pv.read(&quot;flow.vtu&quot;).slice(&quot;z&quot;).plot(scalars=&quot;Mach&quot;)</code>.</p>
+<h2 id="tecplot">Tecplot</h2>
+<p>Common in hypersonics labs. ASCII format is easy to write:</p>
+<div class="code runs" data-lang="python"><div class="cb"><span>tecplot.py</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np, io
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">write_tecplot</span>(<span class="hljs-params">f, names, arrays, title=<span class="hljs-string">&quot;solution&quot;</span>, zone=<span class="hljs-string">&quot;flow&quot;</span></span>):
+    <span class="hljs-string">&quot;&quot;&quot;Structured 2-D data. Arrays have shape (nj, ni): i varies fastest.&quot;&quot;&quot;</span>
+    nj, ni = arrays[<span class="hljs-number">0</span>].<span class="hljs-property">shape</span>
+    f.<span class="hljs-title function_ invoke__">write</span>(<span class="hljs-string">f&#x27;TITLE = &quot;<span class="hljs-subst">{title}</span>&quot;\nVARIABLES = &#x27;</span> + <span class="hljs-string">&quot;, &quot;</span>.<span class="hljs-title function_ invoke__">join</span>(<span class="hljs-string">f&#x27;&quot;<span class="hljs-subst">{n}</span>&quot;&#x27;</span> <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> names) + <span class="hljs-string">&quot;\n&quot;</span>)
+    f.<span class="hljs-title function_ invoke__">write</span>(<span class="hljs-string">f&#x27;ZONE T=&quot;<span class="hljs-subst">{zone}</span>&quot;, I=<span class="hljs-subst">{ni}</span>, J=<span class="hljs-subst">{nj}</span>, DATAPACKING=POINT\n&#x27;</span>)
+    np.<span class="hljs-title function_ invoke__">savetxt</span>(f, np.<span class="hljs-title function_ invoke__">column_stack</span>([a.<span class="hljs-title function_ invoke__">ravel</span>() <span class="hljs-keyword">for</span> a <span class="hljs-keyword">in</span> arrays]), fmt=<span class="hljs-string">&quot;%.6e&quot;</span>)
+x, y = np.<span class="hljs-title function_ invoke__">meshgrid</span>(np.<span class="hljs-title function_ invoke__">linspace</span>(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">3</span>), np.<span class="hljs-title function_ invoke__">linspace</span>(<span class="hljs-number">0</span>, <span class="hljs-number">0.1</span>, <span class="hljs-number">2</span>))
+out = io.<span class="hljs-title function_ invoke__">StringIO</span>()
+write_tecplot(out, [<span class="hljs-string">&quot;x&quot;</span>, <span class="hljs-string">&quot;y&quot;</span>, <span class="hljs-string">&quot;Mach&quot;</span>], [x, y, <span class="hljs-number">6</span> - <span class="hljs-number">10</span>*y])
+<span class="hljs-built_in">print</span>(out.<span class="hljs-title function_ invoke__">getvalue</span>())</code></pre><div class="out"><pre>TITLE = &quot;solution&quot;
+VARIABLES = &quot;x&quot;, &quot;y&quot;, &quot;Mach&quot;
+ZONE T=&quot;flow&quot;, I=3, J=2, DATAPACKING=POINT
+0.000000e+00 0.000000e+00 6.000000e+00
+5.000000e-01 0.000000e+00 6.000000e+00
+1.000000e+00 0.000000e+00 6.000000e+00
+0.000000e+00 1.000000e-01 5.000000e+00
+5.000000e-01 1.000000e-01 5.000000e+00
+1.000000e+00 1.000000e-01 5.000000e+00</pre></div></div>
+<p>Macros (<code>.mcr</code>) and <code>pytecplot</code> automate it. <code>Record Macro</code> works like ParaView&#39;s trace. Frames, linking and <strong>Extract, Precise Line</strong> are what you use most.</p>
+<h2 id="honest-pictures">Honest pictures</h2>
+<ul>
+<li>Same color range for all cases you compare. Write it down.</li>
+<li><code>viridis</code> or <code>cividis</code>, not rainbow.</li>
+<li>Show the mesh once.</li>
+<li>Interpolated colors hide coarse cells. Look at cell data too.</li>
+</ul>
+<div class="chal" data-c="design/paraview!read-a-csv-from-plot-over-line" data-lang="python"><h3 id="read-a-csv-from-plot-over-line">Exercise: Read a CSV from Plot Over Line</h3><p>Write <code>column(text, name)</code>: a list of floats from the column whose header is <code>name</code>. ParaView quotes headers, as in <code>&quot;Density&quot;,&quot;Points:0&quot;</code>.</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-keyword">import</span> csv, io
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">column</span>(<span class="hljs-params">text, name</span>):
+    <span class="hljs-keyword">return</span> [<span class="hljs-built_in">float</span>(r[name]) <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> csv.<span class="hljs-title function_ invoke__">DictReader</span>(io.<span class="hljs-title function_ invoke__">StringIO</span>(text))]</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="design/paraview#0cb75"></div>
+<div class="q" data-q="design/paraview#9874c"></div>
+<div class="q" data-q="design/paraview#75e41"></div>
+<div class="q" data-q="design/paraview#7fd66"></div>
+<div class="q" data-q="design/paraview#16342"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/design/gmsh.html"><span>Previous</span>Gmsh</a><a class="next" href="../../learn/design/figures.html"><span>Next lesson</span>Figures and data for papers</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#pipeline-thinking">Pipeline thinking</a></li><li><a href="#numerical-schlieren">Numerical schlieren</a></li><li><a href="#scripts">Scripts</a></li><li><a href="#tecplot">Tecplot</a></li><li><a href="#honest-pictures">Honest pictures</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"design/paraview#0cb75","q":"Which ParaView program runs a Python script without a window?","e":"\u003ccode>pvbatch\u003c/code> can run in parallel with MPI.","t":["pvpython","pvbatch"]},{"id":"design/paraview#9874c","q":"In the Calculator filter, write the Mach number from velocity vector \u003ccode>U\u003c/code> and sound speed \u003ccode>a\u003c/code>.","e":"For OpenFOAM&#39;s \u003ccode>rhoCentralFoam\u003c/code>, \u003ccode>a = sqrt(1.4*287*T)\u003c/code>.","t":["mag(U)/a"]},{"id":"design/paraview#75e41","q":"Write the import line that starts nearly every ParaView script.","e":"It works in \u003ccode>pvpython\u003c/code>, not in normal Python, unless the packages are installed together.","t":["from paraview.simple import *","import paraview.simple as pvs","import paraview.simple"]},{"id":"design/paraview#7fd66","q":"Which filter gives the lift force from wall pressure times area vector?","e":"Multiply pressure by surface normals first.","t":["Integrate Variables","IntegrateVariables"]},{"id":"design/paraview#16342","q":"Why fix the color range by hand for a comparison of two meshes?","e":"","m":"Automatic ranges adapt to each data set&#39;s minimum and maximum, so the same color means different values and pictures cannot be compared. One odd cell can change the entire picture. A fixed, stated range makes differences visible and honest.","r":["Same color must mean the same value","Automatic range depends on outliers"]}]</script>
+<script type="application/json" id="cdata">{"design/paraview!read-a-csv-from-plot-over-line":{"lang":"python","start":"def column(text, name):\n    ...","test":"t = '\"Density\",\"arc_length\",\"Points:1\"\\n1.0,0.0,0.0\\n2.5,0.1,0.1\\n'\nassert column(t, \"Density\") == [1.0, 2.5]\nassert column(t, \"Points:1\") == [0.0, 0.1]\nprint(column(t, \"Density\"))","expect":"[1.0, 2.5]"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

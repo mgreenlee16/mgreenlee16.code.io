@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulink for aerospace | Learn Code</title>
+<meta name="description" content="Aerospace Blockset, lookup tables, Stateflow, code generation, tests, and a design workflow used in industry.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="gnc/simulink-aerospace">
+<p class="crumb"><a href="../../lessons.html#gnc">GNC and Simulink</a>, lesson 9 of 12</p>
+<h1>Simulink for aerospace</h1>
+<p class="lead">Aerospace Blockset, lookup tables, Stateflow, code generation, tests, and a design workflow used in industry.</p>
+<p class="meta">About 40 minutes, 5 questions, 1 coding exercise<span id="lprog"></span></p>
+<aside class="note warn"><b class="nt">Watch out</b><p>Block names and commands follow MathWorks&#39; documentation. They were not run for this lesson.</p>
+</aside>
+<h2 id="aerospace-blockset-and-toolbox">Aerospace Blockset and Toolbox</h2>
+<div class="tw"><table><thead><tr><th>Need</th><th>Block or function</th></tr></thead><tbody><tr><td>Equations of motion</td><td>6DOF (Quaternion), 6DOF (Euler Angles), 3DOF (Body Axes)</td></tr><tr><td>Atmosphere</td><td>COESA Atmosphere Model, <code>atmoscoesa(h)</code></td></tr><tr><td>Gravity, Earth</td><td>WGS84 Gravity Model, <code>gravitywgs84</code></td></tr><tr><td>Wind</td><td>Dryden Wind Turbulence Model, Discrete Wind Gust</td></tr><tr><td>Frames</td><td>Direction Cosine Matrix to Quaternions, <code>angle2dcm</code>, <code>dcm2quat</code>, <code>quatrotate</code></td></tr><tr><td>Aerodynamics</td><td>Aerodynamic Forces and Moments, Digital DATCOM import <code>datcomimport</code></td></tr><tr><td>Actuators</td><td>Second Order Linear Actuator with limits</td></tr></tbody></table></div>
+<div class="code"><div class="cb"><span>conditions.m</span><button class="cp" type="button">Copy</button></div><pre><code>h = <span class="hljs-number">0</span>:<span class="hljs-number">1000</span>:<span class="hljs-number">30000</span>;
+[T, a, p, rho] = atmoscoesa(h);
+M = <span class="hljs-number">5</span>; q = <span class="hljs-number">0.5</span>*rho.*(M*a).^<span class="hljs-number">2</span>;
+<span class="hljs-built_in">plot</span>(q/<span class="hljs-number">1e3</span>, h/<span class="hljs-number">1e3</span>), xlabel(<span class="hljs-string">&#x27;q, kPa&#x27;</span>), ylabel(<span class="hljs-string">&#x27;altitude, km&#x27;</span>)
+C = angle2dcm(yaw, pitch, roll);              <span class="hljs-comment">% default sequence &#x27;ZYX&#x27;, radians</span>
+qbi = dcm2quat(C);                            <span class="hljs-comment">% scalar first</span></code></pre></div>
+<h2 id="lookup-tables">Lookup tables</h2>
+<p>Coefficients live in n-D tables over Mach, α, β, control angle:</p>
+<div class="code runs" data-lang="matlab"><div class="cb"><span>MATLAB</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code>mach = [<span class="hljs-number">0.5</span> <span class="hljs-number">2</span> <span class="hljs-number">4</span> <span class="hljs-number">6</span>]; alpha = <span class="hljs-number">0</span>:<span class="hljs-number">4</span>:<span class="hljs-number">12</span>;            <span class="hljs-comment">% deg</span>
+CN = [<span class="hljs-number">0</span> <span class="hljs-number">.30</span> <span class="hljs-number">.62</span> <span class="hljs-number">.95</span>; <span class="hljs-number">0</span> <span class="hljs-number">.22</span> <span class="hljs-number">.47</span> <span class="hljs-number">.75</span>; <span class="hljs-number">0</span> <span class="hljs-number">.18</span> <span class="hljs-number">.40</span> <span class="hljs-number">.66</span>; <span class="hljs-number">0</span> <span class="hljs-number">.16</span> <span class="hljs-number">.37</span> <span class="hljs-number">.62</span>];   <span class="hljs-comment">% rows: Mach</span>
+[A, M] = <span class="hljs-built_in">meshgrid</span>(alpha, mach);
+cn = interp2(A, M, CN, <span class="hljs-number">5</span>, <span class="hljs-number">5.5</span>)
+outside = interp2(A, M, CN, <span class="hljs-number">14</span>, <span class="hljs-number">5.5</span>)           <span class="hljs-comment">% NaN in MATLAB, NA in Octave</span></code></pre><div class="out"><pre>cn = 0.2181
+outside =  NA</pre></div></div>
+<p>In the block, set <strong>extrapolation</strong> to <code>Clip</code> and add a check that reports when an input leaves the table. Silent linear extrapolation gives believable nonsense.</p>
+<h2 id="stateflow">Stateflow</h2>
+<p>For modes: launch, climb, cruise, land, abort. A chart has states with <code>entry</code>, <code>during</code>, <code>exit</code> actions, and transitions <code>[condition]{action}</code>:</p>
+<div class="code plain"><div class="cb"><span>chart.txt</span><button class="cp" type="button">Copy</button></div><pre><code>state CLIMB
+  entry:  thr_cmd = 1.0;
+  during: pitch_cmd = pitch_climb;
+CLIMB  -&gt; CRUISE   [alt &gt; alt_cmd - 20]
+CRUISE -&gt; DESCENT  [dist_to_go &lt; dist_descend]
+(any)  -&gt; ABORT    [battery_low || lost_link(5)]</code></pre></div>
+<p>The same in C is a <code>switch</code> on an <code>enum</code>.</p>
+<h2 id="from-model-to-flight">From model to flight</h2>
+<div class="tw"><table><thead><tr><th>Step</th><th>What runs where</th></tr></thead><tbody><tr><td>MIL, model in the loop</td><td>everything in Simulink</td></tr><tr><td>SIL, software in the loop</td><td>generated C code on your computer</td></tr><tr><td>PIL, processor in the loop</td><td>code on the target chip</td></tr><tr><td>HIL, hardware in the loop</td><td>flight computer, simulated plant in real time</td></tr></tbody></table></div>
+<p>Each step must give the same answer as the last, within a tolerance fixed beforehand.</p>
+<p><strong>Embedded Coder</strong> makes C code. The model needs a fixed-step solver, discrete controller blocks, and defined data types. <code>slbuild(&#39;controller&#39;)</code> starts it. <strong>Simulink Test</strong>, <strong>Requirements</strong> and <strong>Coverage</strong> connect tests with requirements, which certification (DO-178C) asks for.</p>
+<h2 id="airframe-example-end-to-end">Airframe example, end to end</h2>
+<ol>
+<li>Aerodynamic tables from CFD or AVL as <code>.mat</code>.</li>
+<li>6DOF block + tables + atmosphere: the plant.</li>
+<li><code>trim</code> and <code>linmod</code> or the <strong>Model Linearizer</strong> at a grid of speeds and altitudes.</li>
+<li>Gains for each point, with <code>systune</code> or LQR, then a gain schedule on <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mi>q</mi><mo>ˉ</mo></mover></mrow><annotation encoding="application/x-tex">\bar q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7622em;vertical-align:-0.1944em;"></span><span class="mord katex-accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span></span></span></span>.</li>
+<li>Margins at each point, with actuator and delay.</li>
+<li>Nonlinear Monte Carlo: ±20% on coefficients, mass, wind, sensor errors.</li>
+<li>Code, SIL, HIL.</li>
+</ol>
+<div class="chal" data-c="gnc/simulink-aerospace!lookup-with-clipping-and-a-warning-flag" data-lang="python"><h3 id="lookup-with-clipping-and-a-warning-flag">Exercise: Lookup with clipping and a warning flag</h3><p>Write <code>lookup(x, xs, ys)</code>: linear interpolation in the sorted list <code>xs</code>, clipped at the ends. Return <code>(value, outside)</code>, where <code>outside</code> is <code>True</code> if <code>x</code> was beyond the table.</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-keyword">def</span> <span class="hljs-title function_">lookup</span>(<span class="hljs-params">x, xs, ys</span>):
+    <span class="hljs-keyword">if</span> x &lt; xs[<span class="hljs-number">0</span>]:
+        <span class="hljs-keyword">return</span> ys[<span class="hljs-number">0</span>], <span class="hljs-literal">True</span>
+    <span class="hljs-keyword">if</span> x &gt; xs[-<span class="hljs-number">1</span>]:
+        <span class="hljs-keyword">return</span> ys[-<span class="hljs-number">1</span>], <span class="hljs-literal">True</span>
+    <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(xs) - <span class="hljs-number">1</span>):
+        <span class="hljs-keyword">if</span> x &lt;= xs[i+<span class="hljs-number">1</span>]:
+            f = (x - xs[i])/(xs[i+<span class="hljs-number">1</span>] - xs[i])
+            <span class="hljs-keyword">return</span> ys[i] + f*(ys[i+<span class="hljs-number">1</span>] - ys[i]), <span class="hljs-literal">False</span></code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="gnc/simulink-aerospace#3190f"></div>
+<div class="q" data-q="gnc/simulink-aerospace#1161d"></div>
+<div class="q" data-q="gnc/simulink-aerospace#f9853"></div>
+<div class="q" data-q="gnc/simulink-aerospace#ed775"></div>
+<div class="q" data-q="gnc/simulink-aerospace#8d64d"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/gnc/simulink-basics.html"><span>Previous</span>Simulink basics</a><a class="next" href="../../learn/gnc/digital-embedded.html"><span>Next lesson</span>Digital control and embedded code</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#aerospace-blockset-and-toolbox">Aerospace Blockset and Toolbox</a></li><li><a href="#lookup-tables">Lookup tables</a></li><li><a href="#stateflow">Stateflow</a></li><li><a href="#from-model-to-flight">From model to flight</a></li><li><a href="#airframe-example-end-to-end">Airframe example, end to end</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"gnc/simulink-aerospace#3190f","q":"What does HIL stand for?","e":"The real flight computer flies a simulated vehicle.","t":["hardware in the loop","hardware-in-the-loop"]},{"id":"gnc/simulink-aerospace#1161d","q":"In MATLAB, interpolate the table \u003ccode>CN\u003c/code> with grids \u003ccode>A\u003c/code>, \u003ccode>M\u003c/code> at \u003ccode>alpha = 3\u003c/code> and \u003ccode>mach = 2.5\u003c/code>.","e":"For fast repeated use: \u003ccode>griddedInterpolant\u003c/code>.","t":["interp2(A, M, CN, 3, 2.5)","cn = interp2(A, M, CN, 3, 2.5)"]},{"id":"gnc/simulink-aerospace#f9853","q":"Which solver type must a model have for embedded code?","e":"Hardware runs at a fixed rate.","t":["fixed-step","fixed step","fixed"]},{"id":"gnc/simulink-aerospace#ed775","q":"Write a Stateflow transition condition label that fires when \u003ccode>alt\u003c/code> is above 500.","e":"Actions go in curly braces: \u003ccode>[alt &gt; 500]{gear = 0;}\u003c/code>.","t":["[alt > 500]","[alt>500]"]},{"id":"gnc/simulink-aerospace#8d64d","q":"The generated code in SIL differs from the model by \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmsup>\u003cmn>10\u003c/mn>\u003cmrow>\u003cmo>−\u003c/mo>\u003cmn>6\u003c/mn>\u003c/mrow>\u003c/msup>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">10^{-6}\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.8141em;\">\u003c/span>\u003cspan class=\"mord\">1\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord\">0\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.8141em;\">\u003cspan style=\"top:-3.063em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mtight\">\u003cspan class=\"mord mtight\">−\u003c/span>\u003cspan class=\"mord mtight\">6\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>. Is that a problem?","e":"","m":"Not necessarily. Single against double precision, a different order of operations and compiler optimization give small differences. Compare with a tolerance chosen beforehand from the needs of the controller, and check that the difference does not grow with time. A growing or sudden difference points to an error such as a wrong type or sample time.","r":["Rounding or precision explains small differences","Tolerance set beforehand, look for growth"]}]</script>
+<script type="application/json" id="cdata">{"gnc/simulink-aerospace!lookup-with-clipping-and-a-warning-flag":{"lang":"python","start":"def lookup(x, xs, ys):\n    ...","test":"xs, ys = [0, 2, 6], [1.0, 3.0, 5.0]\nassert lookup(1, xs, ys) == (2.0, False)\nassert lookup(4, xs, ys) == (4.0, False)\nassert lookup(9, xs, ys) == (5.0, True) and lookup(-1, xs, ys) == (1.0, True)\nassert lookup(6, xs, ys) == (5.0, False)\nprint(\"table works\")","expect":"table works"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

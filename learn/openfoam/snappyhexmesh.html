@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meshing with snappyHexMesh | Learn Code</title>
+<meta name="description" content="From an STL file to a hex-dominant mesh with layers, in three steps, and how to fix the layers.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="openfoam/snappyhexmesh">
+<p class="crumb"><a href="../../lessons.html#openfoam">OpenFOAM</a>, lesson 4 of 9</p>
+<h1>Meshing with snappyHexMesh</h1>
+<p class="lead">From an STL file to a hex-dominant mesh with layers, in three steps, and how to fix the layers.</p>
+<p class="meta">About 45 minutes, 5 questions<span id="lprog"></span></p>
+<h2 id="three-steps">Three steps</h2>
+<ol>
+<li><strong>Castellate</strong>: split cells of a background mesh near the surface and remove those inside the body.</li>
+<li><strong>Snap</strong>: move the stair-step points onto the surface.</li>
+<li><strong>Add layers</strong>: push the mesh away and insert thin cells at the wall.</li>
+</ol>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>blockMesh                                  <span class="hljs-comment"># the background mesh</span>
+surfaceFeatureExtract                      <span class="hljs-comment"># sharp edges, from system/surfaceFeatureExtractDict</span>
+decomposePar
+mpirun <span class="hljs-attr">-np</span> 8 snappyHexMesh <span class="hljs-attr">-overwrite</span> <span class="hljs-attr">-parallel</span>
+reconstructParMesh <span class="hljs-attr">-constant</span>
+checkMesh <span class="hljs-attr">-allGeometry</span> <span class="hljs-attr">-allTopology</span></code></pre></div>
+<p>Prepare the STL: closed, in meters, normals outward, named regions. <code>surfaceCheck body.stl</code> tells you.</p>
+<h2 id="the-dictionary">The dictionary</h2>
+<p>This is a complete, tested set for a sphere of diameter 1 in a 9 by 4 by 4 box with a background of 0.25 m cells.</p>
+<div class="code"><div class="cb"><span>system/snappyHexMeshDict</span><button class="cp" type="button">Copy</button></div><pre><code>castellatedMesh <span class="hljs-literal">true</span>;
+snap            <span class="hljs-literal">true</span>;
+addLayers       <span class="hljs-literal">true</span>;
+
+geometry
+{
+    body { type searchableSphere; <span class="hljs-built_in">origin</span> (<span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">0</span>); radius <span class="hljs-number">0.5</span>; }
+    <span class="hljs-comment">// body.stl { type triSurfaceMesh; name body; }     for your own shape</span>
+    wake { type searchableBox; <span class="hljs-built_in">min</span> (<span class="hljs-number">-0.8</span> <span class="hljs-number">-0.8</span> <span class="hljs-number">-0.8</span>); <span class="hljs-built_in">max</span> (<span class="hljs-number">3</span> <span class="hljs-number">0.8</span> <span class="hljs-number">0.8</span>); }
+}
+
+castellatedMeshControls
+{
+    maxLocalCells <span class="hljs-number">1000000</span>;
+    maxGlobalCells <span class="hljs-number">2000000</span>;
+    minRefinementCells <span class="hljs-number">0</span>;
+    nCellsBetweenLevels <span class="hljs-number">3</span>;
+    <span class="hljs-built_in">features</span> ();                                  <span class="hljs-comment">// ( { file &quot;body.eMesh&quot;; level 4; } )</span>
+    refinementSurfaces { body { <span class="hljs-built_in">level</span> (<span class="hljs-number">3</span> <span class="hljs-number">3</span>); patchInfo { type wall; } } }
+    resolveFeatureAngle <span class="hljs-number">30</span>;
+    refinementRegions { wake { mode inside; <span class="hljs-built_in">levels</span> ((<span class="hljs-number">1e15</span> <span class="hljs-number">1</span>)); } }
+    <span class="hljs-built_in">locationInMesh</span> (<span class="hljs-number">-2.51</span> <span class="hljs-number">0.11</span> <span class="hljs-number">0.13</span>);             <span class="hljs-comment">// a point in the fluid, not on a face</span>
+    allowFreeStandingZoneFaces <span class="hljs-literal">true</span>;
+}
+
+snapControls
+{
+    nSmoothPatch <span class="hljs-number">3</span>; tolerance <span class="hljs-number">2.0</span>; nSolveIter <span class="hljs-number">30</span>; nRelaxIter <span class="hljs-number">5</span>;
+}
+
+addLayersControls
+{
+    relativeSizes <span class="hljs-literal">true</span>;
+    layers { body { nSurfaceLayers <span class="hljs-number">5</span>; } }
+    expansionRatio <span class="hljs-number">1.2</span>;
+    finalLayerThickness <span class="hljs-number">0.4</span>;                      <span class="hljs-comment">// relative to the cell next to it</span>
+    minThickness <span class="hljs-number">0.05</span>;
+    nGrow <span class="hljs-number">0</span>; featureAngle <span class="hljs-number">120</span>; nRelaxIter <span class="hljs-number">5</span>;
+    nSmoothSurfaceNormals <span class="hljs-number">1</span>; nSmoothNormals <span class="hljs-number">3</span>; nSmoothThickness <span class="hljs-number">10</span>;
+    maxFaceThicknessRatio <span class="hljs-number">0.5</span>; maxThicknessToMedialRatio <span class="hljs-number">0.3</span>;
+    minMedialAxisAngle <span class="hljs-number">90</span>; nBufferCellsNoExtrude <span class="hljs-number">0</span>; nLayerIter <span class="hljs-number">50</span>;
+}
+
+meshQualityControls
+{
+    maxNonOrtho <span class="hljs-number">65</span>; maxBoundarySkewness <span class="hljs-number">20</span>; maxInternalSkewness <span class="hljs-number">4</span>; maxConcave <span class="hljs-number">80</span>;
+    minVol <span class="hljs-number">1e-13</span>; minTetQuality <span class="hljs-number">1e-15</span>; minArea <span class="hljs-number">-1</span>; minTwist <span class="hljs-number">0.02</span>;
+    minDeterminant <span class="hljs-number">0.001</span>; minFaceWeight <span class="hljs-number">0.05</span>; minVolRatio <span class="hljs-number">0.01</span>; minTriangleTwist <span class="hljs-number">-1</span>;
+    nSmoothScale <span class="hljs-number">4</span>; errorReduction <span class="hljs-number">0.75</span>;
+}
+
+mergeTolerance <span class="hljs-number">1e-6</span>;</code></pre></div>
+<p>The result, from v2412 in 2.4 seconds:</p>
+<div class="code plain"><pre><code>    0	8516
+    1	4536
+    2	4651
+    3	27592
+    cells:            45295
+    hexahedra:        34881
+    polyhedra:        10102
+    Mesh non-orthogonality Max: 38.6633 average: 9.02146
+    Max skewness = 0.489836 OK.
+Mesh OK.</code></pre></div>
+<p>The first lines are cells per refinement level.</p>
+<h2 id="levels">Levels</h2>
+<p>Level <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> divides the background cell by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">2^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>. A 0.25 m cell at level 3 becomes 31 mm, so this sphere has about 32 cells across. Choose the background size so that the level you need is a whole number, and keep background cells <strong>cubic</strong> near the body.</p>
+<h2 id="layers-are-the-hard-part">Layers are the hard part</h2>
+<p>Look for the table with <code>thickness</code> and <code>[%]</code> at the end of the log. Below 95% coverage, or when layers collapse at edges:</p>
+<ul>
+<li>Refine the surface first. Layers fail where the last layer and the next cell differ a lot in size.</li>
+<li>Loosen <code>maxNonOrtho</code> for the layer step, lower <code>minTetQuality</code>, raise <code>nLayerIter</code> and <code>nRelaxedIter</code>.</li>
+<li>Raise <code>featureAngle</code> (up to 180 to pass around corners) and lower <code>minThickness</code>.</li>
+<li>With <code>relativeSizes false</code> you give thicknesses in meters: <code>firstLayerThickness 2e-5;</code>.</li>
+<li>Run the steps one at a time without <code>-overwrite</code>, and look at each in ParaView.</li>
+</ul>
+<aside class="note warn"><b class="nt">Watch out</b><p>For <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>y</mi><mo>+</mo></msup><mo>≈</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y^+\approx1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9658em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7713em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">+</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> at high Reynolds number, snappyHexMesh layers are hard to get. Structured meshes (blockMesh, Gmsh, Pointwise) or wall functions are the usual ways out.</p>
+</aside>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="openfoam/snappyhexmesh#a298d"></div>
+<div class="q" data-q="openfoam/snappyhexmesh#8de4a"></div>
+<div class="q" data-q="openfoam/snappyhexmesh#24de7"></div>
+<div class="q" data-q="openfoam/snappyhexmesh#3f060"></div>
+<div class="q" data-q="openfoam/snappyhexmesh#4c2b7"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/openfoam/blockmesh.html"><span>Previous</span>Meshing with blockMesh</a><a class="next" href="../../learn/openfoam/schemes-solvers.html"><span>Next lesson</span>Schemes and solvers</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#three-steps">Three steps</a></li><li><a href="#the-dictionary">The dictionary</a></li><li><a href="#levels">Levels</a></li><li><a href="#layers-are-the-hard-part">Layers are the hard part</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"openfoam/snappyhexmesh#a298d","q":"The background cell is 0.4 m. What refinement level gives 25 mm cells?","e":"\u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmn>0.4\u003c/mn>\u003cmi mathvariant=\"normal\">/\u003c/mi>\u003cmsup>\u003cmn>2\u003c/mn>\u003cmn>4\u003c/mn>\u003c/msup>\u003cmo>=\u003c/mo>\u003cmn>0.025\u003c/mn>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">0.4/2^4=0.025\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:1.0641em;vertical-align:-0.25em;\">\u003c/span>\u003cspan class=\"mord\">0.4/\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord\">2\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.8141em;\">\u003cspan style=\"top:-3.063em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mtight\">4\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003cspan class=\"mrel\">=\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">0.025\u003c/span>\u003c/span>\u003c/span>\u003c/span>.","n":4,"tol":0,"u":""},{"id":"openfoam/snappyhexmesh#8de4a","q":"In \u003ccode>refinementSurfaces\u003c/code>, write the entry for a surface \u003ccode>wing\u003c/code> with minimum level 5 and maximum level 6.","e":"The maximum is used where the surface curves more than \u003ccode>resolveFeatureAngle\u003c/code>.","t":["wing { level (5 6); }"]},{"id":"openfoam/snappyhexmesh#24de7","q":"Write the command that runs snappyHexMesh and writes the final mesh to \u003ccode>constant/polyMesh\u003c/code>.","e":"Without \u003ccode>-overwrite\u003c/code>, each step goes into its own time folder.","t":["snappyHexMesh -overwrite"],"sh":1},{"id":"openfoam/snappyhexmesh#3f060","q":"What happens if \u003ccode>locationInMesh\u003c/code> lies inside the body?","e":"It keeps the region that contains the point.","c":["You get a mesh of the inside and lose the outside flow","The layers are not added","The program stops with an error in every case"],"a":[0]},{"id":"openfoam/snappyhexmesh#4c2b7","q":"The layer table shows 62% coverage on the wing. Name three things you try.","e":"","m":"Refine the wing surface by one level so that the outer cells match the last layer. Relax the quality limits for layers, such as \u003ccode>maxNonOrtho\u003c/code> and \u003ccode>minTetQuality\u003c/code>, and raise the iteration counts. Raise \u003ccode>featureAngle\u003c/code> or lower \u003ccode>minThickness\u003c/code> and the number of layers. Also check the STL for sharp slivers.","r":["Match the surface cell size to the layers","Relax quality controls or raise iterations","Adjust angle, thickness or number of layers"]}]</script>
+<script type="application/json" id="cdata">{}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meshes, stress and convergence | Learn Code</title>
+<meta name="description" content="Stress concentrations, singularities, mesh studies, and how to know a stress is real.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="fea/mesh-quality">
+<p class="crumb"><a href="../../lessons.html#fea">Finite element analysis</a>, lesson 5 of 13</p>
+<h1>Meshes, stress and convergence</h1>
+<p class="lead">Stress concentrations, singularities, mesh studies, and how to know a stress is real.</p>
+<p class="meta">About 35 minutes, 5 questions<span id="lprog"></span></p>
+<h2 id="does-it-converge">Does it converge?</h2>
+<p>A plate of 200 × 200 × 1 mm with a hole of radius 10 mm, pulled with 100 MPa. One quarter is meshed in Gmsh with 6-node triangles and solved in CalculiX:</p>
+<div class="tw"><table><thead><tr><th>Edge at the hole</th><th>Nodes</th><th>Peak <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>x</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></th></tr></thead><tbody><tr><td>3 mm</td><td>927</td><td>299.4 MPa</td></tr><tr><td>1.5 mm</td><td>1,664</td><td>306.3 MPa</td></tr><tr><td>0.6 mm</td><td>3,236</td><td>309.0 MPa</td></tr><tr><td>0.3 mm</td><td>5,310</td><td>309.2 MPa</td></tr></tbody></table></div>
+<p>The last two agree to 0.1%. An infinite plate gives exactly 300 (Kirsch): the finite plate raises it. Notice that the coarsest mesh gives 299.4, &quot;perfect&quot; agreement with theory, <strong>by accident</strong>.</p>
+<div class="lab" data-lab="plate"></div>
+<h2 id="refine-where-it-matters">Refine where it matters</h2>
+<p>Mesh size here: small at the hole, growing with distance. In Gmsh:</p>
+<div class="code"><div class="cb"><span>hole.geo</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-built_in">SetFactory</span>(<span class="hljs-string">&quot;OpenCASCADE&quot;</span>);
+<span class="hljs-built_in">Rectangle</span>(<span class="hljs-number">1</span>) = {<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">100</span>, <span class="hljs-number">100</span>};
+<span class="hljs-built_in">Disk</span>(<span class="hljs-number">2</span>) = {<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">10</span>};
+<span class="hljs-built_in">BooleanDifference</span>(<span class="hljs-number">3</span>) = { Surface{<span class="hljs-number">1</span>}; Delete; }{ Surface{<span class="hljs-number">2</span>}; Delete; };
+<span class="hljs-function">Physical <span class="hljs-title">Surface</span><span class="hljs-params">(<span class="hljs-string">&quot;plate&quot;</span>)</span> </span>= {<span class="hljs-number">3</span>};
+<span class="hljs-function">Physical <span class="hljs-title">Curve</span><span class="hljs-params">(<span class="hljs-string">&quot;left&quot;</span>)</span>   </span>= Curve In BoundingBox{<span class="hljs-number">-0.1</span>, <span class="hljs-number">9</span>, <span class="hljs-number">-1</span>, <span class="hljs-number">0.1</span>, <span class="hljs-number">101</span>, <span class="hljs-number">1</span>};
+<span class="hljs-function">Physical <span class="hljs-title">Curve</span><span class="hljs-params">(<span class="hljs-string">&quot;bottom&quot;</span>)</span> </span>= Curve In BoundingBox{<span class="hljs-number">9</span>, <span class="hljs-number">-0.1</span>, <span class="hljs-number">-1</span>, <span class="hljs-number">101</span>, <span class="hljs-number">0.1</span>, <span class="hljs-number">1</span>};
+<span class="hljs-function">Physical <span class="hljs-title">Curve</span><span class="hljs-params">(<span class="hljs-string">&quot;right&quot;</span>)</span>  </span>= Curve In BoundingBox{<span class="hljs-number">99.9</span>, <span class="hljs-number">-0.1</span>, <span class="hljs-number">-1</span>, <span class="hljs-number">100.1</span>, <span class="hljs-number">101</span>, <span class="hljs-number">1</span>};
+Field[<span class="hljs-number">2</span>] = MathEval;
+Field[<span class="hljs-number">2</span>].F = <span class="hljs-string">&quot;0.6 + 0.09*(Sqrt(x*x+y*y) - 10)&quot;</span>;
+Background Field = <span class="hljs-number">2</span>;
+Mesh.MeshSizeExtendFromBoundary = <span class="hljs-number">0</span>;
+Mesh.MeshSizeFromPoints = <span class="hljs-number">0</span>;
+Mesh.ElementOrder = <span class="hljs-number">2</span>;
+Mesh.SaveGroupsOfNodes = <span class="hljs-number">1</span>;</code></pre></div>
+<h2 id="singularities">Singularities</h2>
+<p>At a <strong>sharp inner corner</strong>, a point load, or the edge of a fixed support, elastic stress is infinite. Refining gives larger numbers forever.</p>
+<div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-comment"># stress near a 270 degree corner grows like r^(-0.4555)</span>
+<span class="hljs-keyword">for</span> h <span class="hljs-keyword">in</span> (<span class="hljs-number">4</span>, <span class="hljs-number">2</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0.25</span>):
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;h = <span class="hljs-subst">{h:<span class="hljs-number">4</span>}</span> mm   peak = <span class="hljs-subst">{<span class="hljs-number">100</span>*(h/<span class="hljs-number">4</span>)**-<span class="hljs-number">0.4555</span>:<span class="hljs-number">6.1</span>f}</span> MPa&quot;</span>)</code></pre><div class="out"><pre>h =    4 mm   peak =  100.0 MPa
+h =    2 mm   peak =  137.1 MPa
+h =    1 mm   peak =  188.0 MPa
+h =  0.5 mm   peak =  257.8 MPa
+h = 0.25 mm   peak =  353.6 MPa</pre></div></div>
+<p>What to do:</p>
+<ul>
+<li>Model the real fillet, if that stress matters.</li>
+<li>Read the stress a distance away and use hot-spot extrapolation (welds) or fracture mechanics (cracks, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mi>I</mi></msub></mrow><annotation encoding="application/x-tex">K_I</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0785em;">I</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>).</li>
+<li>Ignore it if it lies at an artificial support, and say so.</li>
+</ul>
+<h2 id="averaged-and-unaveraged-stress">Averaged and unaveraged stress</h2>
+<p>Stress is computed at Gauss points and extrapolated to nodes, where each element gives a different value. Programs show the <strong>average</strong>. Plot unaveraged stress: large jumps between neighbors mean the mesh is too coarse. The jump is a free error estimate.</p>
+<h2 id="element-quality">Element quality</h2>
+<div class="tw"><table><thead><tr><th>Measure</th><th>Aim</th></tr></thead><tbody><tr><td>Aspect ratio</td><td>&lt; 5 where stress matters</td></tr><tr><td>Jacobian ratio</td><td>&gt; 0.6 of ideal, never negative</td></tr><tr><td>Skew, warping</td><td>&lt; 45°, &lt; 10°</td></tr><tr><td>Elements around a 90° fillet</td><td>≥ 6 to 8 quadratic</td></tr><tr><td>Through thickness in bending</td><td>≥ 2 quadratic or 4 linear</td></tr></tbody></table></div>
+<h2 id="routine-check">Routine check</h2>
+<ol>
+<li>Total reaction = total load.</li>
+<li>Deformed shape looks like what you expect.</li>
+<li>Units: with mm use N, MPa, tonne, s. With m use N, Pa, kg, s.</li>
+<li>Hand calculation within 10 to 20%.</li>
+<li>Two finer meshes.</li>
+</ol>
+<aside class="note warn"><b class="nt">Watch out</b><p>While making the example above, the edge load was put on the wrong nodes at first, because the second node in a <code>T3D3</code> line is the <strong>middle</strong> one. The total came to 5,000 N instead of 10,000 N, and the peak was a believable 145 MPa. Only the load check showed it.</p>
+</aside>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="fea/mesh-quality#7fc77"></div>
+<div class="q" data-q="fea/mesh-quality#29d8f"></div>
+<div class="q" data-q="fea/mesh-quality#2c436"></div>
+<div class="q" data-q="fea/mesh-quality#9c722"></div>
+<div class="q" data-q="fea/mesh-quality#bb8e1"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/fea/continuum.html"><span>Previous</span>Plane stress and solid elements</a><a class="next" href="../../learn/fea/modal-dynamics.html"><span>Next lesson</span>Vibration and dynamics</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#does-it-converge">Does it converge?</a></li><li><a href="#refine-where-it-matters">Refine where it matters</a></li><li><a href="#singularities">Singularities</a></li><li><a href="#averaged-and-unaveraged-stress">Averaged and unaveraged stress</a></li><li><a href="#element-quality">Element quality</a></li><li><a href="#routine-check">Routine check</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"fea/mesh-quality#7fc77","q":"The nominal stress is 80 MPa, the peak at a hole 248 MPa. What is \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmsub>\u003cmi>K\u003c/mi>\u003cmi>t\u003c/mi>\u003c/msub>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">K_t\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.8333em;vertical-align:-0.15em;\">\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.0715em;\">K\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t vlist-t2\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.2806em;\">\u003cspan style=\"top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mathnormal mtight\">t\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003cspan class=\"vlist-s\">​\u003c/span>\u003c/span>\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.15em;\">\u003cspan>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>?","e":"Stress concentration factor.","n":3.1,"tol":0.031,"u":""},{"id":"fea/mesh-quality#29d8f","q":"With units of mm, N and tonne, what do you enter for the density of aluminum, 2700 kg/m³?","e":"In t/mm³. Entering 2700 makes the structure \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmsup>\u003cmn>10\u003c/mn>\u003cmn>12\u003c/mn>\u003c/msup>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">10^{12}\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.8141em;\">\u003c/span>\u003cspan class=\"mord\">1\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord\">0\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.8141em;\">\u003cspan style=\"top:-3.063em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mtight\">\u003cspan class=\"mord mtight\">12\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span> times too heavy.","n":2.7e-9,"tol":2.7e-11,"u":""},{"id":"fea/mesh-quality#2c436","q":"In the Gmsh file, write the line that asks for second-order elements.","e":"On the command line, \u003ccode>-order 2\u003c/code>.","t":["Mesh.ElementOrder = 2;"]},{"id":"fea/mesh-quality#9c722","q":"Peak stress at a sharp notch: 210, 290, 400 MPa on meshes halved each time. What does this tell you?","e":"The ratio is constant, about 1.38, as for \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmsup>\u003cmi>r\u003c/mi>\u003cmrow>\u003cmo>−\u003c/mo>\u003cmn>0.46\u003c/mn>\u003c/mrow>\u003c/msup>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">r^{-0.46}\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.8141em;\">\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.0278em;\">r\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.8141em;\">\u003cspan style=\"top:-3.063em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mtight\">\u003cspan class=\"mord mtight\">−\u003c/span>\u003cspan class=\"mord mtight\">0.46\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>.","c":["It is a singularity, and the values mean nothing","The next mesh will converge","The material has yielded"],"a":[0]},{"id":"fea/mesh-quality#bb8e1","q":"A colleague shows a colorful von Mises plot with a maximum of 500 MPa in red at a bolt hole edge. Name four questions.","e":"","m":"Is the reaction equal to the load? How was the bolt modeled, and is the red spot at a fixed edge or point load, that is, a singularity? What happens on a finer mesh, and with unaveraged stress? Which units and material data, and is 500 MPa above yield so that linear analysis is not valid?","r":["Loads and reactions","Singularity from the support or load","Mesh study or unaveraged stress","Units, material, or yield"]}]</script>
+<script type="application/json" id="cdata">{}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+<script src="../../assets/js/plot.js"></script>
+<script src="../../assets/js/num.js"></script>
+<script src="../../assets/js/blocksim.js"></script>
+<script src="../../assets/js/shellsim.js"></script>
+<script src="../../assets/js/cases.js"></script>
+<script src="../../assets/js/labkit.js"></script>
+<script src="../../assets/js/labs/fea.js"></script>
+</body>
+</html>

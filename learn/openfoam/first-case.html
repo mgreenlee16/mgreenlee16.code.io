@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first case | Learn Code</title>
+<meta name="description" content="Install OpenFOAM, run the lid-driven cavity, read the log and compare with a published answer.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="openfoam/first-case">
+<p class="crumb"><a href="../../lessons.html#openfoam">OpenFOAM</a>, lesson 1 of 9</p>
+<h1>Your first case</h1>
+<p class="lead">Install OpenFOAM, run the lid-driven cavity, read the log and compare with a published answer.</p>
+<p class="meta">About 40 minutes, 5 questions<span id="lprog"></span></p>
+<h2 id="what-it-is">What it is</h2>
+<p>OpenFOAM is a free C++ library for finite-volume methods, with hundreds of ready solvers and tools. There is no main window. You describe a case in text files and run programs on it.</p>
+<p>Two versions are common, and their files differ a little:</p>
+<div class="tw"><table><thead><tr><th></th><th>openfoam.com (ESI)</th><th>openfoam.org (Foundation)</th></tr></thead><tbody><tr><td>Names</td><td>v2312, v2406, v2412</td><td>11, 12, 13</td></tr><tr><td>Solvers</td><td>one program each: <code>simpleFoam</code></td><td>modules: <code>foamRun -solver incompressibleFluid</code></td></tr></tbody></table></div>
+<aside class="note key"><b class="nt">Key idea</b><p>These lessons use <strong>v2412</strong>. Check which version a tutorial on the web was written for before you copy it.</p>
+</aside>
+<h2 id="install">Install</h2>
+<p>On Windows, first install WSL with Ubuntu (see <a href="../../learn/foundations/linux-shell.html">The Linux shell</a>). Then:</p>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>curl https://dl.openfoam.com/add-debian-repo.sh | <span class="hljs-built_in">sudo</span> bash
+<span class="hljs-built_in">sudo</span> apt install openfoam2412-default
+openfoam2412          <span class="hljs-comment"># opens a shell with OpenFOAM ready</span></code></pre></div>
+<p>Docker works too, on any system. Read a script before you pipe it to <code>sudo bash</code>.</p>
+<h2 id="run-the-cavity">Run the cavity</h2>
+<p>A square box with a moving lid, at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>e</mi><mo>=</mo><mi>U</mi><mi>L</mi><mi mathvariant="normal">/</mi><mi>ν</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">Re=UL/\nu=100</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">U</span><span class="mord mathnormal">L</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0637em;">ν</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">100</span></span></span></span>. Copy the tutorial, never edit the original:</p>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-built_in">mkdir</span> <span class="hljs-attr">-p</span> <span class="hljs-variable">$FOAM_RUN</span> &amp;&amp; <span class="hljs-built_in">cd</span> <span class="hljs-variable">$FOAM_RUN</span>
+<span class="hljs-built_in">cp</span> <span class="hljs-attr">-r</span> <span class="hljs-variable">$FOAM_TUTORIALS</span>/incompressible/icoFoam/cavity/cavity .
+<span class="hljs-built_in">cd</span> cavity
+blockMesh             <span class="hljs-comment"># make the mesh</span>
+checkMesh             <span class="hljs-comment"># test it</span>
+icoFoam | <span class="hljs-built_in">tee</span> log.icoFoam
+paraFoam              <span class="hljs-comment"># look at it, or: touch case.foam and open that in ParaView</span></code></pre></div>
+<div class="lab" data-lab="foam-builder" data-opts="{&quot;kind&quot;:&quot;cavity&quot;}"></div>
+<p>The builder writes the whole case. Its files were tested on v2412.</p>
+<h2 id="read-the-log">Read the log</h2>
+<p>This is the end of a real run with 40 by 40 cells:</p>
+<div class="code plain"><pre><code>Time = 20
+
+Courant Number mean: 0.183113 max: 0.738489
+smoothSolver:  Solving for Ux, Initial residual = 3.73525e-07, Final residual = 3.73525e-07, No Iterations 0
+DICPCG:  Solving for p, Initial residual = 1.06271e-06, Final residual = 9.23551e-07, No Iterations 1
+time step continuity errors : sum local = 1.49636e-09, global = 5.20719e-19, cumulative = -1.99897e-18
+ExecutionTime = 1.06 s  ClockTime = 1 s</code></pre></div>
+<ul>
+<li><strong>Courant number</strong>: keep <code>max</code> below 1 for <code>icoFoam</code>.</li>
+<li><strong>Initial residual</strong>: how far the last solution is from solving the new equations. This one shows convergence in time.</li>
+<li><strong>Final residual</strong>: what the linear solver reached. <code>No Iterations 0</code> means nothing was left to do: steady state.</li>
+<li><strong>Continuity errors</strong>: <code>sum local</code> should be tiny.</li>
+</ul>
+<h2 id="is-it-right">Is it right?</h2>
+<p>Lowest <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi></mrow><annotation encoding="application/x-tex">u</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span> on the vertical center line: this run gives <strong>−0.2096</strong>. Ghia, Ghia and Shin (1982) have −0.2109. The error is 0.6% on a coarse mesh.</p>
+<h2 id="when-it-fails">When it fails</h2>
+<div class="tw"><table><thead><tr><th>Message</th><th>Meaning</th></tr></thead><tbody><tr><td><code>cannot find file ... points</code></td><td>no mesh yet: run <code>blockMesh</code></td></tr><tr><td><code>keyword div(phi,U) is undefined</code></td><td>add that line to <code>fvSchemes</code></td></tr><tr><td><code>patch ... not found</code></td><td>names in <code>0/</code> and in the mesh differ</td></tr><tr><td><code>Floating point exception</code></td><td>the run blew up: smaller step, look at the Courant number</td></tr><tr><td><code>Unexpected &#39;}&#39; while reading</code></td><td>a missing <code>;</code> or space near the line it names</td></tr></tbody></table></div>
+<aside class="note tip"><b class="nt">Tip</b><p>Read the <strong>first</strong> error, not the last line. Type a wrong word on purpose, such as <code>banana</code>, for a scheme or solver: OpenFOAM answers with the list of valid entries.</p>
+</aside>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="openfoam/first-case#c050f"></div>
+<div class="q" data-q="openfoam/first-case#03766"></div>
+<div class="q" data-q="openfoam/first-case#09ca5"></div>
+<div class="q" data-q="openfoam/first-case#19695"></div>
+<div class="q" data-q="openfoam/first-case#8f82a"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/cfd/verification.html"><span>Previous</span>Verification, validation and uncertainty</a><a class="next" href="../../learn/openfoam/case-anatomy.html"><span>Next lesson</span>Anatomy of a case</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#what-it-is">What it is</a></li><li><a href="#install">Install</a></li><li><a href="#run-the-cavity">Run the cavity</a></li><li><a href="#read-the-log">Read the log</a></li><li><a href="#is-it-right">Is it right?</a></li><li><a href="#when-it-fails">When it fails</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"openfoam/first-case#c050f","q":"Write the command that builds the mesh from \u003ccode>system/blockMeshDict\u003c/code>.","e":"Run it from the case folder.","t":["blockMesh"],"sh":1},{"id":"openfoam/first-case#03766","q":"Write the command that runs \u003ccode>icoFoam\u003c/code>, shows the output and also saves it to \u003ccode>log.icoFoam\u003c/code>.","e":"To send it only to the file, use \u003ccode>icoFoam &gt; log.icoFoam\u003c/code>.","t":["icoFoam | tee log.icoFoam","icoFoam 2>&1 | tee log.icoFoam"],"sh":1},{"id":"openfoam/first-case#09ca5","q":"The lid moves at 1 m/s, the box is 0.1 m wide and \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmi>ν\u003c/mi>\u003cmo>=\u003c/mo>\u003cmn>0.01\u003c/mn>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">\\nu=0.01\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.4306em;\">\u003c/span>\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.0637em;\">ν\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003cspan class=\"mrel\">=\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">0.01\u003c/span>\u003c/span>\u003c/span>\u003c/span> m²/s. What is \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmi>R\u003c/mi>\u003cmi>e\u003c/mi>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">Re\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6833em;\">\u003c/span>\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.0077em;\">R\u003c/span>\u003cspan class=\"mord mathnormal\">e\u003c/span>\u003c/span>\u003c/span>\u003c/span>?","e":"That is the original tutorial. The 40 by 40 run above uses a 1 m box, so 100.","n":10,"tol":0.1,"u":""},{"id":"openfoam/first-case#19695","q":"With \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmi mathvariant=\"normal\">Δ\u003c/mi>\u003cmi>x\u003c/mi>\u003cmo>=\u003c/mo>\u003cmn>0.025\u003c/mn>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">\\Delta x=0.025\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6833em;\">\u003c/span>\u003cspan class=\"mord\">Δ\u003c/span>\u003cspan class=\"mord mathnormal\">x\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003cspan class=\"mrel\">=\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">0.025\u003c/span>\u003c/span>\u003c/span>\u003c/span> m and \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmi>U\u003c/mi>\u003cmo>=\u003c/mo>\u003cmn>1\u003c/mn>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">U=1\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6833em;\">\u003c/span>\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.109em;\">U\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003cspan class=\"mrel\">=\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">1\u003c/span>\u003c/span>\u003c/span>\u003c/span> m/s, what is the largest \u003ccode>deltaT\u003c/code> for a Courant number of 1?","e":"\u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmi mathvariant=\"normal\">Δ\u003c/mi>\u003cmi>t\u003c/mi>\u003cmo>=\u003c/mo>\u003cmi>C\u003c/mi>\u003cmi>o\u003c/mi>\u003cmtext> \u003c/mtext>\u003cmi mathvariant=\"normal\">Δ\u003c/mi>\u003cmi>x\u003c/mi>\u003cmi mathvariant=\"normal\">/\u003c/mi>\u003cmi>U\u003c/mi>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">\\Delta t=Co\\,\\Delta x/U\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6833em;\">\u003c/span>\u003cspan class=\"mord\">Δ\u003c/span>\u003cspan class=\"mord mathnormal\">t\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003cspan class=\"mrel\">=\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:1em;vertical-align:-0.25em;\">\u003c/span>\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.0715em;\">C\u003c/span>\u003cspan class=\"mord mathnormal\">o\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.1667em;\">\u003c/span>\u003cspan class=\"mord\">Δ\u003c/span>\u003cspan class=\"mord mathnormal\">x\u003c/span>\u003cspan class=\"mord\">/\u003c/span>\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.109em;\">U\u003c/span>\u003c/span>\u003c/span>\u003c/span>.","n":0.025,"tol":0.00025,"u":""},{"id":"openfoam/first-case#8f82a","q":"The log says \u003ccode>Initial residual = 0.4, Final residual = 1e-7\u003c/code> at every step. Is the run converged to a steady state?","e":"","m":"No. The final residual only says the linear system of this step was solved well. The large initial residual says the solution still changes a lot from step to step. For steady state the initial residuals must fall.","r":["Final residual concerns the linear solver","Initial residuals must fall for a steady state"]}]</script>
+<script type="application/json" id="cdata">{}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+<script src="../../assets/js/plot.js"></script>
+<script src="../../assets/js/num.js"></script>
+<script src="../../assets/js/blocksim.js"></script>
+<script src="../../assets/js/shellsim.js"></script>
+<script src="../../assets/js/cases.js"></script>
+<script src="../../assets/js/labkit.js"></script>
+<script src="../../assets/js/labs/builders.js"></script>
+</body>
+</html>

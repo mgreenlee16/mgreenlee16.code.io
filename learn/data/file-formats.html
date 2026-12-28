@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scientific files and data management | Learn Code</title>
+<meta name="description" content="CSV, HDF5, NetCDF, CGNS, MATLAB files and Parquet, metadata, and folders that make sense in a year.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="data/file-formats">
+<p class="crumb"><a href="../../lessons.html#data">Data, testing and machine learning</a>, lesson 6 of 6</p>
+<h1>Scientific files and data management</h1>
+<p class="lead">CSV, HDF5, NetCDF, CGNS, MATLAB files and Parquet, metadata, and folders that make sense in a year.</p>
+<p class="meta">About 30 minutes, 5 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="choose">Choose</h2>
+<div class="tw"><table><thead><tr><th>Format</th><th>Good</th><th>Bad</th></tr></thead><tbody><tr><td>CSV</td><td>readable by all</td><td>slow, large, loses digits</td></tr><tr><td>NumPy <code>.npy</code>, <code>.npz</code></td><td>fast, simple</td><td>Python only</td></tr><tr><td><strong>HDF5</strong> <code>.h5</code></td><td>big arrays, compression, attributes, any language</td><td>needs a library</td></tr><tr><td>NetCDF <code>.nc</code></td><td>HDF5 with named dimensions</td><td></td></tr><tr><td>CGNS</td><td>CFD standard, on HDF5</td><td>complicated</td></tr><tr><td>VTK</td><td>visualization</td><td></td></tr><tr><td>MATLAB <code>.mat</code></td><td>v7.3 is HDF5</td><td>older versions are not</td></tr><tr><td>Parquet</td><td>big tables</td><td>not for n-D arrays</td></tr><tr><td><code>.tdms</code>, <code>.wdf</code></td><td>LabVIEW, scopes</td><td>need <code>nptdms</code> or vendor tools</td></tr></tbody></table></div>
+<h2 id="hdf5">HDF5</h2>
+<p>A file with folders (<strong>groups</strong>), arrays (<strong>datasets</strong>) and notes (<strong>attributes</strong>).</p>
+<div class="code"><div class="cb"><span>h5_demo.py</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">import</span> h5py
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+rng = np.<span class="hljs-property">random</span>.<span class="hljs-title function_ invoke__">default_rng</span>(<span class="hljs-number">0</span>)
+<span class="hljs-keyword">with</span> h5py.<span class="hljs-title function_ invoke__">File</span>(<span class="hljs-string">&quot;run012.h5&quot;</span>, <span class="hljs-string">&quot;w&quot;</span>) <span class="hljs-keyword">as</span> f:
+    f.<span class="hljs-property">attr</span>s[<span class="hljs-string">&quot;tunnel&quot;</span>] = <span class="hljs-string">&quot;example&quot;</span>; f.<span class="hljs-property">attr</span>s[<span class="hljs-string">&quot;p0_Pa&quot;</span>] = <span class="hljs-number">1.0e6</span>; f.<span class="hljs-property">attr</span>s[<span class="hljs-string">&quot;T0_K&quot;</span>] = <span class="hljs-number">430.0</span>
+    g = f.<span class="hljs-title function_ invoke__">create_group</span>(<span class="hljs-string">&quot;sensors/PCB03&quot;</span>)
+    d = g.<span class="hljs-title function_ invoke__">create_dataset</span>(<span class="hljs-string">&quot;pressure&quot;</span>, data=rng.<span class="hljs-title function_ invoke__">normal</span>(size=<span class="hljs-number">1_000_000</span>).<span class="hljs-title function_ invoke__">astype</span>(<span class="hljs-string">&quot;f4&quot;</span>), chunks=<span class="hljs-literal">True</span>, compression=<span class="hljs-string">&quot;gzip&quot;</span>)
+    d.<span class="hljs-property">attr</span>s[<span class="hljs-string">&quot;units&quot;</span>] = <span class="hljs-string">&quot;Pa&quot;</span>; d.<span class="hljs-property">attr</span>s[<span class="hljs-string">&quot;fs_Hz&quot;</span>] = <span class="hljs-number">5.0e6</span>; d.<span class="hljs-property">attr</span>s[<span class="hljs-string">&quot;x_m&quot;</span>] = <span class="hljs-number">0.310</span>
+<span class="hljs-keyword">with</span> h5py.<span class="hljs-title function_ invoke__">File</span>(<span class="hljs-string">&quot;run012.h5&quot;</span>, <span class="hljs-string">&quot;r&quot;</span>) <span class="hljs-keyword">as</span> f:
+    d = f[<span class="hljs-string">&quot;sensors/PCB03/pressure&quot;</span>]
+    part = d[<span class="hljs-number">1000</span>:<span class="hljs-number">1005</span>]                          <span class="hljs-comment"># reads only this piece from disk</span>
+    <span class="hljs-built_in">print</span>(d.<span class="hljs-property">shape</span>, d.<span class="hljs-property">dtype</span>, d.<span class="hljs-property">attr</span>s[<span class="hljs-string">&quot;units&quot;</span>], d.<span class="hljs-property">attr</span>s[<span class="hljs-string">&quot;x_m&quot;</span>], part.<span class="hljs-property">shape</span>)
+    f.<span class="hljs-title function_ invoke__">visit</span>(<span class="hljs-built_in">print</span>)</code></pre><div class="out"><pre>(1000000,) float32 Pa 0.31 (5,)
+sensors
+sensors/PCB03
+sensors/PCB03/pressure</pre></div></div>
+<div class="code"><div class="cb"><span>read_h5.m</span><button class="cp" type="button">Copy</button></div><pre><code>p  = h5read(<span class="hljs-string">&#x27;run012.h5&#x27;</span>, <span class="hljs-string">&#x27;/sensors/PCB03/pressure&#x27;</span>, <span class="hljs-number">1001</span>, <span class="hljs-number">5</span>);   <span class="hljs-comment">% start, count: from 1</span>
+fs = h5readatt(<span class="hljs-string">&#x27;run012.h5&#x27;</span>, <span class="hljs-string">&#x27;/sensors/PCB03/pressure&#x27;</span>, <span class="hljs-string">&#x27;fs_Hz&#x27;</span>);
+h5disp(<span class="hljs-string">&#x27;run012.h5&#x27;</span>)</code></pre></div>
+<aside class="note warn"><b class="nt">Watch out</b><p>MATLAB and Fortran store columns first, C and Python rows first. A 2-D dataset written in Python appears <strong>transposed</strong> in MATLAB.</p>
+</aside>
+<p>MATLAB files: <code>scipy.io.loadmat(&quot;a.mat&quot;)</code> up to v7, <code>h5py</code> for v7.3 (<code>save(&#39;a.mat&#39;, &#39;-v7.3&#39;)</code>).</p>
+<p>Binary from C or Fortran:</p>
+<div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np, io, struct
+<span class="hljs-comment"># a Fortran unformatted record: 4-byte length, data, 4-byte length</span>
+data = np.<span class="hljs-title function_ invoke__">arange</span>(<span class="hljs-number">6</span>, dtype=<span class="hljs-string">&quot;&lt;f8&quot;</span>)
+rec = struct.<span class="hljs-title function_ invoke__">pack</span>(<span class="hljs-string">&quot;&lt;i&quot;</span>, data.<span class="hljs-property">nbytes</span>) + data.<span class="hljs-title function_ invoke__">tobytes</span>() + struct.<span class="hljs-title function_ invoke__">pack</span>(<span class="hljs-string">&quot;&lt;i&quot;</span>, data.<span class="hljs-property">nbytes</span>)
+f = io.<span class="hljs-title function_ invoke__">BytesIO</span>(rec)
+n, = struct.<span class="hljs-title function_ invoke__">unpack</span>(<span class="hljs-string">&quot;&lt;i&quot;</span>, f.<span class="hljs-title function_ invoke__">read</span>(<span class="hljs-number">4</span>))
+a = np.<span class="hljs-title function_ invoke__">frombuffer</span>(f.<span class="hljs-title function_ invoke__">read</span>(n), <span class="hljs-string">&quot;&lt;f8&quot;</span>)
+<span class="hljs-keyword">assert</span> struct.<span class="hljs-title function_ invoke__">unpack</span>(<span class="hljs-string">&quot;&lt;i&quot;</span>, f.<span class="hljs-title function_ invoke__">read</span>(<span class="hljs-number">4</span>))[<span class="hljs-number">0</span>] == n
+<span class="hljs-built_in">print</span>(a, <span class="hljs-string">&quot; as (i, j) in Fortran order:\n&quot;</span>, a.<span class="hljs-title function_ invoke__">reshape</span>(<span class="hljs-number">3</span>, <span class="hljs-number">2</span>, order=<span class="hljs-string">&quot;F&quot;</span>))</code></pre><div class="out"><pre>[0. 1. 2. 3. 4. 5.]  as (i, j) in Fortran order:
+ [[0. 3.]
+ [1. 4.]
+ [2. 5.]]</pre></div></div>
+<p><code>scipy.io.FortranFile</code> does this for you. Many legacy files are <strong>big-endian</strong>: <code>&quot;&gt;f8&quot;</code>.</p>
+<h2 id="order-in-your-folders">Order in your folders</h2>
+<div class="code plain"><pre><code>2027_cone_tunnel/
+  README.md            who, what, when, how to run
+  raw/                 never edited. read-only
+    run012.h5
+  processed/           made by scripts, can be deleted
+  scripts/  01_convert.py  02_spectra.py
+  figs/
+  run_log.csv          run, date, p0, T0, model, wall temperature, notes</code></pre></div>
+<ul>
+<li>Names sort and explain: <code>2027-03-14_run012_M6_7deg.h5</code>. No spaces.</li>
+<li>Dates as <code>YYYY-MM-DD</code>.</li>
+<li>Raw data are <strong>read-only</strong> (<code>chmod a-w</code>), with checksums (<code>sha256sum</code>).</li>
+<li><strong>3-2-1 backup</strong>: three copies, two media, one elsewhere.</li>
+<li>Big files do not belong in Git. Use a server, Globus, Zenodo, or Git LFS.</li>
+<li>Ask who owns the data and whether it may leave the lab&#39;s machines.</li>
+</ul>
+<div class="chal" data-c="data/file-formats!parse-a-run-log" data-lang="python"><h3 id="parse-a-run-log">Exercise: Parse a run log</h3><p>Write <code>runs_with(text, key, value)</code>: from CSV text with a header, a list of <code>run</code> numbers (int) where the float in column <code>key</code> equals <code>value</code> within 1%.</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-keyword">import</span> csv, io
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">runs_with</span>(<span class="hljs-params">text, key, value</span>):
+    <span class="hljs-keyword">return</span> [<span class="hljs-built_in">int</span>(r[<span class="hljs-string">&quot;run&quot;</span>]) <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> csv.<span class="hljs-title function_ invoke__">DictReader</span>(io.<span class="hljs-title function_ invoke__">StringIO</span>(text))
+            <span class="hljs-keyword">if</span> <span class="hljs-built_in">abs</span>(<span class="hljs-built_in">float</span>(r[key]) - value) &lt;= <span class="hljs-number">0.01</span>*<span class="hljs-built_in">abs</span>(value)]</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="data/file-formats#c243b"></div>
+<div class="q" data-q="data/file-formats#bcead"></div>
+<div class="q" data-q="data/file-formats#86622"></div>
+<div class="q" data-q="data/file-formats#cb616"></div>
+<div class="q" data-q="data/file-formats#5b851"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/data/physics-ml.html"><span>Previous</span>Physics and machine learning</a><a class="next" href="../../learn/practice/latex.html"><span>Next lesson</span>LaTeX and technical writing</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#choose">Choose</a></li><li><a href="#hdf5">HDF5</a></li><li><a href="#order-in-your-folders">Order in your folders</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"data/file-formats#c243b","q":"With h5py, open \u003ccode>a.h5\u003c/code> for reading as \u003ccode>f\u003c/code> in a \u003ccode>with\u003c/code> statement. Write the line.","e":"Mode \u003ccode>&quot;w&quot;\u003c/code> deletes an existing file. \u003ccode>&quot;a&quot;\u003c/code> adds to it.","t":["with h5py.File(\"a.h5\", \"r\") as f:","with h5py.File('a.h5', 'r') as f:","with h5py.File(\"a.h5\") as f:"]},{"id":"data/file-formats#bcead","q":"With h5py, read the full dataset \u003ccode>/mean/U\u003c/code> from \u003ccode>f\u003c/code> into a NumPy array \u003ccode>U\u003c/code>.","e":"Without \u003ccode>[:]\u003c/code> you only get a handle to the file.","t":["U = f[\"mean/U\"][:]","U = f[\"/mean/U\"][:]","U = f[\"mean/U\"][()]","U = f[\"/mean/U\"][()]","U = f['mean/U'][:]"]},{"id":"data/file-formats#86622","q":"5 MHz, 4 channels, 3 s, 16-bit samples. How many megabytes (\u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmsup>\u003cmn>10\u003c/mn>\u003cmn>6\u003c/mn>\u003c/msup>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">10^6\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.8141em;\">\u003c/span>\u003cspan class=\"mord\">1\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord\">0\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.8141em;\">\u003cspan style=\"top:-3.063em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mtight\">6\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span> bytes)?","e":"\u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmn>5\u003c/mn>\u003cmo>⋅\u003c/mo>\u003cmsup>\u003cmn>10\u003c/mn>\u003cmn>6\u003c/mn>\u003c/msup>\u003cmo>⋅\u003c/mo>\u003cmn>4\u003c/mn>\u003cmo>⋅\u003c/mo>\u003cmn>3\u003c/mn>\u003cmo>⋅\u003c/mo>\u003cmn>2\u003c/mn>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">5\\cdot10^6\\cdot4\\cdot3\\cdot2\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">5\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">⋅\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.8141em;\">\u003c/span>\u003cspan class=\"mord\">1\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord\">0\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.8141em;\">\u003cspan style=\"top:-3.063em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mtight\">6\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">⋅\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">4\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">⋅\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">3\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">⋅\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">2\u003c/span>\u003c/span>\u003c/span>\u003c/span>.","n":120,"tol":0,"u":"MB"},{"id":"data/file-formats#cb616","q":"In the shell, compute the SHA-256 checksum of \u003ccode>run012.h5\u003c/code>.","e":"Store it with the data to detect damage.","t":["sha256sum run012.h5","shasum -a 256 run012.h5"],"sh":1},{"id":"data/file-formats#5b851","q":"Why keep raw data read-only and make processed data by script?","e":"","m":"Mistakes in processing can always be repaired from untouched raw data. A script documents each step, so results can be reproduced, checked by others and repeated with other parameters. Manual edits in a spreadsheet leave no trace.","r":["Raw data can always be reprocessed","Scripts document and reproduce"]}]</script>
+<script type="application/json" id="cdata">{"data/file-formats!parse-a-run-log":{"lang":"python","start":"def runs_with(text, key, value):\n    ...","test":"log = \"run,p0_kPa,T0_K,notes\\n12,1000,430,ok\\n13,1005,431,ok\\n14,700,428,\\\"valve late, repeat\\\"\\n\"\nassert runs_with(log, \"p0_kPa\", 1000) == [12, 13]\nassert runs_with(log, \"p0_kPa\", 700) == [14]\nprint(\"log works\")","expect":"log works"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

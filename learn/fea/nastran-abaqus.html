@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nastran and Abaqus | Learn Code</title>
+<meta name="description" content="Read and write the two input formats the aerospace industry runs on.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="fea/nastran-abaqus">
+<p class="crumb"><a href="../../lessons.html#fea">Finite element analysis</a>, lesson 12 of 13</p>
+<h1>Nastran and Abaqus</h1>
+<p class="lead">Read and write the two input formats the aerospace industry runs on.</p>
+<p class="meta">About 35 minutes, 6 questions<span id="lprog"></span></p>
+<aside class="note warn"><b class="nt">Watch out</b><p>Nastran and Abaqus were not run for this lesson. Free ways to practice: pyNastran reads and writes decks, MYSTRAN is an open Nastran-like solver, CalculiX runs most Abaqus-style decks, and Abaqus Student Edition is free with a node limit.</p>
+</aside>
+<h2 id="nastran">Nastran</h2>
+<p>Born at NASA in the 1960s, still the standard for airframes. A deck has three parts:</p>
+<div class="code"><div class="cb"><span>beam.bdf</span><button class="cp" type="button">Copy</button></div><pre><code>SOL 101
+CEND
+TITLE = CANTILEVER
+SUBCASE 1
+  SPC = 1
+  LOAD = 2
+  DISPLACEMENT = ALL
+  SPCFORCES = ALL
+  STRESS = ALL
+BEGIN BULK
+GRID,1,,0.0,0.0,0.0
+GRID,2,,0.5,0.0,0.0
+GRID,3,,1.0,0.0,0.0
+CBAR,1,10,1,2,0.0,0.0,1.0
+CBAR,2,10,2,3,0.0,0.0,1.0
+PBAR,10,20,5.0-3,1.0417-6,4.1667-6,2.86-6
+MAT1,20,7.0+10,,0.33,2700.0
+SPC1,1,123456,1
+FORCE,2,3,,1000.0,0.0,0.0,-1.0
+ENDDATA</code></pre></div>
+<ul>
+<li><strong>Fields</strong>: 10 columns of 8 characters, or separated by commas. <code>7.0+10</code> means <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7.0</mn><mo>×</mo><msup><mn>10</mn><mn>10</mn></msup></mrow><annotation encoding="application/x-tex">7.0\times10^{10}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">7.0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span></span></span></span></span></span></span></span>. Real numbers <strong>need</strong> a decimal point.</li>
+<li>Directions 1–6: three translations, three rotations.</li>
+<li><code>GRID, id, , x, y, z</code>. <code>CBAR, id, property, node A, node B, orientation</code>.</li>
+</ul>
+<div class="tw"><table><thead><tr><th>SOL</th><th>Analysis</th></tr></thead><tbody><tr><td>101</td><td>linear static</td></tr><tr><td>103</td><td>modes</td></tr><tr><td>105</td><td>buckling</td></tr><tr><td>111, 112</td><td>modal frequency, modal transient response</td></tr><tr><td>144</td><td>static aeroelasticity</td></tr><tr><td>145</td><td>flutter</td></tr><tr><td>200</td><td>optimization</td></tr><tr><td>400</td><td>nonlinear</td></tr></tbody></table></div>
+<p>Elements: <code>CROD</code>, <code>CBAR</code>, <code>CBEAM</code>, <code>CQUAD4</code>, <code>CTRIA3</code>, <code>CHEXA</code>, <code>CTETRA</code>, <code>RBE2</code> (rigid), <code>RBE3</code> (spreads load).</p>
+<p>Results: <code>.f06</code> is text. Search for <code>FATAL</code> first. <code>.op2</code> is binary for pre- and post-processors: Femap, Patran, HyperMesh.</p>
+<p>Python reads both:</p>
+<div class="code runs" data-lang="python"><div class="cb"><span>small_field.py</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">def</span> <span class="hljs-title function_">nas_float</span>(<span class="hljs-params">s</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Nastran numbers such as 7.0+10 or 1.0417-6.&quot;&quot;&quot;</span>
+    s = s.<span class="hljs-title function_ invoke__">strip</span>()
+    <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-built_in">len</span>(s)):
+        <span class="hljs-keyword">if</span> s[i] <span class="hljs-keyword">in</span> <span class="hljs-string">&quot;+-&quot;</span> <span class="hljs-keyword">and</span> s[i-<span class="hljs-number">1</span>] <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> <span class="hljs-string">&quot;eEdD&quot;</span>:
+            <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(s[:i] + <span class="hljs-string">&quot;e&quot;</span> + s[i:])
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">float</span>(s.<span class="hljs-title function_ invoke__">replace</span>(<span class="hljs-string">&quot;D&quot;</span>, <span class="hljs-string">&quot;e&quot;</span>).<span class="hljs-title function_ invoke__">replace</span>(<span class="hljs-string">&quot;d&quot;</span>, <span class="hljs-string">&quot;e&quot;</span>))
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">fields</span>(<span class="hljs-params">line</span>):
+    <span class="hljs-keyword">return</span> [f.<span class="hljs-title function_ invoke__">strip</span>() <span class="hljs-keyword">for</span> f <span class="hljs-keyword">in</span> line.<span class="hljs-title function_ invoke__">split</span>(<span class="hljs-string">&quot;,&quot;</span>)] <span class="hljs-keyword">if</span> <span class="hljs-string">&quot;,&quot;</span> <span class="hljs-keyword">in</span> line <span class="hljs-keyword">else</span> [line[i:i+<span class="hljs-number">8</span>].<span class="hljs-title function_ invoke__">strip</span>() <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">0</span>, <span class="hljs-number">72</span>, <span class="hljs-number">8</span>)]
+card = <span class="hljs-string">&quot;PBAR    10      20      5.0-3   1.0417-64.1667-62.86-6  &quot;</span>
+<span class="hljs-built_in">print</span>([nas_float(f) <span class="hljs-keyword">if</span> <span class="hljs-string">&quot;.&quot;</span> <span class="hljs-keyword">in</span> f <span class="hljs-keyword">else</span> f <span class="hljs-keyword">for</span> f <span class="hljs-keyword">in</span> fields(card) <span class="hljs-keyword">if</span> f])</code></pre><div class="out"><pre>['PBAR', '10', '20', 0.005, 1.0417e-06, 4.1667e-06, 2.86e-06]</pre></div></div>
+<p>In practice use <strong>pyNastran</strong>: <code>from pyNastran.bdf.bdf import read_bdf</code>.</p>
+<h2 id="abaqus">Abaqus</h2>
+<p>Strong in nonlinear problems: contact, plasticity, composites, fracture. <code>Abaqus/Standard</code> is implicit, <code>Abaqus/Explicit</code> for impact. The <code>.inp</code> format is that of the <a href="../../learn/fea/calculix.html">CalculiX lesson</a>.</p>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>abaqus job=beam cpus=8 interactive</code></pre></div>
+<p>The interface (CAE) is scripted in Python:</p>
+<div class="code"><div class="cb"><span>read_odb.py</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-comment"># run with: abaqus python read_odb.py</span>
+<span class="hljs-keyword">from</span> odbAccess <span class="hljs-keyword">import</span> openOdb
+odb = openOdb(<span class="hljs-string">&quot;beam.odb&quot;</span>, readOnly=<span class="hljs-literal">True</span>)
+frame = odb.<span class="hljs-property">step</span>s[<span class="hljs-string">&quot;Step-1&quot;</span>].<span class="hljs-property">frame</span>s[-<span class="hljs-number">1</span>]
+S = frame.<span class="hljs-property">fieldOutput</span>s[<span class="hljs-string">&quot;S&quot;</span>]
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">max</span>(v.<span class="hljs-property">mises</span> <span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> S.<span class="hljs-property">values</span>))
+odb.<span class="hljs-title function_ invoke__">close</span>()</code></pre></div>
+<p><code>abaqus.rpy</code> records everything you click as Python: a good way to learn.</p>
+<p><strong>User subroutines</strong> are Fortran: <code>UMAT</code> (material), <code>DLOAD</code> (load), <code>UEL</code> (element). See <a href="../../learn/languages/fortran-basics.html">Fortran</a>.</p>
+<p>Other names: LS-DYNA (crash), OptiStruct (topology), Code_Aster (open, from EDF), Elmer (open, multiphysics), Z88, OpenRadioss (open, crash).</p>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="fea/nastran-abaqus#82a87"></div>
+<div class="q" data-q="fea/nastran-abaqus#3a00a"></div>
+<div class="q" data-q="fea/nastran-abaqus#149e4"></div>
+<div class="q" data-q="fea/nastran-abaqus#fefe2"></div>
+<div class="q" data-q="fea/nastran-abaqus#1291f"></div>
+<div class="q" data-q="fea/nastran-abaqus#f9189"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/fea/ansys-mechanical.html"><span>Previous</span>Ansys Mechanical and APDL</a><a class="next" href="../../learn/fea/aeroelasticity.html"><span>Next lesson</span>Aeroelasticity</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#nastran">Nastran</a></li><li><a href="#abaqus">Abaqus</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"fea/nastran-abaqus#82a87","q":"Which Nastran solution number computes natural frequencies?","e":"Add \u003ccode>METHOD\u003c/code> in case control and an \u003ccode>EIGRL\u003c/code> card.","n":103,"tol":0,"u":""},{"id":"fea/nastran-abaqus#3a00a","q":"Write 2.05 × 10¹¹ in short Nastran form.","e":"The decimal point is required.","t":["2.05+11"]},{"id":"fea/nastran-abaqus#149e4","q":"Write, with commas, a GRID card for node 7 at (0.1, 0.0, 2.5).","e":"The empty field is the coordinate system.","t":["GRID,7,,0.1,0.0,2.5","GRID,7,,.1,0.,2.5","GRID,7,,0.1,0.,2.5"]},{"id":"fea/nastran-abaqus#fefe2","q":"What word do you search for first in an \u003ccode>.f06\u003c/code> file?","e":"Then check \u003ccode>EPSILON\u003c/code>, \u003ccode>MAXRATIO\u003c/code> and the reaction resultants.","t":["FATAL","USER FATAL MESSAGE"]},{"id":"fea/nastran-abaqus#1291f","q":"In the deck above, what does \u003ccode>SPC1,1,123456,1\u003c/code> do?","e":"","m":"It creates constraint set 1 that fixes all six degrees of freedom, three translations and three rotations, at grid point 1. Case control activates it with \u003ccode>SPC = 1\u003c/code>.","r":["Fixes six degrees of freedom at node 1","Belongs to set 1, chosen in case control"]},{"id":"fea/nastran-abaqus#f9189","q":"What is the difference between \u003ccode>RBE2\u003c/code> and \u003ccode>RBE3\u003c/code>?","e":"","m":"\u003ccode>RBE2\u003c/code> is rigid: dependent nodes follow the independent node, which adds stiffness. \u003ccode>RBE3\u003c/code> spreads a force or mass over many nodes as a weighted average and adds no stiffness: the reference node follows the average motion.","r":["\u003ccode>RBE2\u003c/code> rigid, adds stiffness","\u003ccode>RBE3\u003c/code> distributes load or averages motion without stiffness"]}]</script>
+<script type="application/json" id="cdata">{}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

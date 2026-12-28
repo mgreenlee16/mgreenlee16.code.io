@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first SU2 case | Learn Code</title>
+<meta name="description" content="Install SU2, make a NACA 0012 mesh with 20 lines of Python, and run a transonic airfoil.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="su2/first-case">
+<p class="crumb"><a href="../../lessons.html#su2">SU2</a>, lesson 1 of 5</p>
+<h1>Your first SU2 case</h1>
+<p class="lead">Install SU2, make a NACA 0012 mesh with 20 lines of Python, and run a transonic airfoil.</p>
+<p class="meta">About 45 minutes, 6 questions<span id="lprog"></span></p>
+<h2 id="what-it-is">What it is</h2>
+<p>SU2 is a free, open-source C++ code from Stanford and a wide community, made for aerodynamic analysis and <strong>design</strong>. One config file, one mesh file, one program:</p>
+<div class="tw"><table><thead><tr><th>Program</th><th>Does</th></tr></thead><tbody><tr><td><code>SU2_CFD</code></td><td>the solver, also adjoints</td></tr><tr><td><code>SU2_DEF</code></td><td>moves the mesh</td></tr><tr><td><code>SU2_DOT</code></td><td>turns surface sensitivities into gradients</td></tr><tr><td><code>SU2_SOL</code></td><td>writes output files from a restart</td></tr><tr><td><code>shape_optimization.py</code></td><td>runs all of them in a loop</td></tr></tbody></table></div>
+<h2 id="install">Install</h2>
+<p>Download the binaries for your system from the project&#39;s GitHub releases page, unpack them, and add the folder to your path:</p>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>unzip SU2-v8.3.0-linux64.zip <span class="hljs-attr">-d</span> ~/su2
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;export SU2_RUN=~/su2/bin&#x27;</span> &gt;&gt; ~/.bashrc
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;export PATH=$SU2_RUN:$PATH&#x27;</span> &gt;&gt; ~/.bashrc
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;export PYTHONPATH=$SU2_RUN:$PYTHONPATH&#x27;</span> &gt;&gt; ~/.bashrc
+SU2_CFD <span class="hljs-attr">--help</span></code></pre></div>
+<p>Building from source uses Meson: <code>./meson.py build -Denable-autodiff=true --prefix=$HOME/su2</code> and <code>./ninja -C build install</code>.</p>
+<h2 id="a-mesh-from-python">A mesh from Python</h2>
+<p>The <code>.su2</code> format is plain text: elements, points, markers. This makes an O-mesh with 200 by 60 points:</p>
+<div class="code runs" data-lang="python"><div class="cb"><span>mesh.py</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+ni, nj, R = <span class="hljs-number">200</span>, <span class="hljs-number">60</span>, <span class="hljs-number">30.0</span>                          <span class="hljs-comment"># around, outward, farfield radius</span>
+t = <span class="hljs-number">2</span>*np.<span class="hljs-property">pi</span>*np.<span class="hljs-title function_ invoke__">arange</span>(ni)/ni
+xc = <span class="hljs-number">0.5</span>*(<span class="hljs-number">1</span> + np.<span class="hljs-title function_ invoke__">cos</span>(t))
+yt = <span class="hljs-number">0.6</span>*(<span class="hljs-number">0.2969</span>*np.<span class="hljs-title function_ invoke__">sqrt</span>(xc) - <span class="hljs-number">0.1260</span>*xc - <span class="hljs-number">0.3516</span>*xc**<span class="hljs-number">2</span> + <span class="hljs-number">0.2843</span>*xc**<span class="hljs-number">3</span> - <span class="hljs-number">0.1036</span>*xc**<span class="hljs-number">4</span>)
+yc = np.<span class="hljs-title function_ invoke__">where</span>(t &lt;= np.<span class="hljs-property">pi</span>, yt, -yt)
+s = np.<span class="hljs-title function_ invoke__">linspace</span>(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, nj)[:, <span class="hljs-literal">None</span>]
+s = (np.<span class="hljs-title function_ invoke__">exp</span>(<span class="hljs-number">7.5</span>*s) - <span class="hljs-number">1</span>)/(np.<span class="hljs-title function_ invoke__">exp</span>(<span class="hljs-number">7.5</span>) - <span class="hljs-number">1</span>)          <span class="hljs-comment"># small cells at the airfoil</span>
+X = (<span class="hljs-number">1</span> - s)*xc + s*(<span class="hljs-number">0.5</span> + R*np.<span class="hljs-title function_ invoke__">cos</span>(t))
+Y = (<span class="hljs-number">1</span> - s)*yc + s*R*np.<span class="hljs-title function_ invoke__">sin</span>(t)
+
+<span class="hljs-keyword">with</span> <span class="hljs-built_in">open</span>(<span class="hljs-string">&quot;mesh.su2&quot;</span>, <span class="hljs-string">&quot;w&quot;</span>) <span class="hljs-keyword">as</span> f:
+    f.<span class="hljs-title function_ invoke__">write</span>(<span class="hljs-string">f&quot;NDIME= 2\nNELEM= <span class="hljs-subst">{ni*(nj - <span class="hljs-number">1</span>)}</span>\n&quot;</span>)
+    <span class="hljs-keyword">for</span> j <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(nj - <span class="hljs-number">1</span>):
+        <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(ni):
+            k = (i + <span class="hljs-number">1</span>) % ni
+            f.<span class="hljs-title function_ invoke__">write</span>(<span class="hljs-string">f&quot;9 <span class="hljs-subst">{j*ni + i}</span> <span class="hljs-subst">{(j + <span class="hljs-number">1</span>)*ni + i}</span> <span class="hljs-subst">{(j + <span class="hljs-number">1</span>)*ni + k}</span> <span class="hljs-subst">{j*ni + k}</span>\n&quot;</span>)
+    f.<span class="hljs-title function_ invoke__">write</span>(<span class="hljs-string">f&quot;NPOIN= <span class="hljs-subst">{ni*nj}</span>\n&quot;</span>)
+    <span class="hljs-keyword">for</span> x, y <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(X.<span class="hljs-title function_ invoke__">ravel</span>(), Y.<span class="hljs-title function_ invoke__">ravel</span>()):
+        f.<span class="hljs-title function_ invoke__">write</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{x:<span class="hljs-number">.15</span>g}</span> <span class="hljs-subst">{y:<span class="hljs-number">.15</span>g}</span>\n&quot;</span>)
+    f.<span class="hljs-title function_ invoke__">write</span>(<span class="hljs-string">&quot;NMARK= 2\n&quot;</span>)
+    <span class="hljs-keyword">for</span> tag, j <span class="hljs-keyword">in</span> ((<span class="hljs-string">&quot;airfoil&quot;</span>, <span class="hljs-number">0</span>), (<span class="hljs-string">&quot;farfield&quot;</span>, nj - <span class="hljs-number">1</span>)):
+        f.<span class="hljs-title function_ invoke__">write</span>(<span class="hljs-string">f&quot;MARKER_TAG= <span class="hljs-subst">{tag}</span>\nMARKER_ELEMS= <span class="hljs-subst">{ni}</span>\n&quot;</span>)
+        <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(ni):
+            f.<span class="hljs-title function_ invoke__">write</span>(<span class="hljs-string">f&quot;3 <span class="hljs-subst">{j*ni + i}</span> <span class="hljs-subst">{j*ni + (i + <span class="hljs-number">1</span>) % ni}</span>\n&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">open</span>(<span class="hljs-string">&quot;mesh.su2&quot;</span>).<span class="hljs-title function_ invoke__">read</span>(<span class="hljs-number">60</span>))</code></pre><div class="out"><pre>NDIME= 2
+NELEM= 11800
+9 0 200 201 1
+9 1 201 202 2
+9 2 202 20</pre></div></div>
+<p>Each element line starts with a VTK type: 3 line, 5 triangle, 9 quadrilateral, 10 tetrahedron, 12 hexahedron, 13 prism, 14 pyramid. Numbers start at 0.</p>
+<h2 id="the-config-file">The config file</h2>
+<div class="code"><div class="cb"><span>euler.cfg</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-attr">SOLVER</span>= EULER
+<span class="hljs-attr">MACH_NUMBER</span>= <span class="hljs-number">0.8</span>
+<span class="hljs-attr">AOA</span>= <span class="hljs-number">1.25</span>
+<span class="hljs-attr">FREESTREAM_PRESSURE</span>= <span class="hljs-number">101325.0</span>
+<span class="hljs-attr">FREESTREAM_TEMPERATURE</span>= <span class="hljs-number">288.15</span>
+
+<span class="hljs-attr">REF_LENGTH</span>= <span class="hljs-number">1.0</span>
+<span class="hljs-attr">REF_AREA</span>= <span class="hljs-number">1.0</span>
+<span class="hljs-attr">REF_ORIGIN_MOMENT_X</span>= <span class="hljs-number">0.25</span>
+<span class="hljs-attr">REF_ORIGIN_MOMENT_Y</span>= <span class="hljs-number">0.0</span>
+<span class="hljs-attr">REF_ORIGIN_MOMENT_Z</span>= <span class="hljs-number">0.0</span>
+
+<span class="hljs-attr">MARKER_EULER</span>= ( airfoil )
+<span class="hljs-attr">MARKER_FAR</span>= ( farfield )
+<span class="hljs-attr">MARKER_PLOTTING</span>= ( airfoil )
+<span class="hljs-attr">MARKER_MONITORING</span>= ( airfoil )
+
+<span class="hljs-attr">NUM_METHOD_GRAD</span>= WEIGHTED_LEAST_SQUARES
+<span class="hljs-attr">CONV_NUM_METHOD_FLOW</span>= JST
+<span class="hljs-attr">JST_SENSOR_COEFF</span>= ( <span class="hljs-number">0.5</span>, <span class="hljs-number">0.02</span> )
+<span class="hljs-attr">TIME_DISCRE_FLOW</span>= EULER_IMPLICIT
+<span class="hljs-attr">CFL_NUMBER</span>= <span class="hljs-number">20</span>
+<span class="hljs-attr">LINEAR_SOLVER</span>= FGMRES
+<span class="hljs-attr">LINEAR_SOLVER_PREC</span>= ILU
+<span class="hljs-attr">LINEAR_SOLVER_ERROR</span>= <span class="hljs-number">1</span>E-<span class="hljs-number">4</span>
+<span class="hljs-attr">LINEAR_SOLVER_ITER</span>= <span class="hljs-number">10</span>
+
+<span class="hljs-attr">ITER</span>= <span class="hljs-number">2000</span>
+<span class="hljs-attr">CONV_FIELD</span>= RMS_DENSITY
+<span class="hljs-attr">CONV_RESIDUAL_MINVAL</span>= -<span class="hljs-number">8</span>
+
+<span class="hljs-attr">MESH_FILENAME</span>= mesh.su2
+<span class="hljs-attr">SCREEN_OUTPUT</span>= ( INNER_ITER, RMS_DENSITY, LIFT, DRAG )
+<span class="hljs-attr">OUTPUT_FILES</span>= ( RESTART, PARAVIEW, SURFACE_CSV )</code></pre></div>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>SU2_CFD euler.cfg
+mpirun <span class="hljs-attr">-n</span> 4 SU2_CFD euler.cfg      <span class="hljs-comment"># in parallel</span></code></pre></div>
+<h2 id="the-result">The result</h2>
+<p>With SU2 8.3.0, 11,800 cells, under a minute on one core:</p>
+<div class="tw"><table><thead><tr><th>Case</th><th><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>L</mi></msub></mrow><annotation encoding="application/x-tex">C_L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></th><th><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>D</mi></msub></mrow><annotation encoding="application/x-tex">C_D</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">D</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></th><th>Compare with</th></tr></thead><tbody><tr><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">M=0.3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.3</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>4</mn><mi mathvariant="normal">°</mi></mrow><annotation encoding="application/x-tex">\alpha=4°</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord">4°</span></span></span></span></td><td>0.501</td><td>0.00045</td><td>theory: about 0.50, and drag exactly 0</td></tr><tr><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">M=0.8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.8</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1.25</mn><mi mathvariant="normal">°</mi></mrow><annotation encoding="application/x-tex">\alpha=1.25°</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord">1.25°</span></span></span></span></td><td>0.312</td><td>0.0207</td><td>fine-mesh results: about 0.35 and 0.023</td></tr></tbody></table></div>
+<p>At Mach 0.3, inviscid drag must be zero. The 4.5 counts that remain are <strong>numerical</strong> and tell you the size of the mesh error. At Mach 0.8, lift is 11% low: this mesh is too coarse at the shocks and the trailing edge. A refinement study would show it.</p>
+<h2 id="read-the-outputs">Read the outputs</h2>
+<ul>
+<li><code>history.csv</code>: residuals and coefficients by iteration. Add <code>HISTORY_OUTPUT= ( ITER, RMS_RES, AERO_COEFF )</code>.</li>
+<li><code>surface.csv</code>, <code>vol_solution.vtu</code>, <code>restart.dat</code>.</li>
+<li>Residuals are <strong>logarithms</strong> to base 10: −8 means <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup></mrow><annotation encoding="application/x-tex">10^{-8}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">8</span></span></span></span></span></span></span></span></span></span></span></span>. Look at the drop from the start, not at the number.</li>
+</ul>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="su2/first-case#5828c"></div>
+<div class="q" data-q="su2/first-case#f65a4"></div>
+<div class="q" data-q="su2/first-case#4955c"></div>
+<div class="q" data-q="su2/first-case#9303d"></div>
+<div class="q" data-q="su2/first-case#be15c"></div>
+<div class="q" data-q="su2/first-case#1f8fa"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/openfoam/programming.html"><span>Previous</span>Programming OpenFOAM</a><a class="next" href="../../learn/su2/config.html"><span>Next lesson</span>The config file in detail</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#what-it-is">What it is</a></li><li><a href="#install">Install</a></li><li><a href="#a-mesh-from-python">A mesh from Python</a></li><li><a href="#the-config-file">The config file</a></li><li><a href="#the-result">The result</a></li><li><a href="#read-the-outputs">Read the outputs</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"su2/first-case#5828c","q":"Write the command that runs \u003ccode>case.cfg\u003c/code> on 8 processes.","e":"On a cluster, \u003ccode>srun SU2_CFD case.cfg\u003c/code>.","t":["mpirun -n 8 SU2_CFD case.cfg","mpirun -np 8 SU2_CFD case.cfg"],"sh":1},{"id":"su2/first-case#f65a4","q":"Write the config line that sets an angle of attack of 2.5 degrees.","e":"Lines starting with \u003ccode>%\u003c/code> are comments.","t":["AOA= 2.5","AOA=2.5"]},{"id":"su2/first-case#4955c","q":"Write the config line that makes the marker \u003ccode>airfoil\u003c/code> an inviscid wall.","e":"For viscous flow it is \u003ccode>MARKER_HEATFLUX= ( airfoil, 0.0 )\u003c/code> or \u003ccode>MARKER_ISOTHERMAL\u003c/code>.","t":["MARKER_EULER= ( airfoil )","MARKER_EULER= (airfoil)"]},{"id":"su2/first-case#9303d","q":"What VTK type number do quadrilaterals have in the mesh file?","e":"Triangles are 5.","n":9,"tol":0,"u":""},{"id":"su2/first-case#be15c","q":"\u003ccode>rms[Rho]\u003c/code> starts at −2.4 and ends at −8.1. By how many orders did the residual fall?","e":"The values are already logarithms.","n":5.7,"tol":0.057,"u":""},{"id":"su2/first-case#1f8fa","q":"Inviscid subsonic flow gives \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmsub>\u003cmi>C\u003c/mi>\u003cmi>D\u003c/mi>\u003c/msub>\u003cmo>=\u003c/mo>\u003cmn>0.0012\u003c/mn>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">C_D=0.0012\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.8333em;vertical-align:-0.15em;\">\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.0715em;\">C\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t vlist-t2\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.3283em;\">\u003cspan style=\"top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mathnormal mtight\" style=\"margin-right:0.0278em;\">D\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003cspan class=\"vlist-s\">​\u003c/span>\u003c/span>\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.15em;\">\u003cspan>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003cspan class=\"mrel\">=\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">0.0012\u003c/span>\u003c/span>\u003c/span>\u003c/span>. What does this number mean, and how do you lower it?","e":"","m":"D&#39;Alembert says the drag must be zero, so it is purely numerical error: entropy made by dissipation, mostly at the leading and trailing edge. Refine the mesh there, use a second-order scheme with less dissipation, move the farfield out and converge fully.","r":["Exact value is zero, so it is discretization error","Refine or reduce dissipation"]}]</script>
+<script type="application/json" id="cdata">{}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

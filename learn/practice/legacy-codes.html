@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy codes | Learn Code</title>
+<meta name="description" content="Build, understand and change old Fortran and C safely, without breaking what works.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="practice/legacy-codes">
+<p class="crumb"><a href="../../lessons.html#practice">Working as an engineer</a>, lesson 3 of 5</p>
+<h1>Legacy codes</h1>
+<p class="lead">Build, understand and change old Fortran and C safely, without breaking what works.</p>
+<p class="meta">About 35 minutes, 5 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="respect-first">Respect first</h2>
+<p>Old codes hold decades of testing and physics. They also have global variables, six-letter names, and comments from 1987. Your job: make it run, protect it with a test, then change a little at a time.</p>
+<h2 id="the-first-day">The first day</h2>
+<ol>
+<li>Ask a person who uses it. An hour of theirs saves a week of yours.</li>
+<li><strong>Read the makefile</strong> and the main program. Skip the rest.</li>
+<li>Build it unchanged.</li>
+<li>Run a case with a known answer. Save the output as <strong>reference</strong>.</li>
+<li>Put it in Git <strong>before</strong> you change anything. Check first whether you may copy it.</li>
+</ol>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>gfortran <span class="hljs-attr">-std</span>=legacy <span class="hljs-attr">-O2</span> <span class="hljs-attr">-ffixed-line-length-132</span> <span class="hljs-attr">-o</span> code *.f
+gfortran <span class="hljs-attr">-g</span> <span class="hljs-attr">-fcheck</span>=all <span class="hljs-attr">-fbacktrace</span> <span class="hljs-attr">-ffpe-trap</span>=invalid,zero,overflow <span class="hljs-attr">-finit-real</span>=snan <span class="hljs-attr">-std</span>=legacy <span class="hljs-attr">-o</span> code_dbg *.f</code></pre></div>
+<div class="tw"><table><thead><tr><th>Error</th><th>Cause and flag</th></tr></thead><tbody><tr><td><code>Type mismatch in argument</code></td><td>loose old calls: <code>-fallow-argument-mismatch</code></td></tr><tr><td>Results differ from the 1990s</td><td>real precision: <code>-fdefault-real-8</code></td></tr><tr><td>Works with one compiler only</td><td>uninitialized variables: <code>-finit-local-zero</code>, <code>SAVE</code></td></tr><tr><td>Cannot read an old file</td><td>byte order: <code>-fconvert=big-endian</code></td></tr><tr><td><code>relocation truncated</code></td><td>huge arrays: <code>-mcmodel=medium</code></td></tr></tbody></table></div>
+<h2 id="reading-old-fortran">Reading old Fortran</h2>
+<div class="code runs" data-lang="fortran" data-args="-ffixed-form"><div class="cb"><span>Fortran</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code>      <span class="hljs-function"><span class="hljs-keyword">PROGRAM</span></span> OLD
+<span class="hljs-comment">C     FIXED FORM: CODE IN COLUMNS 7-72, C IN COLUMN 1 IS A COMMENT</span>
+      <span class="hljs-keyword">IMPLICIT</span> <span class="hljs-keyword">REAL</span>*<span class="hljs-number">8</span> (A-H,O-Z)
+      <span class="hljs-keyword">COMMON</span> /GAS/ GAM, RGAS
+      GAM  = <span class="hljs-number">1.4D0</span>
+      RGAS = <span class="hljs-number">287.05D0</span>
+      <span class="hljs-keyword">DO</span> <span class="hljs-number">10</span> I = <span class="hljs-number">1</span>, <span class="hljs-number">3</span>
+         XM = <span class="hljs-number">2.0D0</span>*I
+         <span class="hljs-keyword">CALL</span> ISEN(XM, TR, PR)
+         <span class="hljs-built_in">WRITE</span>(*,<span class="hljs-number">100</span>) XM, TR, PR
+   <span class="hljs-number">10</span> <span class="hljs-keyword">CONTINUE</span>
+  <span class="hljs-number">100</span> <span class="hljs-keyword">FORMAT</span>(<span class="hljs-number">1</span>X,<span class="hljs-string">&#x27;M =&#x27;</span>,F5<span class="hljs-number">.2</span>,<span class="hljs-number">3</span>X,<span class="hljs-string">&#x27;T0/T =&#x27;</span>,F8<span class="hljs-number">.4</span>,<span class="hljs-number">3</span>X,<span class="hljs-string">&#x27;P0/P =&#x27;</span>,<span class="hljs-number">1</span>PE12<span class="hljs-number">.5</span>)
+      <span class="hljs-keyword">END</span>
+      <span class="hljs-function"><span class="hljs-keyword">SUBROUTINE</span></span> ISEN(XM, TR, PR)
+      <span class="hljs-keyword">IMPLICIT</span> <span class="hljs-keyword">REAL</span>*<span class="hljs-number">8</span> (A-H,O-Z)
+      <span class="hljs-keyword">COMMON</span> /GAS/ GAM, RGAS
+      TR = <span class="hljs-number">1.D0</span> + <span class="hljs-number">0.5D0</span>*(GAM-<span class="hljs-number">1.D0</span>)*XM**<span class="hljs-number">2</span>
+      PR = TR**(GAM/(GAM-<span class="hljs-number">1.D0</span>))
+      <span class="hljs-keyword">RETURN</span>
+      <span class="hljs-keyword">END</span></code></pre><div class="out"><pre> M = 2.00   T0/T =  1.8000   P0/P = 7.82445E+00
+ M = 4.00   T0/T =  4.2000   P0/P = 1.51835E+02
+ M = 6.00   T0/T =  8.2000   P0/P = 1.57888E+03</pre></div></div>
+<ul>
+<li><strong>Implicit typing</strong>: names starting with I to N are integers, the rest real. A typo creates a new variable.</li>
+<li><strong>COMMON</strong> blocks are global memory. The order must match in every routine.</li>
+<li>Column 6 not blank: the line continues.</li>
+<li><code>GO TO</code>, arithmetic <code>IF (X) 10,20,30</code>: jump by negative, zero, positive.</li>
+<li><code>EQUIVALENCE</code>: two names for the same memory.</li>
+</ul>
+<p>Tools: <code>grep -n &quot;CALL &quot; *.f</code>, call graphs with <strong>Doxygen</strong> or <code>cflow</code>, <code>ctags</code>, <strong>fprettify</strong> for layout.</p>
+<h2 id="change-safely">Change safely</h2>
+<ol>
+<li>Write a <strong>test script</strong> that runs three cases and compares with the reference.</li>
+<li>One small change. Test. Commit. Repeat.</li>
+<li>First only changes that must give <strong>identical</strong> output: names, layout, <code>implicit none</code>.</li>
+<li>Then changes to numerics, each with a reason and a new reference.</li>
+<li>Wrap instead of rewriting: call it from Python with <code>f2py</code> or a script that writes input files.</li>
+</ol>
+<div class="code"><div class="cb"><span>check.sh</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-meta">#!/usr/bin/env bash</span>
+<span class="hljs-built_in">set</span> <span class="hljs-attr">-euo</span> pipefail
+<span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> flatplate cone blunt; <span class="hljs-keyword">do</span>
+  (<span class="hljs-built_in">cd</span> <span class="hljs-string">&quot;tests/<span class="hljs-variable">$c</span>&quot;</span> &amp;&amp; ../../code &lt; in.txt &gt; out.txt)
+  python3 compare.py <span class="hljs-string">&quot;tests/<span class="hljs-variable">$c</span>/out.txt&quot;</span> <span class="hljs-string">&quot;tests/<span class="hljs-variable">$c</span>/ref.txt&quot;</span> <span class="hljs-attr">--rtol</span> 1e-8 || { <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;FAILED: <span class="hljs-variable">$c</span>&quot;</span>; <span class="hljs-built_in">exit</span> 1; }
+<span class="hljs-keyword">done</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;all cases match&quot;</span></code></pre></div>
+<p>Bitwise differences after a compiler change are normal. Growing differences are not.</p>
+<aside class="note aero"><b class="nt">In aerospace</b><p>Input decks with fixed columns fail silently: a number one column too far to the right is read as another value. Write decks with a script and format strings, and check the echo that most codes print of what they <strong>read</strong>.</p>
+</aside>
+<div class="chal" data-c="practice/legacy-codes!fixed-width-input-card" data-lang="python"><h3 id="fixed-width-input-card">Exercise: Fixed-width input card</h3><p>Write <code>card(values, width=10, dec=4)</code>: one line with each float right-aligned in <code>width</code> columns, in <code>dec</code> decimals. If a number does not fit, use scientific notation with <code>width-7</code> decimals (<code>f&quot;{v:{width}.{width-7}E}&quot;</code>).</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-keyword">def</span> <span class="hljs-title function_">card</span>(<span class="hljs-params">values, width=<span class="hljs-number">10</span>, dec=<span class="hljs-number">4</span></span>):
+    out = <span class="hljs-string">&quot;&quot;</span>
+    <span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> values:
+        s = <span class="hljs-string">f&quot;<span class="hljs-subst">{v:<span class="hljs-subst">{width}</span>.<span class="hljs-subst">{dec}</span>f}</span>&quot;</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(s) &gt; width:
+            s = <span class="hljs-string">f&quot;<span class="hljs-subst">{v:<span class="hljs-subst">{width}</span>.<span class="hljs-subst">{width-<span class="hljs-number">7</span>}</span>E}</span>&quot;</span>
+        out += s
+    <span class="hljs-keyword">return</span> out</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="practice/legacy-codes#2a515"></div>
+<div class="q" data-q="practice/legacy-codes#54f9c"></div>
+<div class="q" data-q="practice/legacy-codes#0adde"></div>
+<div class="q" data-q="practice/legacy-codes#1001c"></div>
+<div class="q" data-q="practice/legacy-codes#55c5d"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/practice/research-software.html"><span>Previous</span>Research software</a><a class="next" href="../../learn/practice/credibility.html"><span>Next lesson</span>Credibility, ethics and export control</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#respect-first">Respect first</a></li><li><a href="#the-first-day">The first day</a></li><li><a href="#reading-old-fortran">Reading old Fortran</a></li><li><a href="#change-safely">Change safely</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"practice/legacy-codes#2a515","q":"In old Fortran without \u003ccode>IMPLICIT NONE\u003c/code>, what type is the variable \u003ccode>MACH\u003c/code>?","e":"It starts with M. \u003ccode>MACH = 6.5\u003c/code> stores 6. That is why old codes write \u003ccode>XMACH\u003c/code> or \u003ccode>AMACH\u003c/code>.","t":["integer","INTEGER"]},{"id":"practice/legacy-codes#54f9c","q":"Which gfortran flag checks array bounds at run time?","e":"Always do one run with it.","t":["-fcheck=bounds","-fcheck=all","-fbounds-check"]},{"id":"practice/legacy-codes#0adde","q":"Which gfortran flag stops the program at the first NaN or division by zero? Write it with \u003ccode>invalid\u003c/code> and \u003ccode>zero\u003c/code>.","e":"Add \u003ccode>-g -fbacktrace\u003c/code> to see the line.","t":["-ffpe-trap=invalid,zero","-ffpe-trap=zero,invalid"]},{"id":"practice/legacy-codes#1001c","q":"Write a grep command that finds, with line numbers, every call of \u003ccode>ISEN\u003c/code> in all \u003ccode>.f\u003c/code> files, ignoring case.","e":"Add \u003ccode>-r\u003c/code> to search folders.","t":["grep -in \"call isen\" *.f","grep -ni \"call isen\" *.f","grep -n -i \"call isen\" *.f"],"sh":1},{"id":"practice/legacy-codes#55c5d","q":"Why should the first commit contain the code exactly as you got it?","e":"","m":"Then every change can be seen and undone, and you can always rebuild the original to compare. If results differ later, \u003ccode>git bisect\u003c/code> finds the commit. It also separates the original authors&#39; work from yours, which matters for credit and for legal questions.","r":["Baseline to compare with and return to","History shows what you changed"]}]</script>
+<script type="application/json" id="cdata">{"practice/legacy-codes!fixed-width-input-card":{"lang":"python","start":"def card(values, width=10, dec=4):\n    ...","test":"assert card([1.0, -2.5]) == \"    1.0000   -2.5000\"\nassert card([1234567.891]) == \" 1.235E+06\", repr(card([1234567.891]))\nassert len(card([1e12, 3.0, 0.1])) == 30\nprint(card([6.0, 1234567.891, 0.05]))","expect":"    6.0000 1.235E+06    0.0500"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

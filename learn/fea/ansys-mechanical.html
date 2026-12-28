@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ansys Mechanical and APDL | Learn Code</title>
+<meta name="description" content="The click path for static, modal and buckling analyses, and the command language underneath.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="fea/ansys-mechanical">
+<p class="crumb"><a href="../../lessons.html#fea">Finite element analysis</a>, lesson 11 of 13</p>
+<h1>Ansys Mechanical and APDL</h1>
+<p class="lead">The click path for static, modal and buckling analyses, and the command language underneath.</p>
+<p class="meta">About 40 minutes, 6 questions<span id="lprog"></span></p>
+<aside class="note warn"><b class="nt">Watch out</b><p>Not run for this website: there is no Ansys license here. The commands follow the documentation.</p>
+</aside>
+<h2 id="static-structural-step-by-step">Static Structural, step by step</h2>
+<ol>
+<li><strong>Engineering Data</strong>: add the material (E, ν, density, expansion, yield).</li>
+<li><strong>Geometry</strong>: clean, simplify, use symmetry. Midsurfaces for thin walls.</li>
+<li><strong>Model</strong>: assign materials, check <strong>contacts</strong> (bonded by default: is this what you want?), mesh.</li>
+<li><strong>Mesh</strong>: element order quadratic, face sizing at stress raisers, check quality.</li>
+<li><strong>Supports and loads</strong>: fixed support, frictionless, remote force, pressure, acceleration.</li>
+<li><strong>Solve.</strong> Insert results first: total deformation, equivalent stress, <strong>force reaction</strong>, structural error.</li>
+<li><strong>Check</strong>: reaction = load, deformation believable, convergence tool on the stress of interest.</li>
+</ol>
+<div class="tw"><table><thead><tr><th>Analysis</th><th>Extra</th></tr></thead><tbody><tr><td>Modal</td><td>number of modes. Pre-stress by linking Static&#39;s Solution to Setup</td></tr><tr><td>Eigenvalue buckling</td><td>always starts from a static analysis. Load multiplier × load</td></tr><tr><td>Harmonic, random vibration</td><td>need modal first</td></tr><tr><td>Transient thermal → static</td><td>drag Solution to Setup for thermal stress</td></tr><tr><td>Topology optimization</td><td>from a static analysis</td></tr></tbody></table></div>
+<p><strong>Remote points</strong> and <strong>bolt pretension</strong> model joints. <strong>Submodeling</strong> cuts out a region with a fine mesh and takes its boundary displacement from the coarse model.</p>
+<h2 id="apdl">APDL</h2>
+<p>Every click writes commands for the MAPDL solver. The text form is compact, repeatable, and works on clusters.</p>
+<div class="code"><div class="cb"><span>beam.inp</span><button class="cp" type="button">Copy</button></div><pre><code>! cantilever with solid elements, 1000 N at the tip
+/PREP7
+L = 1.0
+B = 0.05
+H = 0.1
+ET,1,SOLID186
+MP,EX,1,70E9
+MP,PRXY,1,0.33
+MP,DENS,1,2700
+BLOCK,0,L,0,B,0,H
+ESIZE,H/4
+VMESH,ALL
+FINISH
+
+/SOLU
+ANTYPE,STATIC
+NSEL,S,LOC,X,0
+D,ALL,ALL,0
+NSEL,S,LOC,X,L
+*GET,NN,NODE,0,COUNT
+F,ALL,FZ,-1000/NN
+ALLSEL
+SOLVE
+FINISH
+
+/POST1
+SET,LAST
+NSEL,S,LOC,X,L
+NSORT,U,Z
+*GET,UMIN,SORT,0,MIN
+ALLSEL
+PRRSOL                       ! reactions: the sum must be 1000 N
+*CFOPEN,result,txt
+*VWRITE,UMIN
+(E16.8)
+*CFCLOS
+FINISH</code></pre></div>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>ansys241 <span class="hljs-attr">-b</span> <span class="hljs-attr">-np</span> 8 <span class="hljs-attr">-i</span> beam.inp <span class="hljs-attr">-o</span> beam.out</code></pre></div>
+<div class="tw"><table><thead><tr><th>Command</th><th>Does</th></tr></thead><tbody><tr><td><code>ET</code>, <code>MP</code>, <code>SECTYPE</code></td><td>element, material, section</td></tr><tr><td><code>NSEL</code>, <code>ESEL</code>, <code>ASEL</code>, <code>ALLSEL</code></td><td>select</td></tr><tr><td><code>D</code>, <code>F</code>, <code>SF</code>, <code>ACEL</code></td><td>displacement, force, pressure, gravity</td></tr><tr><td><code>ANTYPE,MODAL</code> + <code>MODOPT,LANB,6</code></td><td>six modes</td></tr><tr><td><code>*DO … *ENDDO</code>, <code>*IF</code>, <code>*GET</code></td><td>programming</td></tr></tbody></table></div>
+<aside class="note tip"><b class="nt">Tip</b><p>After every selection, write <code>ALLSEL</code>. Forgetting it applies the next command to a small part of the model, and nothing warns you.</p>
+</aside>
+<h2 id="pymapdl">PyMAPDL</h2>
+<div class="code"><div class="cb"><span>pymapdl_beam.py</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">from</span> ansys.mapdl.core <span class="hljs-keyword">import</span> launch_mapdl
+mapdl = launch_mapdl(nproc=<span class="hljs-number">4</span>)
+mapdl.<span class="hljs-title function_ invoke__">prep7</span>()
+mapdl.<span class="hljs-title function_ invoke__">et</span>(<span class="hljs-number">1</span>, <span class="hljs-string">&quot;SOLID186&quot;</span>)
+mapdl.<span class="hljs-title function_ invoke__">mp</span>(<span class="hljs-string">&quot;EX&quot;</span>, <span class="hljs-number">1</span>, <span class="hljs-number">70e9</span>); mapdl.<span class="hljs-title function_ invoke__">mp</span>(<span class="hljs-string">&quot;PRXY&quot;</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0.33</span>)
+mapdl.<span class="hljs-title function_ invoke__">block</span>(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0.05</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0.1</span>)
+mapdl.<span class="hljs-title function_ invoke__">esize</span>(<span class="hljs-number">0.025</span>); mapdl.<span class="hljs-title function_ invoke__">vmesh</span>(<span class="hljs-string">&quot;ALL&quot;</span>)
+mapdl.<span class="hljs-title function_ invoke__">run</span>(<span class="hljs-string">&quot;/SOLU&quot;</span>); mapdl.<span class="hljs-title function_ invoke__">antype</span>(<span class="hljs-string">&quot;STATIC&quot;</span>)
+mapdl.<span class="hljs-title function_ invoke__">nsel</span>(<span class="hljs-string">&quot;S&quot;</span>, <span class="hljs-string">&quot;LOC&quot;</span>, <span class="hljs-string">&quot;X&quot;</span>, <span class="hljs-number">0</span>); mapdl.<span class="hljs-title function_ invoke__">d</span>(<span class="hljs-string">&quot;ALL&quot;</span>, <span class="hljs-string">&quot;ALL&quot;</span>, <span class="hljs-number">0</span>)
+mapdl.<span class="hljs-title function_ invoke__">nsel</span>(<span class="hljs-string">&quot;S&quot;</span>, <span class="hljs-string">&quot;LOC&quot;</span>, <span class="hljs-string">&quot;X&quot;</span>, <span class="hljs-number">1</span>); mapdl.<span class="hljs-title function_ invoke__">f</span>(<span class="hljs-string">&quot;ALL&quot;</span>, <span class="hljs-string">&quot;FZ&quot;</span>, -<span class="hljs-number">1000</span>/mapdl.<span class="hljs-property">mesh</span>.<span class="hljs-property">n_node</span>)
+mapdl.<span class="hljs-title function_ invoke__">allsel</span>(); mapdl.<span class="hljs-title function_ invoke__">solve</span>(); mapdl.<span class="hljs-title function_ invoke__">finish</span>()
+mapdl.<span class="hljs-title function_ invoke__">post1</span>(); mapdl.<span class="hljs-title function_ invoke__">set</span>(<span class="hljs-number">1</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;tip&quot;</span>, mapdl.<span class="hljs-property">post_processing</span>.<span class="hljs-title function_ invoke__">nodal_displacement</span>(<span class="hljs-string">&quot;Z&quot;</span>).<span class="hljs-title function_ invoke__">min</span>())
+mapdl.<span class="hljs-title function_ invoke__">exit</span>()</code></pre></div>
+<p>Same names, lower case. Expected answer: about −1.143 mm, from <a href="../../learn/fea/beams.html">Beams and frames</a>.</p>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="fea/ansys-mechanical#0ad9a"></div>
+<div class="q" data-q="fea/ansys-mechanical#dfa2e"></div>
+<div class="q" data-q="fea/ansys-mechanical#624a3"></div>
+<div class="q" data-q="fea/ansys-mechanical#b4354"></div>
+<div class="q" data-q="fea/ansys-mechanical#7d4df"></div>
+<div class="q" data-q="fea/ansys-mechanical#6aaf1"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/fea/fenicsx.html"><span>Previous</span>FEniCSx</a><a class="next" href="../../learn/fea/nastran-abaqus.html"><span>Next lesson</span>Nastran and Abaqus</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#static-structural-step-by-step">Static Structural, step by step</a></li><li><a href="#apdl">APDL</a></li><li><a href="#pymapdl">PyMAPDL</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"fea/ansys-mechanical#0ad9a","q":"Write the APDL command that sets Young&#39;s modulus of material 1 to 200 GPa in SI units.","e":"Poisson&#39;s ratio is \u003ccode>PRXY\u003c/code>.","t":["MP,EX,1,200E9","MP,EX,1,2E11","mp,ex,1,200e9"]},{"id":"fea/ansys-mechanical#dfa2e","q":"Write the APDL command that selects all nodes at \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmi>x\u003c/mi>\u003cmo>=\u003c/mo>\u003cmn>0\u003c/mn>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">x=0\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.4306em;\">\u003c/span>\u003cspan class=\"mord mathnormal\">x\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003cspan class=\"mrel\">=\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">0\u003c/span>\u003c/span>\u003c/span>\u003c/span> as a new set.","e":"\u003ccode>S\u003c/code> starts a new selection, \u003ccode>R\u003c/code> narrows it, \u003ccode>A\u003c/code> adds.","t":["NSEL,S,LOC,X,0"]},{"id":"fea/ansys-mechanical#624a3","q":"Write the command that fixes all degrees of freedom of the selected nodes.","e":"The first \u003ccode>ALL\u003c/code> is the selected nodes, the second all directions.","t":["D,ALL,ALL,0","D,ALL,ALL"]},{"id":"fea/ansys-mechanical#b4354","q":"Which command selects everything again?","e":"Use it before \u003ccode>SOLVE\u003c/code>.","t":["ALLSEL","ALLSEL,ALL"]},{"id":"fea/ansys-mechanical#7d4df","q":"The buckling analysis gives a load multiplier of 0.8 for your applied load. What does it mean?","e":"And that is before a knockdown factor.","c":["The structure buckles at 80% of the load","It is safe with 20% reserve","80% of the elements have yielded"],"a":[0]},{"id":"fea/ansys-mechanical#6aaf1","q":"The default contacts in your assembly are &quot;bonded&quot;. Why might this hide a failure?","e":"","m":"Bonded contact glues the faces, so they can neither open nor slide. The model is stiffer than reality, bolts carry too little load, and gaps that would open transfer tension that cannot exist. Use frictional or frictionless contact with bolt pretension where the joint matters.","r":["Bonded cannot open or slide","Stiffness and load path are wrong at the joint"]}]</script>
+<script type="application/json" id="cdata">{}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

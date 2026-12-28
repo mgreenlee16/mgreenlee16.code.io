@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research software | Learn Code</title>
+<meta name="description" content="Tests, continuous integration, environments, releases, and AI assistants used responsibly.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="practice/research-software">
+<p class="crumb"><a href="../../lessons.html#practice">Working as an engineer</a>, lesson 2 of 5</p>
+<h1>Research software</h1>
+<p class="lead">Tests, continuous integration, environments, releases, and AI assistants used responsibly.</p>
+<p class="meta">About 40 minutes, 5 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="code-that-others-can-run">Code that others can run</h2>
+<div class="code plain"><pre><code>bl-stability/
+  README.md        what it does, install, one example, how to cite
+  LICENSE          MIT or BSD-3 are common. without one nobody may use it
+  pyproject.toml
+  src/blstab/__init__.py  meanflow.py  lst.py
+  tests/test_lst.py
+  examples/
+  CITATION.cff</code></pre></div>
+<div class="code plain"><div class="cb"><span>pyproject.toml</span><button class="cp" type="button">Copy</button></div><pre><code>[project]
+name = &quot;blstab&quot;
+version = &quot;0.1.0&quot;
+requires-python = &quot;&gt;=3.10&quot;
+dependencies = [&quot;numpy&gt;=1.26&quot;, &quot;scipy&gt;=1.11&quot;]
+
+[project.optional-dependencies]
+dev = [&quot;pytest&quot;, &quot;ruff&quot;]
+
+[build-system]
+requires = [&quot;setuptools&gt;=68&quot;]
+build-backend = &quot;setuptools.build_meta&quot;</code></pre></div>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>python <span class="hljs-attr">-m</span> venv .venv &amp;&amp; <span class="hljs-built_in">source</span> .venv/bin/activate
+pip install <span class="hljs-attr">-e</span> <span class="hljs-string">&quot;.[dev]&quot;</span>
+pytest <span class="hljs-attr">-q</span></code></pre></div>
+<h2 id="tests-for-science">Tests for science</h2>
+<div class="tw"><table><thead><tr><th>Test</th><th>Example</th></tr></thead><tbody><tr><td>Exact solution</td><td>Blasius <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mrow><mo mathvariant="normal">′</mo><mo mathvariant="normal">′</mo></mrow></msup><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.4696</mn></mrow><annotation encoding="application/x-tex">f&#x27;&#x27;(0)=0.4696</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0019em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′′</span></span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">0</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.4696</span></span></span></span></td></tr><tr><td>Published number</td><td>Malik&#39;s eigenvalue to 4 digits</td></tr><tr><td>Order of accuracy</td><td>error falls by 4 when <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span> halves</td></tr><tr><td>Conservation</td><td>mass in = mass out</td></tr><tr><td>Symmetry</td><td>mirrored input gives mirrored output</td></tr><tr><td>Regression</td><td>today&#39;s result = last month&#39;s, within tolerance</td></tr></tbody></table></div>
+<div class="code runs" data-lang="python"><div class="cb"><span>test_example.py</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> math
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">simpson</span>(<span class="hljs-params">f, a, b, n</span>):
+    h = (b - a)/n
+    <span class="hljs-keyword">return</span> h/<span class="hljs-number">3</span>*(f(a) + f(b) + <span class="hljs-number">4</span>*<span class="hljs-built_in">sum</span>(f(a + i*h) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, n, <span class="hljs-number">2</span>)) + <span class="hljs-number">2</span>*<span class="hljs-built_in">sum</span>(f(a + i*h) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">2</span>, n, <span class="hljs-number">2</span>)))
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">test_exact_for_cubics</span>():
+    <span class="hljs-keyword">assert</span> math.<span class="hljs-title function_ invoke__">isclose</span>(simpson(<span class="hljs-keyword">lambda</span> x: x**<span class="hljs-number">3</span> - x, <span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">2</span>), <span class="hljs-number">2.0</span>, rel_tol=<span class="hljs-number">1e-12</span>)
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">test_order_is_four</span>():
+    e = [<span class="hljs-built_in">abs</span>(simpson(math.<span class="hljs-property">sin</span>, <span class="hljs-number">0</span>, math.<span class="hljs-property">pi</span>, n) - <span class="hljs-number">2</span>) <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> (<span class="hljs-number">8</span>, <span class="hljs-number">16</span>)]
+    <span class="hljs-keyword">assert</span> <span class="hljs-number">3.9</span> &lt; math.<span class="hljs-title function_ invoke__">log2</span>(e[<span class="hljs-number">0</span>]/e[<span class="hljs-number">1</span>]) &lt; <span class="hljs-number">4.1</span>
+
+<span class="hljs-keyword">for</span> name, t <span class="hljs-keyword">in</span> <span class="hljs-built_in">list</span>(<span class="hljs-built_in">globals</span>().<span class="hljs-title function_ invoke__">items</span>()):          <span class="hljs-comment"># pytest finds and runs these for you</span>
+    <span class="hljs-keyword">if</span> name.<span class="hljs-title function_ invoke__">startswith</span>(<span class="hljs-string">&quot;test_&quot;</span>): t(); <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;passed&quot;</span>, name)</code></pre><div class="out"><pre>passed test_exact_for_cubics
+passed test_order_is_four</pre></div></div>
+<p><strong>Continuous integration</strong> runs tests on every push:</p>
+<div class="code"><div class="cb"><span>.github/workflows/test.yml</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-attr">name:</span> <span class="hljs-string">tests</span>
+<span class="hljs-attr">on:</span> [<span class="hljs-string">push</span>, <span class="hljs-string">pull_request</span>]
+<span class="hljs-attr">jobs:</span>
+  <span class="hljs-attr">test:</span>
+    <span class="hljs-attr">runs-on:</span> <span class="hljs-string">ubuntu-latest</span>
+    <span class="hljs-attr">steps:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/checkout@v4</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/setup-python@v5</span>
+        <span class="hljs-attr">with:</span> {<span class="hljs-attr">python-version:</span> <span class="hljs-string">&quot;3.12&quot;</span>}
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">pip</span> <span class="hljs-string">install</span> <span class="hljs-string">-e</span> <span class="hljs-string">&quot;.[dev]&quot;</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">pytest</span> <span class="hljs-string">-q</span></code></pre></div>
+<h2 id="reproduce-a-result-in-a-year">Reproduce a result in a year</h2>
+<ul>
+<li>Commit hash, input files, versions (<code>pip freeze &gt; lock.txt</code>), machine and compiler in every result folder.</li>
+<li>One script from raw data to figure.</li>
+<li>Tag the version used for a paper: <code>git tag -a paper-v1 -m &quot;AIAA submission&quot;</code>. <strong>Zenodo</strong> gives a tagged GitHub release a DOI.</li>
+</ul>
+<div class="code runs" data-lang="python"><div class="cb"><span>Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> json, platform, sys, datetime, hashlib
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">provenance</span>(<span class="hljs-params">inputs</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Save this next to every result.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">import</span> numpy
+    <span class="hljs-keyword">return</span> {<span class="hljs-string">&quot;when&quot;</span>: datetime.<span class="hljs-title function_ invoke__">date</span>(<span class="hljs-number">2027</span>, <span class="hljs-number">1</span>, <span class="hljs-number">15</span>).<span class="hljs-title function_ invoke__">isoformat</span>(), <span class="hljs-string">&quot;python&quot;</span>: sys.<span class="hljs-property">version</span>.<span class="hljs-title function_ invoke__">split</span>()[<span class="hljs-number">0</span>], <span class="hljs-string">&quot;numpy&quot;</span>: numpy.<span class="hljs-property">__version__</span>,
+            <span class="hljs-string">&quot;system&quot;</span>: platform.<span class="hljs-title function_ invoke__">system</span>(), <span class="hljs-string">&quot;inputs&quot;</span>: {k: hashlib.<span class="hljs-title function_ invoke__">sha256</span>(v.<span class="hljs-title function_ invoke__">encode</span>()).<span class="hljs-title function_ invoke__">hexdigest</span>()[:<span class="hljs-number">12</span>] <span class="hljs-keyword">for</span> k, v <span class="hljs-keyword">in</span> inputs.<span class="hljs-title function_ invoke__">items</span>()}}
+<span class="hljs-built_in">print</span>(json.<span class="hljs-title function_ invoke__">dumps</span>(provenance({<span class="hljs-string">&quot;case.cfg&quot;</span>: <span class="hljs-string">&quot;MACH_NUMBER= 6.0&quot;</span>}), indent=<span class="hljs-number">1</span>))</code></pre><div class="out"><pre>{
+ &quot;when&quot;: &quot;2027-01-15&quot;,
+ &quot;python&quot;: &quot;3.13.18&quot;,
+ &quot;numpy&quot;: &quot;2.5.3&quot;,
+ &quot;system&quot;: &quot;Linux&quot;,
+ &quot;inputs&quot;: {
+  &quot;case.cfg&quot;: &quot;150cc178b8d6&quot;
+ }
+}</pre></div></div>
+<h2 id="ai-assistants">AI assistants</h2>
+<p>Useful for: explaining errors, first drafts of scripts, tests, translating between languages, unfamiliar APIs. Rules that protect you:</p>
+<ol>
+<li><strong>You</strong> are responsible for every line. Do not use code that you cannot explain.</li>
+<li>Check numbers against a known answer. Wrong code often looks right: sign errors, wrong units, invented options.</li>
+<li>Never paste <strong>export-controlled, proprietary or unpublished</strong> material into a tool your lab has not approved.</li>
+<li>Follow the course&#39;s policy and the journal&#39;s rules on disclosure.</li>
+<li>While you are learning, write it yourself first, then compare. Reading an answer feels like learning and is not.</li>
+</ol>
+<h2 id="code-review">Code review</h2>
+<p>Small pull requests, one topic each. As reviewer: understand the goal, run it, ask questions, be kind. Look for missing tests, unclear names, silent failures and units.</p>
+<div class="chal" data-c="practice/research-software!regression-test-with-tolerance" data-lang="python"><h3 id="regression-test-with-tolerance">Exercise: Regression test with tolerance</h3><p>Write <code>compare(new, ref, rtol)</code>: for dictionaries of floats, return a sorted list of keys that are missing in <code>new</code> or differ by more than <code>rtol</code> relative to the reference (absolute, if the reference is 0).</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-keyword">def</span> <span class="hljs-title function_">compare</span>(<span class="hljs-params">new, ref, rtol</span>):
+    bad = []
+    <span class="hljs-keyword">for</span> k, r <span class="hljs-keyword">in</span> ref.<span class="hljs-title function_ invoke__">items</span>():
+        <span class="hljs-keyword">if</span> k <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> new <span class="hljs-keyword">or</span> <span class="hljs-built_in">abs</span>(new[k] - r) &gt; rtol*(<span class="hljs-built_in">abs</span>(r) <span class="hljs-keyword">if</span> r <span class="hljs-keyword">else</span> <span class="hljs-number">1</span>):
+            bad.<span class="hljs-title function_ invoke__">append</span>(k)
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">sorted</span>(bad)</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="practice/research-software#4f003"></div>
+<div class="q" data-q="practice/research-software#aa23b"></div>
+<div class="q" data-q="practice/research-software#ffcd3"></div>
+<div class="q" data-q="practice/research-software#d2388"></div>
+<div class="q" data-q="practice/research-software#2ce42"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/practice/latex.html"><span>Previous</span>LaTeX and technical writing</a><a class="next" href="../../learn/practice/legacy-codes.html"><span>Next lesson</span>Legacy codes</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#code-that-others-can-run">Code that others can run</a></li><li><a href="#tests-for-science">Tests for science</a></li><li><a href="#reproduce-a-result-in-a-year">Reproduce a result in a year</a></li><li><a href="#ai-assistants">AI assistants</a></li><li><a href="#code-review">Code review</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"practice/research-software#4f003","q":"Write the command that installs the package in the current folder in editable mode.","e":"Changes to the source take effect at once.","t":["pip install -e .","python -m pip install -e ."],"sh":1},{"id":"practice/research-software#aa23b","q":"Write a pytest assertion that \u003ccode>x\u003c/code> equals 0.4696 within \u003ccode>1e-4\u003c/code> absolute, using \u003ccode>pytest.approx\u003c/code>.","e":"Or \u003ccode>math.isclose(x, 0.4696, abs_tol=1e-4)\u003c/code>.","t":["assert x == pytest.approx(0.4696, abs=1e-4)"]},{"id":"practice/research-software#ffcd3","q":"Write the Git command that creates an annotated tag \u003ccode>v1.0\u003c/code> with the message \u003ccode>first release\u003c/code>.","e":"Push it with \u003ccode>git push origin v1.0\u003c/code>.","t":["git tag -a v1.0 -m \"first release\"","git tag -a v1.0 -m 'first release'"],"sh":1},{"id":"practice/research-software#d2388","q":"A repository is public but has no license. May others use the code?","e":"Add a license file on day one.","c":["No, all rights stay with the author by default","Yes, public means free","Yes, for non-commercial use"],"a":[0]},{"id":"practice/research-software#2ce42","q":"An assistant wrote a script that computes heat flux. What do you do before you use its result?","e":"","m":"Read it line by line until you can explain it. Check units, signs, constants and formulas against a textbook. Run it on a case with a known answer, such as a flat-plate solution or a hand calculation, and on limits such as zero temperature difference. Then add these checks as tests.","r":["Understand every line","Check formula, units, constants","Verify on a known case"]}]</script>
+<script type="application/json" id="cdata">{"practice/research-software!regression-test-with-tolerance":{"lang":"python","start":"def compare(new, ref, rtol):\n    ...","test":"ref = {\"CL\": 0.5, \"CD\": 0.0, \"q\": 100.0}\nassert compare({\"CL\": 0.5001, \"CD\": 0.0, \"q\": 100.0}, ref, 1e-3) == []\nassert compare({\"CL\": 0.52, \"CD\": 0.1}, ref, 1e-3) == [\"CD\", \"CL\", \"q\"]\nprint(\"comparison works\")","expect":"comparison works"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gmsh | Learn Code</title>
+<meta name="description" content="Scripted meshes: geometry, size fields, structured layers, physical groups, and the Python API.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="design/gmsh">
+<p class="crumb"><a href="../../lessons.html#design">Geometry, meshing and design tools</a>, lesson 4 of 7</p>
+<h1>Gmsh</h1>
+<p class="lead">Scripted meshes: geometry, size fields, structured layers, physical groups, and the Python API.</p>
+<p class="meta">About 45 minutes, 5 questions<span id="lprog"></span></p>
+<h2 id="first-mesh">First mesh</h2>
+<p>Gmsh is an open-source mesher with its own language (<code>.geo</code>) and a Python API.</p>
+<div class="code"><div class="cb"><span>plate.geo</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-built_in">SetFactory</span>(<span class="hljs-string">&quot;OpenCASCADE&quot;</span>);
+h = <span class="hljs-number">0.1</span>;
+<span class="hljs-built_in">Rectangle</span>(<span class="hljs-number">1</span>) = {<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">1</span>};
+<span class="hljs-built_in">Disk</span>(<span class="hljs-number">2</span>) = {<span class="hljs-number">0.6</span>, <span class="hljs-number">0.5</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0.1</span>};
+<span class="hljs-built_in">BooleanDifference</span>(<span class="hljs-number">3</span>) = { Surface{<span class="hljs-number">1</span>}; Delete; }{ Surface{<span class="hljs-number">2</span>}; Delete; };
+<span class="hljs-function">Physical <span class="hljs-title">Surface</span><span class="hljs-params">(<span class="hljs-string">&quot;fluid&quot;</span>)</span> </span>= {<span class="hljs-number">3</span>};
+<span class="hljs-function">Physical <span class="hljs-title">Curve</span><span class="hljs-params">(<span class="hljs-string">&quot;inlet&quot;</span>)</span> </span>= Curve In BoundingBox{<span class="hljs-number">-0.01</span>, <span class="hljs-number">-0.01</span>, <span class="hljs-number">-1</span>, <span class="hljs-number">0.01</span>, <span class="hljs-number">1.01</span>, <span class="hljs-number">1</span>};
+<span class="hljs-function">Physical <span class="hljs-title">Curve</span><span class="hljs-params">(<span class="hljs-string">&quot;outlet&quot;</span>)</span> </span>= Curve In BoundingBox{<span class="hljs-number">1.99</span>, <span class="hljs-number">-0.01</span>, <span class="hljs-number">-1</span>, <span class="hljs-number">2.01</span>, <span class="hljs-number">1.01</span>, <span class="hljs-number">1</span>};
+<span class="hljs-function">Physical <span class="hljs-title">Curve</span><span class="hljs-params">(<span class="hljs-string">&quot;cylinder&quot;</span>)</span> </span>= Curve In BoundingBox{<span class="hljs-number">0.45</span>, <span class="hljs-number">0.35</span>, <span class="hljs-number">-1</span>, <span class="hljs-number">0.75</span>, <span class="hljs-number">0.65</span>, <span class="hljs-number">1</span>};
+Mesh.MeshSizeMax = h;
+Mesh.MeshSizeFromCurvature = <span class="hljs-number">24</span>;</code></pre></div>
+<div class="code"><div class="cb"><span>Shell</span><button class="cp" type="button">Copy</button></div><pre><code>gmsh plate.geo                       <span class="hljs-comment"># open the window. press 2 to mesh</span>
+gmsh <span class="hljs-attr">-2</span> plate.geo <span class="hljs-attr">-o</span> plate.msh       <span class="hljs-comment"># no window</span>
+gmsh <span class="hljs-attr">-2</span> plate.geo <span class="hljs-attr">-o</span> plate.su2       <span class="hljs-comment"># SU2 format</span>
+gmsh <span class="hljs-attr">-3</span> part.step <span class="hljs-attr">-clmax</span> 2 <span class="hljs-attr">-o</span> part.msh</code></pre></div>
+<aside class="note key"><b class="nt">Key idea</b><p><strong>Physical groups</strong> name your boundaries. As soon as you define one, only elements in physical groups are saved. If your solver says a boundary is missing, or there are no cells, you forgot one.</p>
+</aside>
+<h2 id="control-size">Control size</h2>
+<div class="code"><div class="cb"><span>Gmsh script</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-comment">// small near the wall, large far away</span>
+Field[<span class="hljs-number">1</span>] = Distance;
+Field[<span class="hljs-number">1</span>].CurvesList = {<span class="hljs-number">5</span>};
+Field[<span class="hljs-number">1</span>].Sampling = <span class="hljs-number">200</span>;
+Field[<span class="hljs-number">2</span>] = Threshold;
+Field[<span class="hljs-number">2</span>].InField = <span class="hljs-number">1</span>;
+Field[<span class="hljs-number">2</span>].SizeMin = <span class="hljs-number">0.005</span>;
+Field[<span class="hljs-number">2</span>].SizeMax = <span class="hljs-number">0.1</span>;
+Field[<span class="hljs-number">2</span>].DistMin = <span class="hljs-number">0.02</span>;
+Field[<span class="hljs-number">2</span>].DistMax = <span class="hljs-number">0.5</span>;
+<span class="hljs-comment">// boundary layer in 2-D</span>
+Field[<span class="hljs-number">3</span>] = BoundaryLayer;
+Field[<span class="hljs-number">3</span>].CurvesList = {<span class="hljs-number">5</span>};
+Field[<span class="hljs-number">3</span>].Size = <span class="hljs-number">1e-4</span>;
+Field[<span class="hljs-number">3</span>].Ratio = <span class="hljs-number">1.2</span>;
+Field[<span class="hljs-number">3</span>].Thickness = <span class="hljs-number">0.02</span>;
+Field[<span class="hljs-number">3</span>].Quads = <span class="hljs-number">1</span>;
+BoundaryLayer Field = <span class="hljs-number">3</span>;
+Background Field = <span class="hljs-number">2</span>;
+Mesh.MeshSizeExtendFromBoundary = <span class="hljs-number">0</span>;
+Mesh.MeshSizeFromPoints = <span class="hljs-number">0</span>;</code></pre></div>
+<h2 id="structured-blocks">Structured blocks</h2>
+<div class="code"><div class="cb"><span>block.geo</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-built_in">Point</span>(<span class="hljs-number">1</span>) = {<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>};  <span class="hljs-built_in">Point</span>(<span class="hljs-number">2</span>) = {<span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>};  <span class="hljs-built_in">Point</span>(<span class="hljs-number">3</span>) = {<span class="hljs-number">1</span>, <span class="hljs-number">0.3</span>, <span class="hljs-number">0</span>};  <span class="hljs-built_in">Point</span>(<span class="hljs-number">4</span>) = {<span class="hljs-number">0</span>, <span class="hljs-number">0.2</span>, <span class="hljs-number">0</span>};
+<span class="hljs-built_in">Line</span>(<span class="hljs-number">1</span>) = {<span class="hljs-number">1</span>, <span class="hljs-number">2</span>}; <span class="hljs-built_in">Line</span>(<span class="hljs-number">2</span>) = {<span class="hljs-number">2</span>, <span class="hljs-number">3</span>}; <span class="hljs-built_in">Line</span>(<span class="hljs-number">3</span>) = {<span class="hljs-number">3</span>, <span class="hljs-number">4</span>}; <span class="hljs-built_in">Line</span>(<span class="hljs-number">4</span>) = {<span class="hljs-number">4</span>, <span class="hljs-number">1</span>};
+<span class="hljs-function">Curve <span class="hljs-title">Loop</span><span class="hljs-params">(<span class="hljs-number">1</span>)</span> </span>= {<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>};
+<span class="hljs-function">Plane <span class="hljs-title">Surface</span><span class="hljs-params">(<span class="hljs-number">1</span>)</span> </span>= {<span class="hljs-number">1</span>};
+Transfinite Curve {<span class="hljs-number">1</span>, <span class="hljs-number">3</span>} = <span class="hljs-number">81</span>;
+Transfinite Curve {<span class="hljs-number">2</span>} = <span class="hljs-number">61</span> Using Progression <span class="hljs-number">1.08</span>;
+Transfinite Curve {<span class="hljs-number">4</span>} = <span class="hljs-number">61</span> Using Progression <span class="hljs-number">1</span>/<span class="hljs-number">1.08</span>;   <span class="hljs-comment">// this line runs the other way</span>
+Transfinite Surface {<span class="hljs-number">1</span>};
+Recombine Surface {<span class="hljs-number">1</span>};                                  <span class="hljs-comment">// quads</span>
+<span class="hljs-function">Physical <span class="hljs-title">Surface</span><span class="hljs-params">(<span class="hljs-string">&quot;fluid&quot;</span>)</span> </span>= {<span class="hljs-number">1</span>};
+<span class="hljs-function">Physical <span class="hljs-title">Curve</span><span class="hljs-params">(<span class="hljs-string">&quot;wall&quot;</span>)</span> </span>= {<span class="hljs-number">1</span>};</code></pre></div>
+<p>For OpenFOAM, extrude one cell thick, then <code>gmshToFoam mesh.msh</code>:</p>
+<div class="code"><div class="cb"><span>Gmsh script</span><button class="cp" type="button">Copy</button></div><pre><code>Extrude {<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0.1</span>} { Surface{<span class="hljs-number">1</span>}; Layers{<span class="hljs-number">1</span>}; Recombine; }</code></pre></div>
+<h2 id="in-python">In Python</h2>
+<p>This script made a real mesh for this lesson:</p>
+<div class="code"><div class="cb"><span>cone_mesh.py</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">import</span> gmsh, math
+gmsh.<span class="hljs-title function_ invoke__">initialize</span>()
+gmsh.<span class="hljs-property">option</span>.<span class="hljs-title function_ invoke__">setNumber</span>(<span class="hljs-string">&quot;General.Terminal&quot;</span>, <span class="hljs-number">0</span>)
+gmsh.<span class="hljs-property">model</span>.<span class="hljs-title function_ invoke__">add</span>(<span class="hljs-string">&quot;cone&quot;</span>)
+g = gmsh.<span class="hljs-property">model</span>.<span class="hljs-property">geo</span>
+L, a, b, nx, ny, first = <span class="hljs-number">0.4</span>, math.<span class="hljs-title function_ invoke__">radians</span>(<span class="hljs-number">7</span>), math.<span class="hljs-title function_ invoke__">radians</span>(<span class="hljs-number">14</span>), <span class="hljs-number">200</span>, <span class="hljs-number">120</span>, <span class="hljs-number">2e-6</span>
+p = [g.<span class="hljs-title function_ invoke__">addPoint</span>(<span class="hljs-number">0.002</span>, <span class="hljs-number">0.002</span>*math.<span class="hljs-title function_ invoke__">tan</span>(a), <span class="hljs-number">0</span>), g.<span class="hljs-title function_ invoke__">addPoint</span>(L, L*math.<span class="hljs-title function_ invoke__">tan</span>(a), <span class="hljs-number">0</span>),
+     g.<span class="hljs-title function_ invoke__">addPoint</span>(L, <span class="hljs-number">0.004</span> + L*math.<span class="hljs-title function_ invoke__">tan</span>(b), <span class="hljs-number">0</span>), g.<span class="hljs-title function_ invoke__">addPoint</span>(<span class="hljs-number">0.002</span>, <span class="hljs-number">0.004</span>, <span class="hljs-number">0</span>)]
+l = [g.<span class="hljs-title function_ invoke__">addLine</span>(p[i], p[(i + <span class="hljs-number">1</span>) % <span class="hljs-number">4</span>]) <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">4</span>)]
+s = g.<span class="hljs-title function_ invoke__">addPlaneSurface</span>([g.<span class="hljs-title function_ invoke__">addCurveLoop</span>(l)])
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">ratio</span>(<span class="hljs-params">H, first, n</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Growth ratio so that n cells with the given first height fill H.&quot;&quot;&quot;</span>
+    lo, hi = <span class="hljs-number">1.0</span> + <span class="hljs-number">1e-9</span>, <span class="hljs-number">2.0</span>
+    <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">100</span>):
+        r = <span class="hljs-number">0.5</span>*(lo + hi)
+        lo, hi = (r, hi) <span class="hljs-keyword">if</span> first*(r**n - <span class="hljs-number">1</span>)/(r - <span class="hljs-number">1</span>) &lt; H <span class="hljs-keyword">else</span> (lo, r)
+    <span class="hljs-keyword">return</span> r
+H = <span class="hljs-number">0.004</span> + L*math.<span class="hljs-title function_ invoke__">tan</span>(b) - L*math.<span class="hljs-title function_ invoke__">tan</span>(a)
+r = ratio(H, first, ny)
+g.<span class="hljs-property">mesh</span>.<span class="hljs-title function_ invoke__">setTransfiniteCurve</span>(l[<span class="hljs-number">0</span>], nx + <span class="hljs-number">1</span>); g.<span class="hljs-property">mesh</span>.<span class="hljs-title function_ invoke__">setTransfiniteCurve</span>(l[<span class="hljs-number">2</span>], nx + <span class="hljs-number">1</span>)
+g.<span class="hljs-property">mesh</span>.<span class="hljs-title function_ invoke__">setTransfiniteCurve</span>(l[<span class="hljs-number">1</span>], ny + <span class="hljs-number">1</span>, <span class="hljs-string">&quot;Progression&quot;</span>, r)
+g.<span class="hljs-property">mesh</span>.<span class="hljs-title function_ invoke__">setTransfiniteCurve</span>(l[<span class="hljs-number">3</span>], ny + <span class="hljs-number">1</span>, <span class="hljs-string">&quot;Progression&quot;</span>, -r)
+g.<span class="hljs-property">mesh</span>.<span class="hljs-title function_ invoke__">setTransfiniteSurface</span>(s); g.<span class="hljs-property">mesh</span>.<span class="hljs-title function_ invoke__">setRecombine</span>(<span class="hljs-number">2</span>, s)
+g.<span class="hljs-title function_ invoke__">synchronize</span>()
+<span class="hljs-keyword">for</span> name, c <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>((<span class="hljs-string">&quot;wall&quot;</span>, <span class="hljs-string">&quot;outlet&quot;</span>, <span class="hljs-string">&quot;farfield&quot;</span>, <span class="hljs-string">&quot;inlet&quot;</span>), l):
+    gmsh.<span class="hljs-property">model</span>.<span class="hljs-title function_ invoke__">addPhysicalGroup</span>(<span class="hljs-number">1</span>, [c], name=name)
+gmsh.<span class="hljs-property">model</span>.<span class="hljs-title function_ invoke__">addPhysicalGroup</span>(<span class="hljs-number">2</span>, [s], name=<span class="hljs-string">&quot;fluid&quot;</span>)
+gmsh.<span class="hljs-property">model</span>.<span class="hljs-property">mesh</span>.<span class="hljs-title function_ invoke__">generate</span>(<span class="hljs-number">2</span>)
+quads = gmsh.<span class="hljs-property">model</span>.<span class="hljs-property">mesh</span>.<span class="hljs-title function_ invoke__">getElementsByType</span>(<span class="hljs-number">3</span>)[<span class="hljs-number">0</span>]
+q = gmsh.<span class="hljs-property">model</span>.<span class="hljs-property">mesh</span>.<span class="hljs-title function_ invoke__">getElementQualities</span>(quads, <span class="hljs-string">&quot;minSJ&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;growth ratio <span class="hljs-subst">{r:<span class="hljs-number">.3</span>f}</span>, <span class="hljs-subst">{<span class="hljs-built_in">len</span>(quads)}</span> quads, worst scaled Jacobian <span class="hljs-subst">{<span class="hljs-built_in">min</span>(q):<span class="hljs-number">.3</span>f}</span>&quot;</span>)
+gmsh.<span class="hljs-title function_ invoke__">write</span>(<span class="hljs-string">&quot;cone.su2&quot;</span>)
+gmsh.<span class="hljs-title function_ invoke__">finalize</span>()</code></pre></div>
+<div class="code plain"><pre><code>growth ratio 1.064, 24000 quads, worst scaled Jacobian 0.967</code></pre></div>
+<p>Growth above 1.2 is too fast: use more cells or a larger first cell.</p>
+<p>Other meshers: <strong>snappyHexMesh</strong>, <strong>cfMesh</strong>, <strong>Pointwise/Fidelity</strong>, <strong>GridPro</strong>, <strong>ICEM CFD</strong>, <strong>Salome</strong>, <strong>pyHyp</strong>, <strong>Netgen</strong>, <strong>TetGen</strong>, <strong>MMG</strong> and <strong>refine</strong> (adaption).</p>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="design/gmsh#48851"></div>
+<div class="q" data-q="design/gmsh#5ef88"></div>
+<div class="q" data-q="design/gmsh#5d12e"></div>
+<div class="q" data-q="design/gmsh#f2e79"></div>
+<div class="q" data-q="design/gmsh#647af"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/design/xfoil-avl.html"><span>Previous</span>XFOIL and AVL</a><a class="next" href="../../learn/design/paraview.html"><span>Next lesson</span>ParaView and Tecplot</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#first-mesh">First mesh</a></li><li><a href="#control-size">Control size</a></li><li><a href="#structured-blocks">Structured blocks</a></li><li><a href="#in-python">In Python</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"design/gmsh#48851","q":"Write the Gmsh line that names curve 7 as physical curve \u003ccode>wall\u003c/code>.","e":"Do not forget the semicolon.","t":["Physical Curve(\"wall\") = {7};","Physical Line(\"wall\") = {7};"]},{"id":"design/gmsh#5ef88","q":"Write the shell command that makes a 3-D mesh of \u003ccode>duct.geo\u003c/code> in \u003ccode>duct.msh\u003c/code> without opening the window.","e":"\u003ccode>-2\u003c/code> for a surface mesh.","t":["gmsh -3 duct.geo -o duct.msh","gmsh duct.geo -3 -o duct.msh"],"sh":1},{"id":"design/gmsh#5d12e","q":"Which line turns the triangles of surface 1 into quads?","e":"With a transfinite surface you get a structured grid.","t":["Recombine Surface {1};","Recombine Surface{1};"]},{"id":"design/gmsh#f2e79","q":"First cell \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmsup>\u003cmn>10\u003c/mn>\u003cmrow>\u003cmo>−\u003c/mo>\u003cmn>5\u003c/mn>\u003c/mrow>\u003c/msup>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">10^{-5}\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.8141em;\">\u003c/span>\u003cspan class=\"mord\">1\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord\">0\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.8141em;\">\u003cspan style=\"top:-3.063em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mtight\">\u003cspan class=\"mord mtight\">−\u003c/span>\u003cspan class=\"mord mtight\">5\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span> m, growth ratio 1.2, 30 cells. How thick is the layer in mm?","e":"\u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmi>h\u003c/mi>\u003cmtext> \u003c/mtext>\u003cmo stretchy=\"false\">(\u003c/mo>\u003cmsup>\u003cmi>r\u003c/mi>\u003cmi>n\u003c/mi>\u003c/msup>\u003cmo>−\u003c/mo>\u003cmn>1\u003c/mn>\u003cmo stretchy=\"false\">)\u003c/mo>\u003cmi mathvariant=\"normal\">/\u003c/mi>\u003cmo stretchy=\"false\">(\u003c/mo>\u003cmi>r\u003c/mi>\u003cmo>−\u003c/mo>\u003cmn>1\u003c/mn>\u003cmo stretchy=\"false\">)\u003c/mo>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">h\\,(r^n-1)/(r-1)\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:1em;vertical-align:-0.25em;\">\u003c/span>\u003cspan class=\"mord mathnormal\">h\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.1667em;\">\u003c/span>\u003cspan class=\"mopen\">(\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.0278em;\">r\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.6644em;\">\u003cspan style=\"top:-3.063em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mathnormal mtight\">n\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">−\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:1em;vertical-align:-0.25em;\">\u003c/span>\u003cspan class=\"mord\">1\u003c/span>\u003cspan class=\"mclose\">)\u003c/span>\u003cspan class=\"mord\">/\u003c/span>\u003cspan class=\"mopen\">(\u003c/span>\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.0278em;\">r\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">−\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:1em;vertical-align:-0.25em;\">\u003c/span>\u003cspan class=\"mord\">1\u003c/span>\u003cspan class=\"mclose\">)\u003c/span>\u003c/span>\u003c/span>\u003c/span>.","n":11.8,"tol":0.23600000000000002,"u":"mm"},{"id":"design/gmsh#647af","q":"You set 61 points on opposite sides, but the surface will not become structured. The other pair has 81 and 80 points. What is wrong?","e":"","m":"Transfinite surfaces need the same number of points on opposite sides. 81 and 80 do not match. Set both to the same value. The surface must also have three or four corners, or you must list the corners.","r":["Opposite curves must have equal counts","Three or four corners, or corners listed"]}]</script>
+<script type="application/json" id="cdata">{}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>

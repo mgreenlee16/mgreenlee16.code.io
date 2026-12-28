@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAD | Learn Code</title>
+<meta name="description" content="Parametric modeling that survives changes, file formats, drawings, and geometry from code.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script>try{var t=localStorage.getItem("lc.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;var s=localStorage.getItem("lc.size");if(s)document.documentElement.style.fontSize=s+"%"}catch(e){}</script>
+</head>
+<body data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><a href="../../lessons.html" aria-current="page">Lessons</a><a href="../../labs.html">Labs</a><a href="../../practice.html">Practice</a><a href="../../cards.html">Flashcards</a><a href="../../compare.html">Compare languages</a><a href="../../atlas.html">Tool atlas</a><a href="../../plans.html">Plans</a><a href="../../playground.html">Playground</a></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button><button type="button" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.500" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500a6.500 6.500 0 0 1 0 13z" fill="currentColor"/></svg></button></div></div></header>
+<main id="main">
+<div class="lay"><article class="prose" data-lesson="design/cad">
+<p class="crumb"><a href="../../lessons.html#design">Geometry, meshing and design tools</a>, lesson 1 of 7</p>
+<h1>CAD</h1>
+<p class="lead">Parametric modeling that survives changes, file formats, drawings, and geometry from code.</p>
+<p class="meta">About 30 minutes, 5 questions, 1 coding exercise<span id="lprog"></span></p>
+<h2 id="which-program">Which program</h2>
+<div class="tw"><table><thead><tr><th>Program</th><th>Where you meet it</th></tr></thead><tbody><tr><td><strong>NX</strong>, <strong>CATIA</strong></td><td>large aerospace companies</td></tr><tr><td><strong>SolidWorks</strong>, <strong>Creo</strong></td><td>suppliers, small companies, clubs</td></tr><tr><td><strong>Fusion</strong>, <strong>Onshape</strong></td><td>teams, startups, free for students or hobby use</td></tr><tr><td><strong>FreeCAD</strong></td><td>open source</td></tr><tr><td><strong>CadQuery</strong>, <strong>build123d</strong>, <strong>OpenSCAD</strong></td><td>geometry as code</td></tr></tbody></table></div>
+<p>Learn one well. The ideas carry over.</p>
+<h2 id="model-with-intent">Model with intent</h2>
+<ol>
+<li><strong>Sketch</strong> on a plane, fully constrained: no blue lines left in SolidWorks.</li>
+<li><strong>Features</strong>: extrude, revolve, sweep, loft, then fillets last.</li>
+<li><strong>Parameters</strong> with names: <code>chord</code>, <code>t_skin</code>. Drive other sizes with equations.</li>
+<li>Refer to planes and axes, not to edges that may vanish.</li>
+<li>Change a main dimension to half and double. If the model breaks, fix it now.</li>
+</ol>
+<p>Assemblies: fix one part, mate the others. Check interference and mass properties: center of gravity matters for stability.</p>
+<h2 id="geometry-for-simulation">Geometry for simulation</h2>
+<p>A CAD model for manufacture is not a CAD model for CFD. Remove bolts, small gaps, logos and fillets that do not matter. Check:</p>
+<ul>
+<li><strong>Watertight</strong>: a closed solid.</li>
+<li>No tiny edges or sliver faces. They force tiny cells.</li>
+<li>Units. A STEP file has units. An <strong>STL has none</strong>.</li>
+<li>Named faces: inlet, wall, symmetry.</li>
+</ul>
+<div class="tw"><table><thead><tr><th>Format</th><th>Holds</th><th>Use</th></tr></thead><tbody><tr><td>STEP (<code>.step</code>)</td><td>exact surfaces, units</td><td>exchange, meshing</td></tr><tr><td>IGES (<code>.igs</code>)</td><td>surfaces</td><td>old. Gaps are common</td></tr><tr><td>Parasolid (<code>.x_t</code>)</td><td>exact solids</td><td>NX, SolidWorks, Ansys</td></tr><tr><td>STL</td><td>triangles only</td><td>3-D printing, snappyHexMesh</td></tr><tr><td>DXF</td><td>2-D curves</td><td>laser and water jet</td></tr></tbody></table></div>
+<h2 id="geometry-as-code">Geometry as code</h2>
+<p>Airfoil coordinates for CAD, from the NACA formula:</p>
+<div class="code runs" data-lang="python"><div class="cb"><span>naca.py</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> matplotlib.pyplot <span class="hljs-keyword">as</span> plt
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">naca4</span>(<span class="hljs-params">code, n=<span class="hljs-number">81</span>, closed=<span class="hljs-literal">True</span></span>):
+    m, p, t = <span class="hljs-built_in">int</span>(code[<span class="hljs-number">0</span>])/<span class="hljs-number">100</span>, <span class="hljs-built_in">int</span>(code[<span class="hljs-number">1</span>])/<span class="hljs-number">10</span>, <span class="hljs-built_in">int</span>(code[<span class="hljs-number">2</span>:])/<span class="hljs-number">100</span>
+    x = <span class="hljs-number">0.5</span>*(<span class="hljs-number">1</span> - np.<span class="hljs-title function_ invoke__">cos</span>(np.<span class="hljs-title function_ invoke__">linspace</span>(<span class="hljs-number">0</span>, np.<span class="hljs-property">pi</span>, n)))
+    yt = <span class="hljs-number">5</span>*t*(<span class="hljs-number">0.2969</span>*np.<span class="hljs-title function_ invoke__">sqrt</span>(x) - <span class="hljs-number">0.1260</span>*x - <span class="hljs-number">0.3516</span>*x**<span class="hljs-number">2</span> + <span class="hljs-number">0.2843</span>*x**<span class="hljs-number">3</span> - (<span class="hljs-number">0.1036</span> <span class="hljs-keyword">if</span> closed <span class="hljs-keyword">else</span> <span class="hljs-number">0.1015</span>)*x**<span class="hljs-number">4</span>)
+    <span class="hljs-keyword">if</span> m == <span class="hljs-number">0</span>:
+        yc, dy = <span class="hljs-number">0</span>*x, <span class="hljs-number">0</span>*x
+    <span class="hljs-keyword">else</span>:
+        yc = np.<span class="hljs-title function_ invoke__">where</span>(x &lt; p, m/p**<span class="hljs-number">2</span>*(<span class="hljs-number">2</span>*p*x - x**<span class="hljs-number">2</span>), m/(<span class="hljs-number">1</span> - p)**<span class="hljs-number">2</span>*(<span class="hljs-number">1</span> - <span class="hljs-number">2</span>*p + <span class="hljs-number">2</span>*p*x - x**<span class="hljs-number">2</span>))
+        dy = np.<span class="hljs-title function_ invoke__">where</span>(x &lt; p, <span class="hljs-number">2</span>*m/p**<span class="hljs-number">2</span>*(p - x), <span class="hljs-number">2</span>*m/(<span class="hljs-number">1</span> - p)**<span class="hljs-number">2</span>*(p - x))
+    th = np.<span class="hljs-title function_ invoke__">arctan</span>(dy)
+    up = np.<span class="hljs-property">c</span>_[x - yt*np.<span class="hljs-title function_ invoke__">sin</span>(th), yc + yt*np.<span class="hljs-title function_ invoke__">cos</span>(th)]
+    lo = np.<span class="hljs-property">c</span>_[x + yt*np.<span class="hljs-title function_ invoke__">sin</span>(th), yc - yt*np.<span class="hljs-title function_ invoke__">cos</span>(th)]
+    <span class="hljs-keyword">return</span> np.<span class="hljs-title function_ invoke__">vstack</span>([up[::-<span class="hljs-number">1</span>], lo[<span class="hljs-number">1</span>:]])                 <span class="hljs-comment"># trailing edge, top, nose, bottom, trailing edge</span>
+c = naca4(<span class="hljs-string">&quot;2412&quot;</span>)
+area = <span class="hljs-number">0.5</span>*<span class="hljs-built_in">abs</span>(np.<span class="hljs-title function_ invoke__">sum</span>(c[:-<span class="hljs-number">1</span>, <span class="hljs-number">0</span>]*c[<span class="hljs-number">1</span>:, <span class="hljs-number">1</span>] - c[<span class="hljs-number">1</span>:, <span class="hljs-number">0</span>]*c[:-<span class="hljs-number">1</span>, <span class="hljs-number">1</span>]))
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">len</span>(c), <span class="hljs-string">&quot;points, area&quot;</span>, area.<span class="hljs-title function_ invoke__">round</span>(<span class="hljs-number">5</span>), <span class="hljs-string">&quot;chord^2, height&quot;</span>, (c[:, <span class="hljs-number">1</span>].<span class="hljs-title function_ invoke__">max</span>() - c[:, <span class="hljs-number">1</span>].<span class="hljs-title function_ invoke__">min</span>()).<span class="hljs-title function_ invoke__">round</span>(<span class="hljs-number">4</span>))
+np.<span class="hljs-title function_ invoke__">savetxt</span>(<span class="hljs-string">&quot;naca2412.dat&quot;</span>, c, fmt=<span class="hljs-string">&quot;%9.6f&quot;</span>, header=<span class="hljs-string">&quot;NACA 2412&quot;</span>, comments=<span class="hljs-string">&quot;&quot;</span>)
+plt.<span class="hljs-title function_ invoke__">plot</span>(*c.<span class="hljs-property">T</span>); plt.<span class="hljs-title function_ invoke__">axis</span>(<span class="hljs-string">&quot;equal&quot;</span>); plt.<span class="hljs-title function_ invoke__">show</span>()</code></pre><div class="out" hidden><pre></pre></div></div>
+<p>In SolidWorks: Insert, Curve, Curve Through XYZ Points (three columns). In OpenVSP and XFOIL, load the <code>.dat</code>.</p>
+<p>A part in CadQuery (from its documentation, not run here):</p>
+<div class="code"><div class="cb"><span>cone.py</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">import</span> cadquery <span class="hljs-keyword">as</span> cq
+L, half, r_nose = <span class="hljs-number">400.0</span>, <span class="hljs-number">7.0</span>, <span class="hljs-number">0.1</span>                        <span class="hljs-comment"># mm, degrees</span>
+<span class="hljs-keyword">import</span> math
+R = L*math.<span class="hljs-title function_ invoke__">tan</span>(math.<span class="hljs-title function_ invoke__">radians</span>(half))
+cone = cq.<span class="hljs-title function_ invoke__">Workplane</span>(<span class="hljs-string">&quot;XY&quot;</span>).<span class="hljs-title function_ invoke__">polyline</span>([(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>), (L, <span class="hljs-number">0</span>), (L, R)]).<span class="hljs-title function_ invoke__">close</span>().<span class="hljs-title function_ invoke__">revolve</span>(<span class="hljs-number">360</span>, (<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>), (<span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>))
+<span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-number">5</span>):                                    <span class="hljs-comment"># four holes for flush sensors</span>
+    x = <span class="hljs-number">80.0</span>*i
+    cone = cone.<span class="hljs-title function_ invoke__">cut</span>(cq.<span class="hljs-title function_ invoke__">Workplane</span>(<span class="hljs-string">&quot;XZ&quot;</span>, origin=(x, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>)).<span class="hljs-title function_ invoke__">workplane</span>(offset=-<span class="hljs-number">2</span>*R).<span class="hljs-title function_ invoke__">circle</span>(<span class="hljs-number">1.6</span>).<span class="hljs-title function_ invoke__">extrude</span>(R*<span class="hljs-number">2</span>))
+cq.<span class="hljs-property">exporters</span>.<span class="hljs-title function_ invoke__">export</span>(cone, <span class="hljs-string">&quot;cone.step&quot;</span>)</code></pre></div>
+<h2 id="drawings-and-tolerances">Drawings and tolerances</h2>
+<p>A drawing says what is acceptable. Learn <strong>GD&amp;T</strong> (ASME Y14.5): flatness, position, runout, datums. Only put tight tolerances where function needs them, since cost climbs steeply below ±0.05 mm. Typical: milling ±0.1 mm, careful milling ±0.025 mm, FDM printing ±0.2 to 0.5 mm.</p>
+<div class="chal" data-c="design/cad!mass-properties-of-a-polygon" data-lang="python"><h3 id="mass-properties-of-a-polygon">Exercise: Mass properties of a polygon</h3><p>Write <code>centroid(p)</code>: area and centroid <code>(A, x, y)</code> of a closed polygon given as an (n, 2) array of corners counterclockwise (first corner not repeated).</p>
+<div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">centroid</span>(<span class="hljs-params">p</span>):
+    q = np.<span class="hljs-title function_ invoke__">roll</span>(p, -<span class="hljs-number">1</span>, axis=<span class="hljs-number">0</span>)
+    c = p[:, <span class="hljs-number">0</span>]*q[:, <span class="hljs-number">1</span>] - q[:, <span class="hljs-number">0</span>]*p[:, <span class="hljs-number">1</span>]
+    A = c.<span class="hljs-title function_ invoke__">sum</span>()/<span class="hljs-number">2</span>
+    x, y = ((p + q)*c[:, <span class="hljs-literal">None</span>]).<span class="hljs-title function_ invoke__">sum</span>(<span class="hljs-number">0</span>)/(<span class="hljs-number">6</span>*A)
+    <span class="hljs-keyword">return</span> A, x, y</code></pre></div></details></div>
+<h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="design/cad#126e8"></div>
+<div class="q" data-q="design/cad#9dab9"></div>
+<div class="q" data-q="design/cad#d7e43"></div>
+<div class="q" data-q="design/cad#b807e"></div>
+<div class="q" data-q="design/cad#0047a"></div>
+
+<section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/gnc/trajectories.html"><span>Previous</span>Trajectories and orbits</a><a class="next" href="../../learn/design/openvsp.html"><span>Next lesson</span>OpenVSP</a></nav>
+</article>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#which-program">Which program</a></li><li><a href="#model-with-intent">Model with intent</a></li><li><a href="#geometry-for-simulation">Geometry for simulation</a></li><li><a href="#geometry-as-code">Geometry as code</a></li><li><a href="#drawings-and-tolerances">Drawings and tolerances</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"design/cad#126e8","q":"Which exchange format keeps exact surfaces and units, and is the usual first choice between CAD programs?","e":"AP214 and AP242 also keep colors and product data.","t":["STEP",".step",".stp"]},{"id":"design/cad#9dab9","q":"Which common format holds only triangles and no units?","e":"State the units in the file name.","t":["STL",".stl"]},{"id":"design/cad#d7e43","q":"In a NACA 2412, what is the largest thickness in percent of the chord?","e":"The first digit is camber in percent, the second its position in tenths.","n":12,"tol":0,"u":""},{"id":"design/cad#b807e","q":"Why put fillets last in the feature tree?","e":"","m":"Fillets remove edges that other features might refer to, and they are the features most likely to fail when dimensions change. At the end they can be suppressed easily, for example for simulation, and they do not break anything after them.","r":["Other features may depend on edges the fillet removes","Easy to suppress, and they fail most often"]},{"id":"design/cad#0047a","q":"You get a STEP file of a model with 4,000 faces for a CFD of its drag. What do you do before meshing?","e":"","m":"Decide which details affect the answer. Remove inner parts, fasteners, tiny fillets, text and gaps, merge sliver faces, close openings, and make one watertight outer surface. Check units and size, name the faces, and use symmetry if the flow allows. Write down every simplification.","r":["Remove details that do not matter","Watertight, clean faces","Check units, name boundaries"]}]</script>
+<script type="application/json" id="cdata">{"design/cad!mass-properties-of-a-polygon":{"lang":"python","start":"import numpy as np\n\ndef centroid(p):\n    ...","test":"A, x, y = centroid(np.array([[0., 0], [4, 0], [4, 2], [0, 2]]))\nassert abs(A - 8) \u003c 1e-12 and abs(x - 2) \u003c 1e-12 and abs(y - 1) \u003c 1e-12\nA, x, y = centroid(np.array([[0., 0], [3, 0], [0, 3]]))\nassert abs(A - 4.5) \u003c 1e-12 and abs(x - 1) \u003c 1e-12 and abs(y - 1) \u003c 1e-12\nprint(\"area and centroid work\")","expect":"area and centroid work"}}</script>
+</main>
+<footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/quiz.js"></script>
+<script src="../../assets/js/run.js"></script>
+</body>
+</html>
