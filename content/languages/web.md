@@ -91,9 +91,8 @@ print(db.execute("SELECT id FROM runs WHERE mach = ? AND cd < ?", (6, 0.02)).fet
 | JSON | APIs, settings, notebooks |
 | TOML | `pyproject.toml`, Rust, fpm |
 | XML | VTK files, JSBSim, Nek5000 parameters |
-| Lua | Eilmer input files, plug-ins, HPC modules |
+| Lua | Eilmer input files, plug-ins |
 | Scheme | Fluent journals |
-| Tcl | Pointwise, HyperMesh, FPGA tools |
 | APDL | Ansys Mechanical |
 | Ada, SPARK | flight software, avionics |
 | Verilog, VHDL | FPGAs |

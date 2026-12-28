@@ -19,7 +19,7 @@ You open a file, add **filters**, and each makes a new object in the Pipeline Br
 | Integrate Variables | forces and flow rates |
 | Resample To Image | uniform data for Python |
 
-Formats: `.vtu`, `.vts`, `.pvtu`, `.foam` (an empty file for OpenFOAM), `.cgns`, Plot3D, Tecplot ASCII, `.xdmf`, `.case`.
+[Formats it reads](https://www.kitware.com/terms/PVCoveredFileFormats.pdf): `.vtu`, `.vts`, `.pvtu`, `.foam` (an empty file for OpenFOAM), `.cgns`, Plot3D, Tecplot ASCII, `.xdmf`, `.case`.
 
 ## Numerical schlieren
 
@@ -76,7 +76,7 @@ In plain Python, **PyVista** reads the same files with less typing: `pv.read("fl
 
 ## Tecplot
 
-Common in hypersonics labs. ASCII format is easy to write:
+Tecplot 360 is a commercial plotting program. Its text format is easy to write, and ParaView reads it too, so you can check your file for free:
 
 ```python run file=tecplot.py
 import numpy as np, io
@@ -92,7 +92,7 @@ write_tecplot(out, ["x", "y", "Mach"], [x, y, 6 - 10*y])
 print(out.getvalue())
 ```
 
-Macros (`.mcr`) and `pytecplot` automate it. `Record Macro` works like ParaView's trace. Frames, linking and **Extract, Precise Line** are what you use most.
+[PyTecplot](https://www.tecplot.com/docs/pytecplot/) drives it from Python, and it can record your clicks as a script, like ParaView's trace. It needs a Tecplot license, so it was not run here.
 
 ## Honest pictures
 

@@ -101,25 +101,34 @@ energy is kept: mean temperature 1193.0</pre></div></div>
 <p>The three temperatures move toward one value. That is equilibration by collisions, from first principles.</p>
 <h2 id="codes">Codes</h2>
 <ul>
-<li><strong>SPARTA</strong> (Sandia): open, parallel, GPU. Input looks like LAMMPS.</li>
-<li><strong>dsmcFoam+</strong> in hyStrath, <strong>MONACO</strong>, <strong>DAC</strong> (NASA), Bird&#39;s <strong>DS2V</strong>.</li>
-<li><strong>Hybrid</strong> methods use Navier–Stokes where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><msub><mi>n</mi><mrow><mi>G</mi><mi>L</mi><mi>L</mi></mrow></msub><mo>&lt;</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">Kn_{GLL}&lt;0.05</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">G</span><span class="mord mathnormal mtight">LL</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.05</span></span></span></span> and DSMC elsewhere.</li>
+<li><strong>SPARTA</strong>, from Sandia: open source, parallel.</li>
+<li><strong>hyStrath</strong>, based on OpenFOAM, contains a DSMC solver.</li>
+<li><strong>Hybrid</strong> methods use Navier–Stokes where the gradient-length Knudsen number is below about 0.05, and DSMC elsewhere.</li>
 </ul>
-<div class="code plain"><div class="cb"><span>in.sphere</span><button class="cp" type="button">Copy</button></div><pre><code>seed            12345
+<p>This is SPARTA&#39;s own first example, flow around a circle, from its tutorial slides. Run it with <code>spa_serial &lt; in.circle</code>:</p>
+<div class="code plain"><div class="cb"><span>in.circle</span><button class="cp" type="button">Copy</button></div><pre><code>seed            12345
 dimension       2
-global          nrho 1.0e20 fnum 5.0e16 gridcut 0.0
-boundary        o ar p
-create_box      -0.3 0.5 0.0 0.4 -0.5 0.5
-create_grid     160 80 1
-species         air.species N2 O2
-mixture         air N2 frac 0.79
-mixture         air O2 frac 0.21
-mixture         air vstream 7500.0 0 0 temp 200.0
+global          gridcut 0.0 comm/sort yes
+boundary        o r p
+create_box      0 10 0 10 -0.5 0.5
+create_grid     20 20 1
+balance_grid    rcb cell
+global          nrho 1.0 fnum 0.001
+species         air.species N O
+mixture         air N O vstream 100.0 0 0
+read_surf       data.circle
+surf_collide    1 diffuse 300.0 0.0
+surf_modify     all collide 1
 collide         vss air air.vss
-surf_collide    1 diffuse 300.0 1.0
-timestep        1.0e-7
-run             5000</code></pre></div>
-<p>This input shows the form only. It was not run, and it has no body yet.</p>
+fix             in emit/face air xlo
+timestep        0.0001
+stats           100
+stats_style     step cpu np nattempt ncoll nscoll nscheck
+run             1000</code></pre></div>
+<div class="tw"><table><thead><tr><th>Line</th><th>Means</th></tr></thead><tbody><tr><td><code>boundary o r p</code></td><td>x is open, y reflects, z is periodic</td></tr><tr><td><code>global nrho fnum</code></td><td>number density, and how many molecules each particle stands for</td></tr><tr><td><code>surf_collide 1 diffuse 300.0 0.0</code></td><td>wall at 300 K, accommodation coefficient 0</td></tr><tr><td><code>fix in emit/face air xlo</code></td><td>particles enter at the left side</td></tr></tbody></table></div>
+<p>The values are for learning, not a real gas state.</p>
+<aside class="note check"><b class="nt">Check it yourself</b><p>SPARTA was not run here. The input is in SPARTA&#39;s <code>examples/circle</code> folder and in the <a href="https://sparta.github.io/pdf/sparta_2015_basics.pdf" rel="noopener">tutorial slides</a>, which print the expected log: 400 grid cells, 50 lines read, and about 44,000 particles at step 1,000. The <a href="https://sparta.github.io/" rel="noopener">manual</a> has a page for each command.</p>
+</aside>
 <h2 id="check-yourself">Check yourself</h2>
 <div class="q" data-q="hypersonics/rarefied#c0005"></div>
 <div class="q" data-q="hypersonics/rarefied#df362"></div>

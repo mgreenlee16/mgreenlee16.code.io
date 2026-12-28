@@ -80,10 +80,12 @@ Program received signal SIGFPE, Arithmetic exception.
 <ol>
 <li>Choose <strong>Open in</strong>, then <strong>OnlineGDB</strong>. The code is copied and the site opens in a new tab.</li>
 <li>Replace the example there with the copied code. Set a breakpoint on the line <code>sum += u[i];</code> by clicking beside its line number.</li>
-<li>Press <strong>Debug</strong> and start the program. It stops at the breakpoint.</li>
+<li>Press <strong>Debug</strong>. The program stops at the breakpoint.</li>
 <li>Continue from stop to stop, and watch <code>i</code> and <code>sum</code> in the list of local variables. The commands of the table above also work in its console.</li>
 </ol>
 <p>How many times does the loop stop, and what is <code>i</code> the last time? Then correct one character.</p>
+<aside class="note check"><b class="nt">Check it yourself</b><p><a href="https://docs.onlinegdb.com/IDE/" rel="noopener">OnlineGDB&#39;s manual</a> names every button: <strong>Step Over</strong> runs a line without entering functions, <strong>Step Into</strong> enters them, <strong>Step Out</strong> leaves. You can check the answer without a debugger too: add <code>printf(&quot;%d &quot;, i);</code> to the loop and press Run.</p>
+</aside>
 <h2 id="catch-nan-where-it-starts">Catch NaN where it starts</h2>
 <div class="code runs" data-lang="c"><div class="cb"><span class="lt" data-l="c">C</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-meta">#<span class="hljs-keyword">define</span> _GNU_SOURCE</span>
 <span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;fenv.h&gt;</span></span>

@@ -73,7 +73,7 @@ With `janaf`, check the temperature range of the polynomials (`Tlow`, `Thigh`). 
 - No built-in thermochemical nonequilibrium.
 - `p`, `T` and `U` are set at inlets; `rho` follows.
 
-For steady hypersonic heating, SU2, DPLR, US3D, LAURA or Eilmer are usually better tools. OpenFOAM shines when you need to change the equations.
+For steady hypersonic heating, run the same case in [SU2](@su2/hypersonic) too and compare. OpenFOAM shines when you need to change the equations.
 
 ## Start-up at high Mach number
 

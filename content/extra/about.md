@@ -26,9 +26,42 @@ The output below a code example is real: a run of exactly that code made for thi
 | Julia, Rust, JavaScript, shell | Julia, rustc, Node.js, Bash |
 | OpenFOAM | v2412 |
 | SU2 | 8.3.0 |
-| CalculiX, Gmsh, FEniCSx, ParaView, XFOIL | current open releases |
+| CalculiX, Gmsh, FEniCSx, ParaView, XFOIL, CadQuery | current open releases |
+| Nastran decks (static, modes, buckling) | **MYSTRAN 18**, an open solver that reads them, not MSC Nastran |
+| AVL input | AVL inside the Python package OptVL 2.6 |
+| PyTorch, JAX | on a CPU |
+| Kokkos, OpenACC, OpenMP for GPUs | on a CPU: the numbers were checked, not the speed |
+| CUDA | compiled with NVIDIA's compiler, not executed |
+| Names in PyFluent and PyMAPDL scripts | against the lists inside those packages. Ansys itself was not run |
 
-**Not run**, and written from public documentation: Ansys products, STAR-CCM+, Simulink, Nastran, Abaqus, Eilmer, AVL, OpenVSP, PyTorch, CUDA, and all restricted codes (DPLR, LAURA, US3D, FUN3D, STABL and others). Lessons say so at the top or next to the code. Menus and options change between versions: trust the manual of yours.
+## Nothing you cannot check
+
+Some programs could not be run here: **Ansys, Simulink, Stateflow, STAR-CCM+, MSC Nastran, Abaqus, Eilmer, OpenVSP, SPARTA and the restricted NASA and university codes**. Their lessons follow one rule:
+
+- Every section ends with a box called **Check it yourself**. It links the official page behind the section, or gives you something to run, or both.
+- Where a known answer exists, it is calculated on the page, so you can compare the program with theory.
+- What had neither a source nor a test was taken out.
+
+A link shows what the maker says. It does not show that your setup is right, so still run a small case with a known answer.
+
+## Set aside until you can check it
+
+These topics are **not taught** on this site, because no public source or test was found for them:
+
+| Topic | What would settle it |
+|---|---|
+| STAR-CCM+ macro code and menu paths | a license, and a macro you record yourself |
+| CFX's expression language, and how to use COMSOL | a license for each |
+| Fluent: how to answer the questions of long text commands, laminar zones, changing settings automatically during a run | typing the command in your version |
+| Fluent: heat-flux user functions, and transition models at Mach 6 | a run compared with an experiment |
+| SpaceClaim buttons and Ansys Meshing's recommended numbers | the program in front of you |
+| Simulink: actuator blocks, Simulink Test, and certification of generated code | MATLAB with those toolboxes, and your course |
+| OpenVSP: names of wing-section parameters in Python | the free program |
+| How to run DPLR, LAURA, US3D, FUN3D, VULCAN or STABL | access through your research group, and its training |
+| How fast a solver runs on a GPU | your own measurement |
+| CBAERO, MINIVER, POST2, CFD++, GASP, Kestrel, LS-DYNA, ZAERO, MSES | their owners' documentation |
+
+If you get access to one of these, start with a case whose answer you know. [Moving between codes](@ansys/other-commercial) lists good ones.
 
 The labs are teaching models. They are checked against exact solutions where these exist, but they are not design tools.
 

@@ -13,14 +13,14 @@ mins: 40
 | Cartesian with cut cells | fully automatic, adaptive | thin boundary layers |
 | Overset (Chimera) | moving parts | interpolation, setup |
 
-Tools: Pointwise (now Fidelity), GridPro, Ansys Meshing and Fluent Meshing, ICEM, snappyHexMesh, cfMesh, [Gmsh](@design/gmsh), Construct2D, NASA's Chimera Grid Tools.
+Lessons here cover [Gmsh](@design/gmsh), [blockMesh](@openfoam/first-case), [snappyHexMesh](@openfoam/snappyhexmesh) and [Ansys](@ansys/geometry-meshing).
 
 ## Quality
 
 | Measure | Good | Trouble |
 |---|---|---|
 | Non-orthogonality | < 50° | > 70–80° |
-| Skewness (Ansys, 0–1) | < 0.8 | > 0.95 |
+| Skewness ([Fluent](https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_ug/flu_ug_GridQuality.html), 0–1) | near 0 | > 0.95 |
 | Skewness (OpenFOAM) | < 2 | > 4 |
 | Aspect ratio | any along walls, < 5 elsewhere | > 1000 in double precision needs care |
 | Growth ratio | 1.1–1.2 | > 1.3 near walls |

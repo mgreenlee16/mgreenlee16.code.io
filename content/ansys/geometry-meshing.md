@@ -1,72 +1,120 @@
 ---
 title: Geometry and meshing in Ansys
-blurb: Clean geometry, named selections, inflation layers, and Fluent Meshing's watertight workflow.
+blurb: Zone names that Fluent understands, inflation layers you can calculate, Fluent Meshing, and quality limits.
 mins: 40
+verify: docs
 ---
-> [!warn] Ansys products are licensed and were not run for this site. Menus, commands and code follow Ansys documentation, and names change between releases. Check them in your version.
+> [!warn]
+> Not run here. Each section names the official page it follows. The layer calculations are plain arithmetic, so you can check those on this page.
 
-## Clean first
+## Names become boundary types
 
-Most meshing trouble comes from CAD. In **SpaceClaim**:
+Give each group of faces a name before you mesh. The name becomes the zone name in Fluent, and Ansys Meshing also uses it to choose the **type**:
 
-- Repair tab: Stitch, Gaps, Missing Faces, Split Edges, Extra Edges, Small Faces.
-- Prepare tab: **Enclosure** (box around the body), Volume Extract (the fluid inside), Shared Topology for bodies that touch.
-- Remove what the flow does not feel: bolts, small fillets, logos.
-- For 2-D, make a surface in the **XY plane** and set the analysis type to 2D in the Geometry cell.
+- Case does not matter.
+- An exact match with a type name wins, then partial matches and abbreviations.
+- Anything it does not recognize becomes a **WALL**.
+- A name with two types in it can go wrong: `wall_inlet_flange` becomes a wall.
 
-**Named selections** (select faces, press Ctrl+G) become zone names in Fluent. Names that contain `inlet`, `outlet`, `wall`, `symmetry` or `farfield` get the matching type automatically.
+So use names that contain one clear type, such as `velocity_inlet`, `pressure_outlet` or `symmetry`. Then open Fluent's boundary list and check the type of every zone.
 
-## Ansys Meshing
+Names stay with the geometry. When you mesh again, journals and scripts still find the same zones.
 
-| Control | Typical for external flow |
-|---|---|
-| Physics preference | CFD, Fluent |
-| Element size | body length / 20 |
-| Curvature normal angle | 5° to 12° |
-| Growth rate | 1.1 to 1.2 |
-| Face sizing on the wing | chord / 100 |
-| Body of influence | wake, shock region |
-| Inflation | first layer thickness, 20 to 35 layers, growth 1.2 |
-| Quality limit | skewness below 0.9 |
+> [!check]
+> [Exporting to Fluent: standard zone types](https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/wb_msh/msh_export_fluent_under_zones.html) lists the matching rules, with the flange example.
 
-**Inflation options**: *First Layer Thickness* gives you direct control of $y^+$ and is the best for CFD. *Smooth Transition* matches the last layer to the outer cells. *Total Thickness* needs the boundary-layer estimate.
+## Inflation layers
 
-For structured meshes: slice the body into six-sided blocks, then use Face Meshing (mapped), Edge Sizing with bias, MultiZone or Sweep. **ICEM CFD** gives full multi-block control.
+Inflation grows thin layers from the wall. The options that matter most:
+
+| Option | You give | Use it when |
+|---|---|---|
+| Smooth Transition (the default) | transition ratio, 0.272 by default | the layer height is not critical |
+| First Layer Thickness | the first height | you need a certain $y^+$ |
+| Total Thickness | the total height | you know the boundary-layer thickness |
+
+The growth rate is 1.2 by default. With first height $h$, growth $r$ and $n$ layers, the total is
+
+$$H=h\,\frac{r^n-1}{r-1}$$
+
+```python run
+def layers(h, r, n):
+    """Total height, and height of the last layer."""
+    return h*(r**n - 1)/(r - 1), h*r**(n - 1)
+for r in (1.1, 1.2, 1.3):
+    H, last = layers(8e-6, r, 30)
+    print(f"growth {r}: total {H*1e3:7.3f} mm, last layer {last*1e3:6.3f} mm")
+```
+
+The last layer should be about as high as the cell that follows it. If it is not, change the number of layers or the size outside.
 
 :::lab yplus
 
-## Fluent Meshing: watertight workflow
+How many cells does the layer need? Ansys asks for at least 10 across the boundary layer, and calls 20 desirable. For heat transfer it asks for $y^+$ of about 1.
 
-This is the modern way for 3-D. It guides you through the tasks:
+> [!check]
+> [Inflation options](https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/wb_msh/msh_Inflation_Opt_Global.html), [growth rate](https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/wb_msh/msh_Expan_Factor.html), [cells in the boundary layer](https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/flu_ug/flu_ug_sec_turb_choosing.html). Check the sum yourself: add 30 layers one by one in Python.
 
-1. Import geometry
-2. Add local sizing (curvature, proximity, body of influence)
-3. Generate the surface mesh: check skewness < 0.7
-4. Describe geometry: fluid regions, share topology
-5. Update boundaries and regions
-6. Add boundary layers
-7. Generate the volume mesh: **poly-hexcore** (Mosaic) is the best default, polyhedra second
+## Fluent Meshing: the watertight workflow
 
-The **fault-tolerant** workflow wraps dirty or open CAD.
+For 3-D, Fluent has its own mesher. Its **watertight geometry** workflow is a list of tasks that you complete from top to bottom:
+
+1. Import the geometry.
+2. Add local sizing. A **body of influence** makes the mesh finer inside a volume, such as a wake.
+3. Generate the surface mesh.
+4. Describe the geometry: only fluid regions, with or without voids.
+5. Update the boundaries and regions: check every type here.
+6. Add the boundary layers.
+7. Generate the volume mesh: polyhedra, poly-hexcore, tetrahedra or hexcore.
+
+**Poly-hexcore** fills most of the volume with cubes and joins them to the layers with polyhedra.
+
+The best practice is Ansys' own tutorial of the **ONERA M6 wing**. It takes you from the CAD file to a solution at Mach 0.8395, and the wing has published wind-tunnel data to compare with.
+
+> [!check]
+> [Modeling External Compressible Flow, ONERA M6](https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/flu_tg/flu_tg_oneram6_wing.html) goes through each task with its settings. [Volume mesh task](https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/flu_ug/tgd_user_workflow_guided_tasks_vol_mesh_gen.html), [poly-hexcore](https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/flu_ug/tgd_user_poly_hexcore_mesh.html). NASA's [ONERA M6 page](https://www.grc.nasa.gov/www/wind/valid/m6wing/m6wing.html) has the test data.
 
 ## Quality
 
-| Measure | Range | Aim |
-|---|---|---|
-| Skewness | 0 good, 1 bad | max < 0.9, average < 0.3 |
-| Orthogonal quality | 1 good, 0 bad | min > 0.1, better 0.2 |
-| Aspect ratio | | high only in layers |
+**Orthogonal quality** runs from 0 (bad) to 1 (good). Fluent Meshing's guide sorts it into bands:
 
-In Fluent: `/mesh/check` and `/mesh/quality`. If orthogonal quality is under 0.05, use `/mesh/repair-improve/improve-quality`, and then fix the geometry that caused it.
+| Orthogonal quality | Rating |
+|---|---|
+| 0.9 to 1 | excellent |
+| 0.75 to 0.9 | good |
+| 0.5 to 0.75 | fair |
+| 0.25 to 0.5 | poor |
+| above 0 to 0.25 | bad |
 
-> [!aero]
-> For supersonic bodies: poly-hexcore with layers, one or two solution **adaptions** on density gradient in Fluent, and an extra body of influence along the expected shock. For heating, a structured or prism mesh from wall to shock is still much better.
+Fluent's own minimum: the worst cell must be **above 0.01**, with an average that is much higher. **Skewness** runs the other way, from 0 (good) to 1 (bad). For triangles and tetrahedra the worst cell should stay below 0.95.
+
+These are limits for running at all, not targets. In Fluent's console:
+
+```scheme
+/mesh/check
+/mesh/quality
+/mesh/repair-improve/improve-quality
+```
+
+`check` looks for errors such as negative volumes. `quality` prints the worst values. `improve-quality` tries to repair poor cells.
+
+> [!check]
+> [Mesh quality](https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_ug/flu_ug_GridQuality.html) has the 0.01 and 0.95 limits. [Quality measures](https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_ug/tgd_user_report.html) has the bands. The commands are in the [Fluent Text Command List](https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/pdf/Ansys_Fluent_Text_Command_List.pdf).
 
 ## Check yourself
 
 ??? First layer 8 μm, growth 1.2, 30 layers. What is the total inflation thickness in mm?
 = 9.455 ~ 1% mm
 ! $8\times10^{-6}(1.2^{30}-1)/0.2$.
+
+??? The same layers: how high is the last one, in mm?
+= 1.583 ~ 1% mm
+! $8\times10^{-6}\cdot1.2^{29}$.
+
+??? Write a Python expression for the total height, with first height `h`, growth `r` and `n` layers.
+~ h*(r**n - 1)/(r - 1)
+~ h*(1 - r**n)/(1 - r)
+! A geometric series.
 
 ??? Which skewness is better, 0.2 or 0.9? Type the number.
 = 0.2 ~ 0
@@ -75,14 +123,23 @@ In Fluent: `/mesh/check` and `/mesh/quality`. If orthogonal quality is under 0.0
 ??? Write the Fluent text command that reports mesh quality.
 ~ /mesh/quality
 ~ mesh/quality
-! `/mesh/check` looks for negative volumes and wrong handedness.
+! `/mesh/check` looks for errors in the mesh.
+
+??? What boundary type does a zone get if you name it `wall_inlet_flange`?
+~ wall
+! The name is ambiguous. `velocity_inlet` is clear.
+
+??? Which inflation option do you choose when you know the first cell height for $y^+=1$?
+~ First Layer Thickness
+~ First Layer Height
+! The default, Smooth Transition, works out the height from the neighboring cells.
 
 ??? Why name faces before meshing instead of clicking on them in Fluent?
-& Named selections stay attached to the geometry, so when the shape or the mesh changes, zones keep their names and types. Journals and scripts then work without changes, and boundary conditions do not land on the wrong face.
+& The names belong to the geometry, so when the shape or mesh changes, the zones keep their names and types. Journals and scripts then work without changes, and boundary conditions do not land on the wrong face.
 + Names survive a new mesh
 + Scripts and settings can be reused
 
-??? Your minimum orthogonal quality is 0.01 in 12 cells of 3 million. What do you do?
-& Find the cells by displaying them, since they usually sit at one geometric flaw such as a sliver face or sharp gap. Fix the geometry or local size there. Improve-quality in Fluent helps for a few cells. Do not ignore them: a handful can make the run diverge.
-+ Locate the cells
-+ Fix geometry or local sizing, or improve quality
+??? The report says the minimum orthogonal quality is 0.005 in 12 cells of 3 million. What do you do?
+& That is below Fluent's limit of 0.01. Find the cells by displaying them, and fix the geometry or the local size where they sit. `improve-quality` may repair a few. Then run the quality report again.
++ Below the limit, so it cannot be ignored
++ Locate the cells and fix the cause, or improve them, and check again

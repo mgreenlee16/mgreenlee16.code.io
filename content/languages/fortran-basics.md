@@ -1,11 +1,11 @@
 ---
 title: Fortran basics
-blurb: The language of DPLR, OVERFLOW, LAURA, FUN3D and half of all research codes, in its modern form.
+blurb: The language of DPLR, LAURA and much other research code, in its modern form.
 mins: 45
 ---
 ## Why learn it
 
-Many hypersonic codes are Fortran: DPLR, LAURA, US3D, OVERFLOW, VULCAN, FUN3D in part, and most stability codes. So is LAPACK. Modern Fortran (90 and later) is a clean language with excellent arrays. You will meet old Fortran 77 too: see [Reading legacy codes](@practice/legacy-codes).
+NASA's hypersonic codes [DPLR](https://ntrs.nasa.gov/citations/20110006930) and [LAURA](https://software.nasa.gov/software/LAR-19734-1) are written in Fortran. So is [LAPACK](https://www.netlib.org/lapack/), which NumPy and MATLAB use for linear algebra. Modern Fortran (90 and later) is a clean language with excellent arrays. You will meet old Fortran 77 too: see [Reading legacy codes](@practice/legacy-codes).
 
 ```fortran run
 program shock

@@ -75,28 +75,45 @@ The three temperatures move toward one value. That is equilibration by collision
 
 ## Codes
 
-- **SPARTA** (Sandia): open, parallel, GPU. Input looks like LAMMPS.
-- **dsmcFoam+** in hyStrath, **MONACO**, **DAC** (NASA), Bird's **DS2V**.
-- **Hybrid** methods use Navier–Stokes where $Kn_{GLL}<0.05$ and DSMC elsewhere.
+- **SPARTA**, from Sandia: open source, parallel.
+- **hyStrath**, based on OpenFOAM, contains a DSMC solver.
+- **Hybrid** methods use Navier–Stokes where the gradient-length Knudsen number is below about 0.05, and DSMC elsewhere.
 
-```text file=in.sphere
+This is SPARTA's own first example, flow around a circle, from its tutorial slides. Run it with `spa_serial < in.circle`:
+
+```text file=in.circle
 seed            12345
 dimension       2
-global          nrho 1.0e20 fnum 5.0e16 gridcut 0.0
-boundary        o ar p
-create_box      -0.3 0.5 0.0 0.4 -0.5 0.5
-create_grid     160 80 1
-species         air.species N2 O2
-mixture         air N2 frac 0.79
-mixture         air O2 frac 0.21
-mixture         air vstream 7500.0 0 0 temp 200.0
+global          gridcut 0.0 comm/sort yes
+boundary        o r p
+create_box      0 10 0 10 -0.5 0.5
+create_grid     20 20 1
+balance_grid    rcb cell
+global          nrho 1.0 fnum 0.001
+species         air.species N O
+mixture         air N O vstream 100.0 0 0
+read_surf       data.circle
+surf_collide    1 diffuse 300.0 0.0
+surf_modify     all collide 1
 collide         vss air air.vss
-surf_collide    1 diffuse 300.0 1.0
-timestep        1.0e-7
-run             5000
+fix             in emit/face air xlo
+timestep        0.0001
+stats           100
+stats_style     step cpu np nattempt ncoll nscoll nscheck
+run             1000
 ```
 
-This input shows the form only. It was not run, and it has no body yet.
+| Line | Means |
+|---|---|
+| `boundary o r p` | x is open, y reflects, z is periodic |
+| `global nrho fnum` | number density, and how many molecules each particle stands for |
+| `surf_collide 1 diffuse 300.0 0.0` | wall at 300 K, accommodation coefficient 0 |
+| `fix in emit/face air xlo` | particles enter at the left side |
+
+The values are for learning, not a real gas state.
+
+> [!check]
+> SPARTA was not run here. The input is in SPARTA's `examples/circle` folder and in the [tutorial slides](https://sparta.github.io/pdf/sparta_2015_basics.pdf), which print the expected log: 400 grid cells, 50 lines read, and about 44,000 particles at step 1,000. The [manual](https://sparta.github.io/) has a page for each command.
 
 ## Check yourself
 

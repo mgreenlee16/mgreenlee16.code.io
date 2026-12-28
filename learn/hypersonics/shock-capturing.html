@@ -31,7 +31,7 @@
 <li>Move the outer boundary to just outside the shock, smooth it, and make a new mesh.</li>
 <li>Repeat once or twice.</li>
 </ol>
-<p>DPLR and LAURA do this automatically. In your own code it is one interpolation:</p>
+<p>NASA&#39;s DPLR has this built in: its <a href="https://ntrs.nasa.gov/citations/20110006930" rel="noopener">manual</a> describes the same steps under grid alignment. In your own code it is one interpolation:</p>
 <div class="code runs" data-lang="python"><div class="cb"><span class="lt" data-l="python">Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
 <span class="hljs-comment"># find the shock along each wall-normal line of a structured solution p[i, j], y[i, j]</span>
 rng = np.<span class="hljs-property">random</span>.<span class="hljs-title function_ invoke__">default_rng</span>(<span class="hljs-number">2</span>)
@@ -52,7 +52,7 @@ c10,0,16.667,-5,20,-15 v-585 v-600 v-585 c-2.667,-10,-9.667,-15,-21,-15
 c-10,0,-16.667,5,-20,15z M188 15 H145 v585 v600 v585 h43z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.65em;"><span></span></span></span></span></span></span></span></span></span></span>. Common recipes:</p>
 <ul>
 <li><strong>Hybrid Riemann solver</strong>: HLLC everywhere, HLL or Rusanov on faces near shocks (also on the faces <em>parallel</em> to the flow there).</li>
-<li><strong>Modified Steger–Warming</strong> (DPLR, US3D): low dissipation at walls, original Steger–Warming at shocks.</li>
+<li><strong>Modified Steger–Warming</strong>, used in <a href="https://ntrs.nasa.gov/citations/20110006930" rel="noopener">DPLR</a>: low dissipation at walls, original Steger–Warming at shocks.</li>
 <li><strong>Entropy fix</strong> (Roe): raise small eigenvalues, not in the wall-normal direction inside the boundary layer.</li>
 </ul>
 <div class="code runs" data-lang="python"><div class="cb"><span class="lt" data-l="python">Python</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np

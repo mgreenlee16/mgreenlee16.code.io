@@ -203,7 +203,9 @@ module.exports = {
     ["Fluent journal in batch mode","`fluent 3ddp -g -t8 -i run.jou`"],
     ["Fluent UDF header","`#include \"udf.h\"`"],
     ["Fluent profile macro","`DEFINE_PROFILE(name, thread, i)`"],
-    ["APDL: select all again","`ALLSEL`"]
+    ["APDL: select all again","`ALLSEL`"],
+    ["Fluent's default operating pressure","101325 Pa. Set 0 or the mean pressure at high Mach number"],
+    ["Fluent's default temperature limit","5000 K. Raise it for entry flow"]
   ],
   "Hypersonics": [
     ["Total temperature","`T0/T = 1 + 0.2 M²` (γ = 1.4)"],
@@ -267,7 +269,9 @@ module.exports = {
     ["Discrete poles are stable","inside the unit circle"],
     ["Tustin","`s → (2/T)(z - 1)/(z + 1)`"],
     ["Simulink solver for stiff models","`ode15s`"],
-    ["MIL, SIL, PIL, HIL","model, software, processor, hardware in the loop"]
+    ["MIL, SIL, PIL, HIL","model, software, processor, hardware in the loop"],
+    ["Simulink's default solver","auto: `ode45` if the model is not stiff"],
+    ["Connect blocks by command","`Simulink.connectBlocks(\"m/A/1\", \"m/B/1\")`"]
   ],
   "Testing and data": [
     ["Nyquist","Sample above twice the highest frequency"],

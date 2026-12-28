@@ -11,7 +11,7 @@ mins: 25
 | Controls, GNC design, Simulink | MATLAB | Python with `control` |
 | Post-processing for a lab that uses MATLAB | MATLAB | Python |
 | New high-performance solver | C++ | Fortran, Julia |
-| Changing DPLR, OVERFLOW or a stability code | Fortran | |
+| Changing an existing Fortran solver | Fortran | |
 | OpenFOAM or SU2 development | C++ | Python to drive it |
 | Flight and embedded software | C, C++ | Rust, Ada |
 | GPU kernels | C++ with CUDA or Kokkos | JAX, Julia |

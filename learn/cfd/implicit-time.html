@@ -57,7 +57,7 @@ CFL   10: 34 iterations
 CFL  100: 12 iterations
 CFL    1 ramped with the residual: 42 iterations</pre></div></div>
 <h2 id="solvers-you-will-meet">Solvers you will meet</h2>
-<div class="tw"><table><thead><tr><th>Method</th><th>Used in</th></tr></thead><tbody><tr><td>Point implicit, for sources only</td><td>chemistry, turbulence</td></tr><tr><td>LU-SGS</td><td>many structured codes</td></tr><tr><td>Line relaxation</td><td>DPLR</td></tr><tr><td>Krylov (FGMRES) with ILU</td><td>SU2, FUN3D</td></tr><tr><td>Newton–Krylov</td><td>high-order codes</td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>Method</th><th>Used in</th></tr></thead><tbody><tr><td>Point implicit, for sources only</td><td>chemistry, turbulence</td></tr><tr><td>LU-SGS</td><td>many structured codes</td></tr><tr><td>Line relaxation</td><td><a href="https://ntrs.nasa.gov/citations/20110006930" rel="noopener">DPLR</a></td></tr><tr><td>Krylov (FGMRES) with ILU</td><td>SU2</td></tr><tr><td>Newton–Krylov</td><td>high-order codes</td></tr></tbody></table></div>
 <h2 id="choosing-the-cfl">Choosing the CFL</h2>
 <p>Start at 1 to 5 for hypersonic flow, from a first-order solution if needed. Ramp up as the residual falls. If the run dies in the first iterations, the start is too violent: begin with uniform flow and a thin slow layer at the wall, use first order, a robust flux, and small CFL, then switch.</p>
 <h2 id="is-it-converged">Is it converged?</h2>

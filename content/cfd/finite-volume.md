@@ -67,7 +67,7 @@ The gradient then carries values from the cell center to the face: $\phi_f=\phi_
 | | Cell-centered | Vertex-centered |
 |---|---|---|
 | Unknowns at | cell centers | mesh points, on a dual mesh |
-| Codes | OpenFOAM, Fluent, DPLR, US3D, Eilmer | SU2, FUN3D, CFX |
+| Codes you can check | OpenFOAM | SU2 |
 | On tetrahedra | more unknowns, about 6 times | fewer, with more neighbors |
 
 ## A complete example

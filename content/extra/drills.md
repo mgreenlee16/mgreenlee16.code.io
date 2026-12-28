@@ -761,7 +761,7 @@
 - The license
 
 ??? A compiled UDF differs from an interpreted one because it
-* is faster and allows all of C
+* is built by a C compiler before the run
 - needs no compiler
 - works only in 2-D
 - cannot use macros

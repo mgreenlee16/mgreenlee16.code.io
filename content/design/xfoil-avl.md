@@ -77,18 +77,18 @@ print(f"best L/D {cl[i]/cd[i]:.0f} at {a[i]:.0f} deg")
 
 These are XFOIL's numbers from the runs above. Watch transition on the upper surface (`Top_Xtr`) move from 65% to 7% of the chord as α grows.
 
-Relatives: **XFLR5** and **flow5** (interface around XFOIL, wings), **MSES** (transonic, several elements, by license), **NeuralFoil** (a network trained on XFOIL runs: fast, smooth, in Python). NeuralFoil gave $C_L=0.717$, $C_D=0.0071$ for the 4° point above.
+A relative: [**NeuralFoil**](https://github.com/peterdsharpe/NeuralFoil), a network trained on XFOIL runs, in Python (`pip install neuralfoil`). It gave $C_L=0.717$, $C_D=0.0071$ for the 4° point above.
 
 ## AVL
 
-**Athena Vortex Lattice**: whole aircraft, trim, stability derivatives, flight modes. Input is a text file:
+**Athena Vortex Lattice** calculates whole aircraft: lift, trim and stability derivatives. Input is a text file:
 
 ```text file=uav.avl
 Small UAV
 0.0                      ! Mach
 0  0  0.0                ! symmetry flags
 0.50  0.25  2.0          ! Sref  Cref  Bref
-0.07  0.0  0.0           ! moment reference: the center of gravity
+0.04  0.0  0.0           ! moment reference: the center of gravity
 0.020                    ! profile drag
 #
 SURFACE
@@ -108,17 +108,46 @@ CONTROL
 aileron  1.0  0.75  0. 0. 0.  -1.0
 ```
 
+The commands inside AVL:
+
 ```text
 avl uav
  oper
- a a 4          (alpha = 4 deg)
+ a a 4          (alpha is set by alpha = 4 deg)
  x              (execute)
  st             (stability derivatives and neutral point)
 ```
 
-AVL was not run here. A check of this wing with another vortex-lattice code (AeroSandbox, untwisted, 4°) gave $C_L=0.494$. Its lifting-line method, which uses airfoil data, gave 0.560. Expect 5 to 15% between simple methods.
+`a c 0.7` instead sets alpha so that $C_L=0.7$. `ft` prints the total forces, `t` plots the loads in the Trefftz plane.
 
-**Static margin** $=\dfrac{x_{np}-x_{cg}}{\bar c}$: 5 to 15% for small aircraft. Zero or negative: unstable.
+This input was run through **OptVL**, a Python package that contains AVL:
+
+```bash
+pip install optvl
+```
+
+```python file=run_avl.py
+from optvl import OVLSolver
+
+avl = OVLSolver(geo_file="uav.avl")
+avl.set_variable("alpha", 4.0)
+avl.execute_run()
+f, d = avl.get_total_forces(), avl.get_stab_derivs()
+print(f"CL {f['CL']:.4f}  CD {f['CD']:.4f}  Cm {f['Cm']:.4f}  e {f['e']:.3f}")
+print(f"CL_alpha {d['dCL/dalpha']:.3f}  Cm_alpha {d['dCm/dalpha']:.3f} per rad")
+print(f"neutral point {d['neutral point']:.4f} m, static margin {100*d['static margin']:.1f}%")
+```
+
+```text
+CL 0.5788  CD 0.0335  Cm -0.1015  e 0.989
+CL_alpha 4.540  Cm_alpha -0.421 per rad
+neutral point 0.0632 m, static margin 9.3%
+```
+
+**Static margin** $=\dfrac{x_{np}-x_{cg}}{\bar c}$. Positive is stable: the nose drops when α grows. This wing alone is stable because the center of gravity, 0.04 m, is ahead of the neutral point. Move it to 0.07 m and AVL gives −2.7%: unstable.
+
+> [!check]
+> Install OptVL and run it: change the center of gravity in the file and predict the static margin first. By hand: $(0.0632-0.04)/0.25=9.3\%$. The commands are in the [AVL manual](https://web.mit.edu/drela/Public/web/avl/avl_doc.txt), and [AVL's primer](https://web.mit.edu/drela/Public/web/avl/AVL_User_Primer.pdf) works through an example.
 
 :::challenge python Write XFOIL input
 Write `xfoil_input(airfoil, Re, alphas)`: the text that sets the NACA airfoil (`NACA 2412`), enters `OPER`, sets `VISC`, `ITER 200`, one `ALFA` line for each angle, then an empty line and `QUIT`. One command per line, and a newline at the end.
@@ -154,9 +183,14 @@ def xfoil_input(airfoil, Re, alphas):
 = 12 ~ 1% %
 ! Positive: stable.
 
-??? Which $N_{crit}$ fits a normal low-turbulence wind tunnel?
+??? Which $N_{crit}$ does XFOIL's manual give for an average wind tunnel?
 = 9 ~ 0
-! Higher for free flight, lower for noisy tunnels.
+! The manual lists 12 to 14 for a sailplane, 10 to 12 for a clean tunnel, 4 to 8 for a dirty one.
+
+??? In AVL's OPER menu, write the command that sets alpha so that $C_L=0.5$.
+~ a c 0.5
+~ a c .5
+! Variable, constraint, value.
 
 ??? XFOIL says $C_{L,max}=1.6$. A tunnel at the same Reynolds number says 1.45. Which do you trust, and why?
 & The tunnel, if the test was done well. XFOIL's integral boundary-layer method is least accurate near stall, where separation is large, and usually predicts too much maximum lift. Check turbulence level, wall and 3-D effects of the test. Use XFOIL for trends in the attached range.

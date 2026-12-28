@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eilmer | Learn Code</title>
-<meta name="description" content="An open high-speed solver driven by Lua scripts: gas model, grid, boundary conditions, run.">
+<meta name="description" content="An open high-speed solver driven by Lua scripts. Its first tutorial, explained line by line, and checked against exact cone theory.">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
@@ -17,64 +17,19 @@
 <div class="lay"><details class="rail"><summary>Hypersonic CFD: all 11 lessons</summary><ol><li><a href="../../learn/hypersonics/what-changes.html" data-id="hypersonics/what-changes">What changes at high Mach number</a></li><li><a href="../../learn/hypersonics/shock-capturing.html" data-id="hypersonics/shock-capturing">Capturing strong shocks</a></li><li><a href="../../learn/hypersonics/heat-flux.html" data-id="hypersonics/heat-flux">Heat flux</a></li><li><a href="../../learn/hypersonics/similarity-profiles.html" data-id="hypersonics/similarity-profiles">Similarity profiles</a></li><li><a href="../../learn/hypersonics/thermochemistry.html" data-id="hypersonics/thermochemistry">High-temperature gas and nonequilibrium</a></li><li><a href="../../learn/hypersonics/stability-transition.html" data-id="hypersonics/stability-transition">Stability and transition</a></li><li><a href="../../learn/hypersonics/code-landscape.html" data-id="hypersonics/code-landscape">The code landscape</a></li><li><a href="../../learn/hypersonics/eilmer.html" data-id="hypersonics/eilmer" aria-current="page">Eilmer</a></li><li><a href="../../learn/hypersonics/rarefied.html" data-id="hypersonics/rarefied">Rarefied flow and DSMC</a></li><li><a href="../../learn/hypersonics/tps-coupling.html" data-id="hypersonics/tps-coupling">Thermal protection and coupling</a></li><li><a href="../../learn/hypersonics/tunnel-comparison.html" data-id="hypersonics/tunnel-comparison">Comparing with wind-tunnel data</a></li></ol></details><article class="prose" data-lesson="hypersonics/eilmer">
 <p class="crumb"><a href="../../lessons.html#g-simulation">Simulation</a> / <a href="../../lessons.html#hypersonics">Hypersonic CFD</a> / Lesson 8 of 11</p>
 <h1>Eilmer</h1>
-<p class="lead">An open high-speed solver driven by Lua scripts: gas model, grid, boundary conditions, run.</p>
-<p class="meta">About 35 minutes, 5 questions<span id="lprog"></span></p>
+<p class="lead">An open high-speed solver driven by Lua scripts. Its first tutorial, explained line by line, and checked against exact cone theory.</p>
+<p class="meta">About 45 minutes, 9 questions<span id="lprog"></span></p>
 
-<aside class="note warn"><b class="nt">Watch out</b><p>The code in this lesson follows the public documentation for Eilmer 4 and was <strong>not run</strong> here. Version 5 (<code>lmr</code>) splits the work into more steps and renames some functions. Keep the user guide of your version open.</p>
+<aside class="note warn"><b class="nt">Watch out</b><p>Eilmer was not run here. The scripts below are the ones in the official tutorial guide for <strong>version 5</strong>, with my comments. The guide prints its result, and the program on this page calculates the same case from theory, so you can check the tutorial and your own run. Older web pages show version 4, with other commands.</p>
 </aside>
 <h2 id="what-it-is">What it is</h2>
-<p>Eilmer is part of the Gas Dynamics Toolkit (GDTk), written in the D language, with input in Lua. It solves the compressible Navier–Stokes equations with thermal and chemical nonequilibrium, on multi-block structured or unstructured meshes, transient or steady with a Newton–Krylov solver.</p>
-<h2 id="a-gas-model">A gas model</h2>
-<div class="code"><div class="cb"><span>ideal-air.lua</span><button class="cp" type="button">Copy</button></div><pre><code>model = <span class="hljs-string">&quot;IdealGas&quot;</span>
-species = {<span class="hljs-string">&#x27;air&#x27;</span>}</code></pre></div>
-<div class="code"><div class="cb"><span class="lt" data-l="bash">Shell</span><button class="cp" type="button">Copy</button></div><pre><code>prep-gas ideal-air.lua ideal-air-gas-model.lua</code></pre></div>
-<p>For reacting air you list species and choose a thermally perfect or two-temperature model.</p>
-<h2 id="the-job-script">The job script</h2>
-<p>A 20° cone at Mach 1.5 is the traditional first example. This version is a sharp 7° cone at Mach 6:</p>
-<div class="code"><div class="cb"><span>cone.lua</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-built_in">config</span>.title = <span class="hljs-string">&quot;Sharp 7 degree cone, Mach 6&quot;</span>
-<span class="hljs-built_in">config</span>.dimensions = <span class="hljs-number">2</span>
-<span class="hljs-built_in">config</span>.axisymmetric = <span class="hljs-literal">true</span>
-
-nsp, nmodes, gm = setGasModel(<span class="hljs-string">&#x27;ideal-air-gas-model.lua&#x27;</span>)
-M, T0, p0 = <span class="hljs-number">6.0</span>, <span class="hljs-number">430.0</span>, <span class="hljs-number">1.0e6</span>
-T = T0/(<span class="hljs-number">1</span> + <span class="hljs-number">0.2</span>*M*M)
-p = p0/(<span class="hljs-number">1</span> + <span class="hljs-number">0.2</span>*M*M)^<span class="hljs-number">3.5</span>
-a = <span class="hljs-built_in">math</span>.<span class="hljs-built_in">sqrt</span>(<span class="hljs-number">1.4</span>*<span class="hljs-number">287.1</span>*T)
-inflow = FlowState:new{p=p, T=T, velx=M*a}
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;T=&quot;</span>, T, <span class="hljs-string">&quot;p=&quot;</span>, p, <span class="hljs-string">&quot;u=&quot;</span>, M*a)
-
-<span class="hljs-comment">-- geometry: x along the axis, y radius</span>
-L, th, ts = <span class="hljs-number">0.4</span>, <span class="hljs-built_in">math</span>.<span class="hljs-built_in">rad</span>(<span class="hljs-number">7</span>), <span class="hljs-built_in">math</span>.<span class="hljs-built_in">rad</span>(<span class="hljs-number">14</span>)
-v0 = Vector3:new{x=<span class="hljs-number">0.0</span>, y=<span class="hljs-number">0.0</span>}
-v1 = Vector3:new{x=L,   y=L*<span class="hljs-built_in">math</span>.<span class="hljs-built_in">tan</span>(th)}
-v2 = Vector3:new{x=<span class="hljs-number">0.0</span>, y=<span class="hljs-number">0.004</span>}
-v3 = Vector3:new{x=L,   y=<span class="hljs-number">0.004</span> + L*<span class="hljs-built_in">math</span>.<span class="hljs-built_in">tan</span>(ts)}
-patch = CoonsPatch:new{p00=v0, p10=v1, p01=v2, p11=v3}
-
-cfx = RobertsFunction:new{end0=<span class="hljs-literal">true</span>, end1=<span class="hljs-literal">false</span>, beta=<span class="hljs-number">1.05</span>}
-cfy = RobertsFunction:new{end0=<span class="hljs-literal">true</span>, end1=<span class="hljs-literal">false</span>, beta=<span class="hljs-number">1.002</span>}
-grid = StructuredGrid:new{psurface=patch, niv=<span class="hljs-number">201</span>, njv=<span class="hljs-number">161</span>,
-                          cfList={north=cfx, south=cfx, east=cfy, west=cfy}}
-
-blk = FBArray:new{grid=grid, initialState=inflow, nib=<span class="hljs-number">4</span>, njb=<span class="hljs-number">1</span>,
-   bcList={west=InFlowBC_Supersonic:new{flowState=inflow},
-           north=InFlowBC_Supersonic:new{flowState=inflow},
-           east=OutFlowBC_Simple:new{},
-           south=WallBC_NoSlip_FixedT:new{Twall=<span class="hljs-number">300.0</span>, group=<span class="hljs-string">&quot;wall&quot;</span>}}}
-
-<span class="hljs-built_in">config</span>.viscous = <span class="hljs-literal">true</span>
-<span class="hljs-built_in">config</span>.flux_calculator = <span class="hljs-string">&quot;adaptive_hanel_ausmdv&quot;</span>
-<span class="hljs-built_in">config</span>.gasdynamic_update_scheme = <span class="hljs-string">&quot;backward_euler&quot;</span>
-<span class="hljs-built_in">config</span>.cfl_value = <span class="hljs-number">5.0</span>
-<span class="hljs-built_in">config</span>.max_time = <span class="hljs-number">3</span>*L/(M*a)
-<span class="hljs-built_in">config</span>.max_step = <span class="hljs-number">200000</span>
-<span class="hljs-built_in">config</span>.dt_init = <span class="hljs-number">1.0e-9</span>
-<span class="hljs-built_in">config</span>.dt_plot = <span class="hljs-built_in">config</span>.max_time/<span class="hljs-number">5</span></code></pre></div>
-<p>It is a program, not a list of settings: you can calculate conditions, loop over blocks, and read tables.</p>
-<div class="code"><div class="cb"><span class="lt" data-l="bash">Shell</span><button class="cp" type="button">Copy</button></div><pre><code>e4shared <span class="hljs-attr">--prep</span> <span class="hljs-attr">--job</span>=cone
-e4shared <span class="hljs-attr">--run</span>  <span class="hljs-attr">--job</span>=cone <span class="hljs-attr">--max-cpus</span>=4
-e4shared <span class="hljs-attr">--post</span> <span class="hljs-attr">--job</span>=cone <span class="hljs-attr">--vtk-xml</span> <span class="hljs-attr">--tindx-plot</span>=last</code></pre></div>
-<p><code>e4mpi</code> runs across nodes.</p>
+<p>Eilmer is part of the Gas Dynamics Toolkit (GDTk) from the University of Queensland. It solves compressible flow, and its input files are programs in the language <strong>Lua</strong>. It is open source and runs on Linux, macOS and Windows with WSL2.</p>
+<div class="code"><div class="cb"><span class="lt" data-l="bash">Shell</span><button class="cp" type="button">Copy</button></div><pre><code>git <span class="hljs-built_in">clone</span> https://github.com/gdtk-uq/gdtk.git gdtk
+<span class="hljs-built_in">cd</span> gdtk/src/lmr
+make install</code></pre></div>
+<p>It needs a D compiler and some libraries first. The guide warns against the LLVM D compiler that comes with Linux packages: take the one from the LDC project. You must also set a few environment variables.</p>
+<aside class="note check"><b class="nt">Check it yourself</b><p><a href="https://gdtk.uqcloud.net/docs/getting-started/prerequisites/" rel="noopener">Prerequisites</a> and <a href="https://gdtk.uqcloud.net/docs/introduction/quick-start/" rel="noopener">Quick start</a>. <code>lmr version</code> shows that the installation works.</p>
+</aside>
 <h2 id="lua-in-five-minutes">Lua in five minutes</h2>
 <div class="code runs" data-lang="lua"><div class="cb"><span>Lua</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-comment">-- the language is small</span>
 <span class="hljs-keyword">local</span> M, T0 = <span class="hljs-number">6.0</span>, <span class="hljs-number">430.0</span>
@@ -94,24 +49,121 @@ mind the wall mesh</pre></div></div>
 <li><code>{}</code> is a table: list and dictionary in one. Index 1 comes first.</li>
 <li>Variables are global unless you write <code>local</code>.</li>
 </ul>
-<h2 id="points-to-check">Points to check</h2>
+<aside class="note check"><b class="nt">Check it yourself</b><p>Press Run. The <a href="https://www.lua.org/manual/5.4/" rel="noopener">Lua manual</a> is short.</p>
+</aside>
+<h2 id="the-case-a-20-cone-at-mach-1-5">The case: a 20° cone at Mach 1.5</h2>
+<p>The files are in <code>gdtk/examples/lmr/2D/sharp-cone-20-degrees/sg-minimal</code>. First the gas, in <code>ideal-air.lua</code>:</p>
+<div class="code"><div class="cb"><span>ideal-air.lua</span><button class="cp" type="button">Copy</button></div><pre><code>model = <span class="hljs-string">&quot;IdealGas&quot;</span>
+species = {<span class="hljs-string">&#x27;air&#x27;</span>}</code></pre></div>
+<p>Then the grid. It has two blocks: a small one ahead of the tip, and one along the cone.</p>
+<div class="code"><div class="cb"><span>grid.lua</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-comment">-- corners: x along the axis, y is the radius</span>
+a0 = {x=<span class="hljs-number">0.0</span>, y=<span class="hljs-number">0.0</span>};     a1 = {x=<span class="hljs-number">0.0</span>, y=<span class="hljs-number">1.0</span>}
+b0 = {x=<span class="hljs-number">0.2</span>, y=<span class="hljs-number">0.0</span>};     b1 = {x=<span class="hljs-number">0.2</span>, y=<span class="hljs-number">1.0</span>}
+c0 = {x=<span class="hljs-number">1.0</span>, y=<span class="hljs-number">0.29118</span>}; c1 = {x=<span class="hljs-number">1.0</span>, y=<span class="hljs-number">1.0</span>}          <span class="hljs-comment">-- the cone surface runs from b0 to c0</span>
+quad0 = CoonsPatch:new{p00=a0, p10=b0, p11=b1, p01=a1}
+quad1 = AOPatch:new{p00=b0, p10=c0, p11=c1, p01=b1}
+grid0 = registerFluidGrid{
+   grid=StructuredGrid:new{psurface=quad0, niv=<span class="hljs-number">11</span>, njv=<span class="hljs-number">41</span>},
+   fsTag=<span class="hljs-string">&quot;inflow&quot;</span>, bcTags={west=<span class="hljs-string">&quot;inflow&quot;</span>}
+}
+grid1 = registerFluidGrid{
+   grid=StructuredGrid:new{psurface=quad1, niv=<span class="hljs-number">31</span>, njv=<span class="hljs-number">41</span>},
+   fsTag=<span class="hljs-string">&quot;initial&quot;</span>, bcTags={east=<span class="hljs-string">&quot;outflow&quot;</span>}
+}
+identifyGridConnections()</code></pre></div>
 <ul>
-<li>The adaptive flux switches to a dissipative scheme at shocks and AUSMDV elsewhere. That is the hybrid idea from <a href="../../learn/hypersonics/shock-capturing.html">Capturing strong shocks</a>.</li>
-<li>Flow time: about three flow lengths for inviscid flow, more for the boundary layer and for separated flow.</li>
-<li>Sharp tip: a tiny inflow gap, as here, or a small nose radius.</li>
+<li><code>p00</code>, <code>p10</code>, <code>p11</code>, <code>p01</code> are the corners of a patch.</li>
+<li><code>niv</code> and <code>njv</code> count <strong>vertices</strong>, so 31 gives 30 cells.</li>
+<li><code>bcTags</code> name the boundaries. Those without a name become walls with slip.</li>
 </ul>
+<p>Then the simulation:</p>
+<div class="code"><div class="cb"><span>transient.lua</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-built_in">config</span>.solver_mode = <span class="hljs-string">&quot;transient&quot;</span>
+<span class="hljs-built_in">config</span>.axisymmetric = <span class="hljs-literal">true</span>
+
+setGasModel(<span class="hljs-string">&#x27;ideal-air.gas&#x27;</span>)
+initial = FlowState:new{p=<span class="hljs-number">5955.0</span>, T=<span class="hljs-number">304.0</span>}
+inflow = FlowState:new{p=<span class="hljs-number">95.84e3</span>, T=<span class="hljs-number">1103.0</span>, velx=<span class="hljs-number">1000.0</span>}
+
+flowDict = {initial=initial, inflow=inflow}
+bcDict = {
+   inflow=InFlowBC_Supersonic:new{flowState=inflow},
+   outflow=OutFlowBC_Simple:new{}
+}
+makeFluidBlocks(bcDict, flowDict)
+
+<span class="hljs-built_in">config</span>.max_time = <span class="hljs-number">5.0e-3</span>
+<span class="hljs-built_in">config</span>.max_step = <span class="hljs-number">3000</span>
+<span class="hljs-built_in">config</span>.dt_plot = <span class="hljs-number">1.5e-3</span>
+<span class="hljs-built_in">config</span>.extrema_clipping = <span class="hljs-literal">false</span></code></pre></div>
+<p>The names in <code>flowDict</code> and <code>bcDict</code> match the tags in the grid file. The run stops at <code>max_time</code> or <code>max_step</code>, whichever comes first. In the guide it stops after 833 steps, at 5 ms.</p>
+<aside class="note check"><b class="nt">Check it yourself</b><p><a href="https://gdtk.uqcloud.net/pdfs/eilmer-tutorial-guide-2024-07-03.pdf" rel="noopener">Eilmer tutorial guide</a>, first example. Compare line by line.</p>
+</aside>
+<h2 id="run-it">Run it</h2>
+<div class="code"><div class="cb"><span class="lt" data-l="bash">Shell</span><button class="cp" type="button">Copy</button></div><pre><code>lmr prep-gas <span class="hljs-attr">-i</span> ideal-air.lua <span class="hljs-attr">-o</span> ideal-air.gas
+lmr prep-grid <span class="hljs-attr">--job</span>=grid.lua
+lmr prep-sim <span class="hljs-attr">--job</span>=transient.lua
+lmr run
+lmr snapshot2vtk <span class="hljs-attr">--all</span>
+paraview lmrsim/vtk/fluid.pvd</code></pre></div>
+<div class="tw"><table><thead><tr><th>Step</th><th>Does</th></tr></thead><tbody><tr><td><code>prep-gas</code></td><td>makes the detailed gas file</td></tr><tr><td><code>prep-grid</code></td><td>makes the grids</td></tr><tr><td><code>prep-sim</code></td><td>makes the blocks and the initial state</td></tr><tr><td><code>run</code></td><td>solves</td></tr><tr><td><code>snapshot2vtk</code></td><td>writes files for ParaView</td></tr></tbody></table></div>
+<p><code>lmr help -a</code> lists all commands, and <code>lmr help run</code> explains one.</p>
+<aside class="note check"><b class="nt">Check it yourself</b><p>The same steps are in the <a href="https://gdtk.uqcloud.net/pdfs/eilmer-tutorial-guide-2024-07-03.pdf" rel="noopener">tutorial guide</a>. After <code>prep-grid</code>, look at the grid before you go on.</p>
+</aside>
+<h2 id="check-the-answer-against-theory">Check the answer against theory</h2>
+<p>For a sharp cone, the inviscid flow has an exact solution: the <strong>Taylor–Maccoll</strong> equation. This program finds the shock angle that belongs to a 20° cone in the tutorial&#39;s inflow:</p>
+<div class="code runs" data-lang="python"><div class="cb"><span class="lt" data-l="python">cone_theory.py</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> scipy.integrate <span class="hljs-keyword">import</span> solve_ivp
+<span class="hljs-keyword">from</span> scipy.optimize <span class="hljs-keyword">import</span> brentq
+g = <span class="hljs-number">1.4</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">cone</span>(<span class="hljs-params">M, beta</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Shock angle in, cone angle and surface pressure ratio out.&quot;&quot;&quot;</span>
+    Mn = M*np.<span class="hljs-title function_ invoke__">sin</span>(beta)
+    defl = np.<span class="hljs-title function_ invoke__">arctan</span>(<span class="hljs-number">2</span>/np.<span class="hljs-title function_ invoke__">tan</span>(beta)*(Mn**<span class="hljs-number">2</span> - <span class="hljs-number">1</span>)/(M*M*(g + np.<span class="hljs-title function_ invoke__">cos</span>(<span class="hljs-number">2</span>*beta)) + <span class="hljs-number">2</span>))
+    M2 = np.<span class="hljs-title function_ invoke__">sqrt</span>((<span class="hljs-number">1</span> + <span class="hljs-number">0.2</span>*Mn**<span class="hljs-number">2</span>)/(g*Mn**<span class="hljs-number">2</span> - <span class="hljs-number">0.2</span>))/np.<span class="hljs-title function_ invoke__">sin</span>(beta - defl)
+    V = <span class="hljs-number">1</span>/np.<span class="hljs-title function_ invoke__">sqrt</span>(<span class="hljs-number">1</span> + <span class="hljs-number">5</span>/M2**<span class="hljs-number">2</span>)
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">f</span>(<span class="hljs-params">t, y</span>):
+        vr, vt = y; a = <span class="hljs-number">0.2</span>*(<span class="hljs-number">1</span> - vr*vr - vt*vt)
+        <span class="hljs-keyword">return</span> [vt, (vt*vt*vr - a*(<span class="hljs-number">2</span>*vr + vt/np.<span class="hljs-title function_ invoke__">tan</span>(t)))/(a - vt*vt)]
+    hit = <span class="hljs-keyword">lambda</span> t, y: y[<span class="hljs-number">1</span>]
+    hit.<span class="hljs-property">terminal</span> = <span class="hljs-literal">True</span>
+    s = solve_ivp(f, [beta, <span class="hljs-number">1e-3</span>], [V*np.<span class="hljs-title function_ invoke__">cos</span>(beta - defl), -V*np.<span class="hljs-title function_ invoke__">sin</span>(beta - defl)], events=hit, rtol=<span class="hljs-number">1e-9</span>, atol=<span class="hljs-number">1e-11</span>)
+    vc = s.y[<span class="hljs-number">0</span>, -<span class="hljs-number">1</span>]; Mc2 = <span class="hljs-number">5</span>*vc*vc/(<span class="hljs-number">1</span> - vc*vc)
+    ps = (<span class="hljs-number">1</span> + <span class="hljs-number">2</span>*g/(g + <span class="hljs-number">1</span>)*(Mn**<span class="hljs-number">2</span> - <span class="hljs-number">1</span>))*((<span class="hljs-number">1</span> + <span class="hljs-number">0.2</span>*M2**<span class="hljs-number">2</span>)/(<span class="hljs-number">1</span> + <span class="hljs-number">0.2</span>*Mc2))**<span class="hljs-number">3.5</span>
+    <span class="hljs-keyword">return</span> s.t[-<span class="hljs-number">1</span>], ps
+p, T, u = <span class="hljs-number">95.84e3</span>, <span class="hljs-number">1103.0</span>, <span class="hljs-number">1000.0</span>                     <span class="hljs-comment"># the tutorial&#x27;s inflow</span>
+M = u/np.<span class="hljs-title function_ invoke__">sqrt</span>(<span class="hljs-number">1.4</span>*<span class="hljs-number">287.1</span>*T)
+b = brentq(<span class="hljs-keyword">lambda</span> b: cone(M, b)[<span class="hljs-number">0</span>] - np.<span class="hljs-title function_ invoke__">radians</span>(<span class="hljs-number">20</span>), np.<span class="hljs-title function_ invoke__">arcsin</span>(<span class="hljs-number">1</span>/M) + <span class="hljs-number">0.01</span>, <span class="hljs-number">1.05</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Mach <span class="hljs-subst">{M:<span class="hljs-number">.3</span>f}</span>, shock angle <span class="hljs-subst">{np.degrees(b):<span class="hljs-number">.1</span>f}</span> deg, cone pressure <span class="hljs-subst">{p*cone(M, b)[<span class="hljs-number">1</span>]/<span class="hljs-number">1e3</span>:<span class="hljs-number">.1</span>f}</span> kPa&quot;</span>)</code></pre><div class="out"><pre>Mach 1.502, shock angle 49.0 deg, cone pressure 154.3 kPa</pre></div></div>
+<p>The guide&#39;s picture shows pressures up to <strong>154,278 Pa</strong>. Theory gives the same within 0.1%.</p>
+<ul>
+<li>In ParaView, plot the pressure along the cone surface. It should approach the theoretical value away from the tip.</li>
+<li>Measure the shock angle in the picture.</li>
+<li>Double the number of cells and see how both move.</li>
+</ul>
+<aside class="note check"><b class="nt">Check it yourself</b><p>Press Run, then compare with the pressure scale in the <a href="https://gdtk.uqcloud.net/pdfs/eilmer-tutorial-guide-2024-07-03.pdf" rel="noopener">guide</a>. For a textbook value, NACA 1135 has <a href="https://ntrs.nasa.gov/citations/19930091059" rel="noopener">cone charts</a>.</p>
+</aside>
+<h2 id="next-two-hypersonic-examples">Next: two hypersonic examples</h2>
+<p>The same guide continues with cases that have measurements:</p>
+<div class="tw"><table><thead><tr><th>Case</th><th>New ideas</th><th>Compared with</th></tr></thead><tbody><tr><td>convex ramp at Mach 12.25</td><td>two temperatures, viscous flow, steady solver, parallel run</td><td>experiments by Mohammadian, 1972</td></tr><tr><td>sphere at 3.5 km/s</td><td>fitting the grid to the shock</td><td>shock positions by Nonaka, 2000</td></tr></tbody></table></div>
+<p>Repeat them in this order. When your picture matches the guide&#39;s, change one thing, such as the wall temperature, and predict the result first.</p>
+<aside class="note check"><b class="nt">Check it yourself</b><p>Both are in the <a href="https://gdtk.uqcloud.net/pdfs/eilmer-tutorial-guide-2024-07-03.pdf" rel="noopener">tutorial guide</a> with input files and plots.</p>
+</aside>
 <h2 id="check-yourself">Check yourself</h2>
+<div class="q" data-q="hypersonics/eilmer#34fe4"></div>
+<div class="q" data-q="hypersonics/eilmer#a1c62"></div>
+<div class="q" data-q="hypersonics/eilmer#cc98b"></div>
+<div class="q" data-q="hypersonics/eilmer#00e8c"></div>
+<div class="q" data-q="hypersonics/eilmer#02d03"></div>
 <div class="q" data-q="hypersonics/eilmer#7c359"></div>
-<div class="q" data-q="hypersonics/eilmer#80c3d"></div>
 <div class="q" data-q="hypersonics/eilmer#da187"></div>
 <div class="q" data-q="hypersonics/eilmer#04d53"></div>
-<div class="q" data-q="hypersonics/eilmer#202a4"></div>
+<div class="q" data-q="hypersonics/eilmer#2481f"></div>
 
 <section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
 <nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/hypersonics/code-landscape.html"><span>Previous</span>The code landscape</a><a class="next" href="../../learn/hypersonics/rarefied.html"><span>Next lesson</span>Rarefied flow and DSMC</a></nav>
 </article>
-<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#what-it-is">What it is</a></li><li><a href="#a-gas-model">A gas model</a></li><li><a href="#the-job-script">The job script</a></li><li><a href="#lua-in-five-minutes">Lua in five minutes</a></li><li><a href="#points-to-check">Points to check</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
-<script type="application/json" id="qdata">[{"id":"hypersonics/eilmer#7c359","q":"In Lua, write a line that creates a local variable \u003ccode>M\u003c/code> equal to 6.","e":"Without \u003ccode>local\u003c/code> it is global.","t":["local M = 6","local M = 6.0"]},{"id":"hypersonics/eilmer#80c3d","q":"In Lua, what is the index of the first element of a list?","e":"A common trap if you come from Python or C.","n":1,"tol":0,"u":""},{"id":"hypersonics/eilmer#da187","q":"Write &quot;not equal&quot; as Lua writes it.","e":"\u003ccode>a ~= b\u003c/code>.","t":["~="]},{"id":"hypersonics/eilmer#04d53","q":"Write the Lua expression for \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmn>1\u003c/mn>\u003cmo>+\u003c/mo>\u003cmn>0.2\u003c/mn>\u003cmsup>\u003cmi>M\u003c/mi>\u003cmn>2\u003c/mn>\u003c/msup>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">1+0.2M^2\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.7278em;vertical-align:-0.0833em;\">\u003c/span>\u003cspan class=\"mord\">1\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">+\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.8141em;\">\u003c/span>\u003cspan class=\"mord\">0.2\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.109em;\">M\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.8141em;\">\u003cspan style=\"top:-3.063em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mtight\">2\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>.","e":"Python writes \u003ccode>M**2\u003c/code>.","t":["1 + 0.2*M^2","1 + 0.2*M*M","1+0.2*M^2"]},{"id":"hypersonics/eilmer#202a4","q":"How would you check the first Eilmer solution of this cone?","e":"","m":"Compare the surface pressure with Taylor–Maccoll theory for a 7° cone at Mach 6, the shock angle too, then the heat flux with a similarity solution with the Mangler factor away from the tip. Check mass flow in and out, that results no longer change in time, and repeat on a finer mesh.","r":["Pressure or shock angle against Taylor–Maccoll","Heating against similarity theory","Steadiness and grid refinement"]}]</script>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#what-it-is">What it is</a></li><li><a href="#lua-in-five-minutes">Lua in five minutes</a></li><li><a href="#the-case-a-20-cone-at-mach-1-5">The case: a 20° cone at Mach 1.5</a></li><li><a href="#run-it">Run it</a></li><li><a href="#check-the-answer-against-theory">Check the answer against theory</a></li><li><a href="#next-two-hypersonic-examples">Next: two hypersonic examples</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"hypersonics/eilmer#34fe4","q":"Write the command that prepares the grid from \u003ccode>grid.lua\u003c/code>.","e":"Next comes \u003ccode>lmr prep-sim\u003c/code>.","t":["lmr prep-grid --job=grid.lua"],"sh":1},{"id":"hypersonics/eilmer#a1c62","q":"Write the command that starts the simulation once everything is prepared.","e":"Then \u003ccode>lmr snapshot2vtk --all\u003c/code>.","t":["lmr run"],"sh":1},{"id":"hypersonics/eilmer#cc98b","q":"In the simulation file, write the line that makes the flow axisymmetric.","e":"Lua writes \u003ccode>true\u003c/code> in lower case.","t":["config.axisymmetric = true"]},{"id":"hypersonics/eilmer#00e8c","q":"In Lua, write a flow state \u003ccode>inflow\u003c/code> with pressure 2000 Pa, temperature 220 K and x velocity 1800 m/s.","e":"Braces, not parentheses: the argument is a table.","t":["inflow = FlowState:new{p=2000, T=220, velx=1800}","inflow = FlowState:new{p=2000.0, T=220.0, velx=1800.0}"]},{"id":"hypersonics/eilmer#02d03","q":"A block has \u003ccode>niv=31\u003c/code> and \u003ccode>njv=41\u003c/code>. How many cells does it have?","e":"\u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmn>30\u003c/mn>\u003cmo>×\u003c/mo>\u003cmn>40\u003c/mn>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">30\\times40\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.7278em;vertical-align:-0.0833em;\">\u003c/span>\u003cspan class=\"mord\">30\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">×\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">40\u003c/span>\u003c/span>\u003c/span>\u003c/span>. The numbers count vertices.","n":1200,"tol":0,"u":""},{"id":"hypersonics/eilmer#7c359","q":"In Lua, write a line that creates a local variable \u003ccode>M\u003c/code> equal to 6.","e":"Without \u003ccode>local\u003c/code> it is global.","t":["local M = 6","local M = 6.0"]},{"id":"hypersonics/eilmer#da187","q":"Write &quot;not equal&quot; as Lua writes it.","e":"\u003ccode>a ~= b\u003c/code>.","t":["~="]},{"id":"hypersonics/eilmer#04d53","q":"Write the Lua expression for \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmn>1\u003c/mn>\u003cmo>+\u003c/mo>\u003cmn>0.2\u003c/mn>\u003cmsup>\u003cmi>M\u003c/mi>\u003cmn>2\u003c/mn>\u003c/msup>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">1+0.2M^2\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.7278em;vertical-align:-0.0833em;\">\u003c/span>\u003cspan class=\"mord\">1\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003cspan class=\"mbin\">+\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2222em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.8141em;\">\u003c/span>\u003cspan class=\"mord\">0.2\u003c/span>\u003cspan class=\"mord\">\u003cspan class=\"mord mathnormal\" style=\"margin-right:0.109em;\">M\u003c/span>\u003cspan class=\"msupsub\">\u003cspan class=\"vlist-t\">\u003cspan class=\"vlist-r\">\u003cspan class=\"vlist\" style=\"height:0.8141em;\">\u003cspan style=\"top:-3.063em;margin-right:0.05em;\">\u003cspan class=\"pstrut\" style=\"height:2.7em;\">\u003c/span>\u003cspan class=\"katex-sizing reset-size6 size3 mtight\">\u003cspan class=\"mord mtight\">2\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>\u003c/span>.","e":"Python writes \u003ccode>M**2\u003c/code>.","t":["1 + 0.2*M^2","1 + 0.2*M*M","1+0.2*M^2"]},{"id":"hypersonics/eilmer#2481f","q":"How would you check your first Eilmer solution of the cone?","e":"","m":"Compare the surface pressure and the shock angle with Taylor–Maccoll theory away from the tip. Check that the result no longer changes in time, and repeat on a finer mesh to see that the difference shrinks.","r":["Pressure or shock angle against Taylor–Maccoll","Steady in time","Grid refinement"]}]</script>
 <script type="application/json" id="cdata">{}</script>
 </main>
 <footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>

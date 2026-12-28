@@ -92,7 +92,7 @@ Five-species air: N₂, O₂, NO, N, O, with 17 reactions. Rates have the form $
 | Cantera | Python, equilibrium, kinetics, 0-D and 1-D |
 | Mutation++ | SU2-NEMO, plasma, transport |
 | NASA CEA | equilibrium, rockets |
-| Gas models of Eilmer, DPLR, LAURA, US3D | built in |
+| [Eilmer](@hypersonics/eilmer) | built in |
 
 ## Check yourself
 

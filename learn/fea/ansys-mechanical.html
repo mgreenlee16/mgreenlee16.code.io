@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ansys Mechanical and APDL | Learn Code</title>
-<meta name="description" content="The click path for static, modal and buckling analyses, and the command language underneath.">
+<meta name="description" content="Static, modal and buckling analyses, contact, submodels, and the command language, with a beam you can check by hand.">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
@@ -17,25 +17,70 @@
 <div class="lay"><details class="rail"><summary>Finite element analysis: all 13 lessons</summary><ol><li><a href="../../learn/fea/weak-form.html" data-id="fea/weak-form">From equations to stiffness</a></li><li><a href="../../learn/fea/trusses.html" data-id="fea/trusses">Trusses</a></li><li><a href="../../learn/fea/beams.html" data-id="fea/beams">Beams and frames</a></li><li><a href="../../learn/fea/continuum.html" data-id="fea/continuum">Plane stress and solid elements</a></li><li><a href="../../learn/fea/mesh-quality.html" data-id="fea/mesh-quality">Meshes, stress and convergence</a></li><li><a href="../../learn/fea/modal-dynamics.html" data-id="fea/modal-dynamics">Vibration and dynamics</a></li><li><a href="../../learn/fea/buckling-nonlinear.html" data-id="fea/buckling-nonlinear">Buckling, plasticity and contact</a></li><li><a href="../../learn/fea/thermal.html" data-id="fea/thermal">Heat transfer and thermal stress</a></li><li><a href="../../learn/fea/calculix.html" data-id="fea/calculix">CalculiX</a></li><li><a href="../../learn/fea/fenicsx.html" data-id="fea/fenicsx">FEniCSx</a></li><li><a href="../../learn/fea/ansys-mechanical.html" data-id="fea/ansys-mechanical" aria-current="page">Ansys Mechanical and APDL</a></li><li><a href="../../learn/fea/nastran-abaqus.html" data-id="fea/nastran-abaqus">Nastran and Abaqus</a></li><li><a href="../../learn/fea/aeroelasticity.html" data-id="fea/aeroelasticity">Aeroelasticity</a></li></ol></details><article class="prose" data-lesson="fea/ansys-mechanical">
 <p class="crumb"><a href="../../lessons.html#g-simulation">Simulation</a> / <a href="../../lessons.html#fea">Finite element analysis</a> / Lesson 11 of 13</p>
 <h1>Ansys Mechanical and APDL</h1>
-<p class="lead">The click path for static, modal and buckling analyses, and the command language underneath.</p>
-<p class="meta">About 40 minutes, 6 questions<span id="lprog"></span></p>
+<p class="lead">Static, modal and buckling analyses, contact, submodels, and the command language, with a beam you can check by hand.</p>
+<p class="meta">About 50 minutes, 10 questions<span id="lprog"></span></p>
 
-<aside class="note warn"><b class="nt">Watch out</b><p>Not run for this website: there is no Ansys license here. The commands follow the documentation.</p>
+<aside class="note warn"><b class="nt">Watch out</b><p>Not run here: there is no Ansys license. Commands and settings follow Ansys&#39; public manuals. The beam below has a hand calculation, and the same beam was solved with a free code in the <a href="../../learn/fea/nastran-abaqus.html">Nastran lesson</a>.</p>
 </aside>
-<h2 id="static-structural-step-by-step">Static Structural, step by step</h2>
+<h2 id="know-the-answer-first">Know the answer first</h2>
+<p>The example is a cantilever: 1 m long, 50 mm wide, 100 mm high, aluminum, 1,000 N at the tip.</p>
+<div class="code runs" data-lang="python"><div class="cb"><span class="lt" data-l="python">hand.py</span><button class="ed" type="button">Edit</button><button class="cp" type="button">Copy</button><button class="rn" type="button">Run</button></div><pre class="src"><code><span class="hljs-keyword">import</span> math
+E, rho, L, b, h, P = <span class="hljs-number">70e9</span>, <span class="hljs-number">2700.0</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">0.05</span>, <span class="hljs-number">0.10</span>, <span class="hljs-number">1000.0</span>
+I, A = b*h**<span class="hljs-number">3</span>/<span class="hljs-number">12</span>, b*h
+G = E/(<span class="hljs-number">2</span>*<span class="hljs-number">1.33</span>)
+bend, shear = P*L**<span class="hljs-number">3</span>/(<span class="hljs-number">3</span>*E*I), P*L/(<span class="hljs-number">5</span>/<span class="hljs-number">6</span>*G*A)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;tip deflection  <span class="hljs-subst">{<span class="hljs-number">1e3</span>*bend:<span class="hljs-number">.4</span>f}</span> mm bending + <span class="hljs-subst">{<span class="hljs-number">1e3</span>*shear:<span class="hljs-number">.4</span>f}</span> mm shear = <span class="hljs-subst">{<span class="hljs-number">1e3</span>*(bend + shear):<span class="hljs-number">.4</span>f}</span> mm&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;stress at wall  <span class="hljs-subst">{P*L*(h/<span class="hljs-number">2</span>)/I/<span class="hljs-number">1e6</span>:<span class="hljs-number">.2</span>f}</span> MPa&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;reactions       <span class="hljs-subst">{P:<span class="hljs-number">.0</span>f}</span> N and <span class="hljs-subst">{P*L:<span class="hljs-number">.0</span>f}</span> N m&quot;</span>)
+<span class="hljs-keyword">for</span> name, J <span class="hljs-keyword">in</span> ((<span class="hljs-string">&quot;weak&quot;</span>, h*b**<span class="hljs-number">3</span>/<span class="hljs-number">12</span>), (<span class="hljs-string">&quot;strong&quot;</span>, I)):
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;first <span class="hljs-subst">{name:6s}</span> mode <span class="hljs-subst">{<span class="hljs-number">1.8751</span>**<span class="hljs-number">2</span>/(<span class="hljs-number">2</span>*math.pi*L*L)*math.sqrt(E*J/(rho*A)):<span class="hljs-number">6.2</span>f}</span> Hz&quot;</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;buckling load   <span class="hljs-subst">{math.pi**<span class="hljs-number">2</span>*E*h*b**<span class="hljs-number">3</span>/<span class="hljs-number">12</span>/(<span class="hljs-number">4</span>*L*L)/<span class="hljs-number">1e3</span>:<span class="hljs-number">.1</span>f}</span> kN&quot;</span>)</code></pre><div class="out"><pre>tip deflection  1.1429 mm bending + 0.0091 mm shear = 1.1520 mm
+stress at wall  12.00 MPa
+reactions       1000 N and 1000 N m
+first weak   mode  41.13 Hz
+first strong mode  82.25 Hz
+buckling load   179.9 kN</pre></div></div>
+<p>Solid elements include shear, so expect about 1.15 mm. The stress at a perfectly fixed corner rises as you refine the mesh, so compare the stress a little away from the wall.</p>
+<aside class="note check"><b class="nt">Check it yourself</b><p>Press Run, or work it out by hand. The formulas are in <a href="../../learn/fea/beams.html">Beams and frames</a>.</p>
+</aside>
+<h2 id="static-structural">Static Structural</h2>
 <ol>
-<li><strong>Engineering Data</strong>: add the material (E, ν, density, expansion, yield).</li>
-<li><strong>Geometry</strong>: clean, simplify, use symmetry. Midsurfaces for thin walls.</li>
-<li><strong>Model</strong>: assign materials, check <strong>contacts</strong> (bonded by default: is this what you want?), mesh.</li>
-<li><strong>Mesh</strong>: element order quadratic, face sizing at stress raisers, check quality.</li>
-<li><strong>Supports and loads</strong>: fixed support, frictionless, remote force, pressure, acceleration.</li>
-<li><strong>Solve.</strong> Insert results first: total deformation, equivalent stress, <strong>force reaction</strong>, structural error.</li>
-<li><strong>Check</strong>: reaction = load, deformation believable, convergence tool on the stress of interest.</li>
+<li><strong>Engineering Data</strong>: the material.</li>
+<li><strong>Geometry</strong>, then <strong>Model</strong>: material on each body, contacts, mesh.</li>
+<li><strong>Setup</strong>: supports and loads.</li>
+<li><strong>Solution</strong>: insert the results you want, including the <strong>force reaction</strong>.</li>
+<li>Compare the reaction with the load before you look at any stress.</li>
 </ol>
-<div class="tw"><table><thead><tr><th>Analysis</th><th>Extra</th></tr></thead><tbody><tr><td>Modal</td><td>number of modes. Pre-stress by linking Static&#39;s Solution to Setup</td></tr><tr><td>Eigenvalue buckling</td><td>always starts from a static analysis. Load multiplier × load</td></tr><tr><td>Harmonic, random vibration</td><td>need modal first</td></tr><tr><td>Transient thermal → static</td><td>drag Solution to Setup for thermal stress</td></tr><tr><td>Topology optimization</td><td>from a static analysis</td></tr></tbody></table></div>
-<p><strong>Remote points</strong> and <strong>bolt pretension</strong> model joints. <strong>Submodeling</strong> cuts out a region with a fine mesh and takes its boundary displacement from the coarse model.</p>
+<p><strong>Large deflection</strong> is a switch in the analysis settings. Ansys&#39; advice: turn it on for a slender structure when the sideways displacement is more than 10% of the thickness.</p>
+<aside class="note check"><b class="nt">Check it yourself</b><p><a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/wb_sim/ds_static_mechanical_analysis_type.html" rel="noopener">Static Structural Analysis</a> and <a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/wb_sim/ds_Reactions.html" rel="noopener">Reactions</a>.</p>
+</aside>
+<h2 id="contact">Contact</h2>
+<p>Where parts touch, Mechanical creates contacts. The type decides what the joint can do:</p>
+<div class="tw"><table><thead><tr><th>Type</th><th>Gap can open</th><th>Can slide</th></tr></thead><tbody><tr><td>Bonded (<strong>the default</strong>)</td><td>no</td><td>no</td></tr><tr><td>No Separation</td><td>no</td><td>a little, without friction</td></tr><tr><td>Frictionless</td><td>yes</td><td>yes</td></tr><tr><td>Frictional</td><td>yes</td><td>yes, once the friction limit is passed</td></tr></tbody></table></div>
+<p>Bonded and No Separation are linear, so they solve in one pass. The other two need iterations. The default glues every joint, so look at each contact and ask whether that is true.</p>
+<aside class="note check"><b class="nt">Check it yourself</b><p><a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/wb_sim/ds_Contact_Definition.html" rel="noopener">Contact definition</a>, under Type.</p>
+</aside>
+<h2 id="modes-and-buckling">Modes and buckling</h2>
+<ul>
+<li><strong>Modal</strong>: choose the number of modes. To include the stress from a load, link the Static Structural solution to the modal setup.</li>
+<li><strong>Eigenvalue buckling</strong> must be linked to a Static Structural analysis. The result is a <strong>load factor</strong> that multiplies all loads. Apply a load of 1, and the factor is the buckling load itself.</li>
+</ul>
+<p>Ansys states that eigenvalue buckling usually gives a load that is too high, because real parts have imperfections and nonlinear behavior. Use it as an upper estimate, not as a limit you may approach.</p>
+<aside class="note check"><b class="nt">Check it yourself</b><p><a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/wb_sim/ds_buckling_analysis_type.html" rel="noopener">Eigenvalue buckling analysis</a>, <a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/ans_str/Hlp_G_STR7_2.html" rel="noopener">why it is not conservative</a>, <a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/wb_sim/ds_eigen_apply_pre_stress.html" rel="noopener">pre-stress</a>.</p>
+</aside>
+<h2 id="submodels">Submodels</h2>
+<p>When one fillet matters in a large model:</p>
+<ol>
+<li>Solve the whole model with a coarse mesh.</li>
+<li>Cut out the region around the detail and mesh it finely.</li>
+<li>Bring the displacements of the coarse model to the cut faces: <strong>Imported Cut Boundary Constraint</strong>.</li>
+<li>Compare the stresses along the cut faces in both models. If they differ, the cut is too close to the detail.</li>
+</ol>
+<p>This works because of Saint-Venant&#39;s principle: far from a detail, its exact shape does not matter.</p>
+<aside class="note check"><b class="nt">Check it yourself</b><p><a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/wb_sim/ds_submodeling.html" rel="noopener">Submodeling</a> and the <a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/ans_adv/Hlp_G_ADV4_2.html" rel="noopener">Advanced Analysis Guide</a>.</p>
+</aside>
 <h2 id="apdl">APDL</h2>
-<p>Every click writes commands for the MAPDL solver. The text form is compact, repeatable, and works on clusters.</p>
+<p>The solver under Mechanical is MAPDL, and it has its own command language. The text is short, repeatable, and runs on a cluster. This is the beam from above:</p>
 <div class="code"><div class="cb"><span>beam.inp</span><button class="cp" type="button">Copy</button></div><pre><code>! cantilever with solid elements, 1000 N at the tip
 /PREP7
 L = 1.0
@@ -64,48 +109,61 @@ FINISH
 /POST1
 SET,LAST
 NSEL,S,LOC,X,L
-NSORT,U,Z
-*GET,UMIN,SORT,0,MIN
+PRNSOL,U,Z                   ! displacement of the tip
 ALLSEL
 PRRSOL                       ! reactions: the sum must be 1000 N
-*CFOPEN,result,txt
-*VWRITE,UMIN
-(E16.8)
-*CFCLOS
 FINISH</code></pre></div>
-<div class="code"><div class="cb"><span class="lt" data-l="bash">Shell</span><button class="cp" type="button">Copy</button></div><pre><code>ansys241 <span class="hljs-attr">-b</span> <span class="hljs-attr">-np</span> 8 <span class="hljs-attr">-i</span> beam.inp <span class="hljs-attr">-o</span> beam.out</code></pre></div>
-<div class="tw"><table><thead><tr><th>Command</th><th>Does</th></tr></thead><tbody><tr><td><code>ET</code>, <code>MP</code>, <code>SECTYPE</code></td><td>element, material, section</td></tr><tr><td><code>NSEL</code>, <code>ESEL</code>, <code>ASEL</code>, <code>ALLSEL</code></td><td>select</td></tr><tr><td><code>D</code>, <code>F</code>, <code>SF</code>, <code>ACEL</code></td><td>displacement, force, pressure, gravity</td></tr><tr><td><code>ANTYPE,MODAL</code> + <code>MODOPT,LANB,6</code></td><td>six modes</td></tr><tr><td><code>*DO … *ENDDO</code>, <code>*IF</code>, <code>*GET</code></td><td>programming</td></tr></tbody></table></div>
-<aside class="note tip"><b class="nt">Tip</b><p>After every selection, write <code>ALLSEL</code>. Forgetting it applies the next command to a small part of the model, and nothing warns you.</p>
+<div class="tw"><table><thead><tr><th>Command</th><th>Does</th></tr></thead><tbody><tr><td><code>/PREP7</code>, <code>/SOLU</code>, <code>/POST1</code></td><td>enter the model, solution and results parts</td></tr><tr><td><code>ET</code>, <code>MP</code>, <code>SECTYPE</code></td><td>element type, material property, section</td></tr><tr><td><code>NSEL</code>, <code>ESEL</code>, <code>ASEL</code>, <code>ALLSEL</code></td><td>select nodes, elements, areas, everything</td></tr><tr><td><code>D</code>, <code>F</code>, <code>SF</code>, <code>ACEL</code></td><td>displacement, force, surface load, acceleration</td></tr><tr><td><code>ANTYPE,MODAL</code> and <code>MODOPT,LANB,6</code></td><td>six modes with block Lanczos</td></tr><tr><td><code>*GET</code></td><td>puts a result into a parameter</td></tr></tbody></table></div>
+<aside class="note tip"><b class="nt">Tip</b><p>A selection stays active until you change it. Write <code>ALLSEL</code> when you are done with one.</p>
+</aside>
+<aside class="note check"><b class="nt">Check it yourself</b><p>Every command has a public page in the <a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/ans_cmd/Hlp_C_CmdTOC.html" rel="noopener">Command Reference</a>. Look up <code>NSEL</code> and <code>D</code> first and compare each field with the deck.</p>
 </aside>
 <h2 id="pymapdl">PyMAPDL</h2>
+<p>The same commands from Python, in lower case:</p>
 <div class="code"><div class="cb"><span class="lt" data-l="python">pymapdl_beam.py</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">from</span> ansys.mapdl.core <span class="hljs-keyword">import</span> launch_mapdl
-mapdl = launch_mapdl(nproc=<span class="hljs-number">4</span>)
+mapdl = launch_mapdl()
 mapdl.<span class="hljs-title function_ invoke__">prep7</span>()
 mapdl.<span class="hljs-title function_ invoke__">et</span>(<span class="hljs-number">1</span>, <span class="hljs-string">&quot;SOLID186&quot;</span>)
-mapdl.<span class="hljs-title function_ invoke__">mp</span>(<span class="hljs-string">&quot;EX&quot;</span>, <span class="hljs-number">1</span>, <span class="hljs-number">70e9</span>); mapdl.<span class="hljs-title function_ invoke__">mp</span>(<span class="hljs-string">&quot;PRXY&quot;</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0.33</span>)
+mapdl.<span class="hljs-title function_ invoke__">mp</span>(<span class="hljs-string">&quot;EX&quot;</span>, <span class="hljs-number">1</span>, <span class="hljs-number">70e9</span>)
+mapdl.<span class="hljs-title function_ invoke__">mp</span>(<span class="hljs-string">&quot;PRXY&quot;</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0.33</span>)
 mapdl.<span class="hljs-title function_ invoke__">block</span>(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0.05</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0.1</span>)
-mapdl.<span class="hljs-title function_ invoke__">esize</span>(<span class="hljs-number">0.025</span>); mapdl.<span class="hljs-title function_ invoke__">vmesh</span>(<span class="hljs-string">&quot;ALL&quot;</span>)
-mapdl.<span class="hljs-title function_ invoke__">run</span>(<span class="hljs-string">&quot;/SOLU&quot;</span>); mapdl.<span class="hljs-title function_ invoke__">antype</span>(<span class="hljs-string">&quot;STATIC&quot;</span>)
-mapdl.<span class="hljs-title function_ invoke__">nsel</span>(<span class="hljs-string">&quot;S&quot;</span>, <span class="hljs-string">&quot;LOC&quot;</span>, <span class="hljs-string">&quot;X&quot;</span>, <span class="hljs-number">0</span>); mapdl.<span class="hljs-title function_ invoke__">d</span>(<span class="hljs-string">&quot;ALL&quot;</span>, <span class="hljs-string">&quot;ALL&quot;</span>, <span class="hljs-number">0</span>)
-mapdl.<span class="hljs-title function_ invoke__">nsel</span>(<span class="hljs-string">&quot;S&quot;</span>, <span class="hljs-string">&quot;LOC&quot;</span>, <span class="hljs-string">&quot;X&quot;</span>, <span class="hljs-number">1</span>); mapdl.<span class="hljs-title function_ invoke__">f</span>(<span class="hljs-string">&quot;ALL&quot;</span>, <span class="hljs-string">&quot;FZ&quot;</span>, -<span class="hljs-number">1000</span>/mapdl.<span class="hljs-property">mesh</span>.<span class="hljs-property">n_node</span>)
-mapdl.<span class="hljs-title function_ invoke__">allsel</span>(); mapdl.<span class="hljs-title function_ invoke__">solve</span>(); mapdl.<span class="hljs-title function_ invoke__">finish</span>()
-mapdl.<span class="hljs-title function_ invoke__">post1</span>(); mapdl.<span class="hljs-title function_ invoke__">set</span>(<span class="hljs-number">1</span>)
-<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;tip&quot;</span>, mapdl.<span class="hljs-property">post_processing</span>.<span class="hljs-title function_ invoke__">nodal_displacement</span>(<span class="hljs-string">&quot;Z&quot;</span>).<span class="hljs-title function_ invoke__">min</span>())
+mapdl.<span class="hljs-title function_ invoke__">esize</span>(<span class="hljs-number">0.025</span>)
+mapdl.<span class="hljs-title function_ invoke__">vmesh</span>(<span class="hljs-string">&quot;ALL&quot;</span>)
+mapdl.<span class="hljs-title function_ invoke__">run</span>(<span class="hljs-string">&quot;/SOLU&quot;</span>)
+mapdl.<span class="hljs-title function_ invoke__">antype</span>(<span class="hljs-string">&quot;STATIC&quot;</span>)
+mapdl.<span class="hljs-title function_ invoke__">nsel</span>(<span class="hljs-string">&quot;S&quot;</span>, <span class="hljs-string">&quot;LOC&quot;</span>, <span class="hljs-string">&quot;X&quot;</span>, <span class="hljs-number">0</span>)
+mapdl.<span class="hljs-title function_ invoke__">d</span>(<span class="hljs-string">&quot;ALL&quot;</span>, <span class="hljs-string">&quot;ALL&quot;</span>, <span class="hljs-number">0</span>)
+mapdl.<span class="hljs-title function_ invoke__">nsel</span>(<span class="hljs-string">&quot;S&quot;</span>, <span class="hljs-string">&quot;LOC&quot;</span>, <span class="hljs-string">&quot;X&quot;</span>, <span class="hljs-number">1</span>)
+mapdl.<span class="hljs-title function_ invoke__">f</span>(<span class="hljs-string">&quot;ALL&quot;</span>, <span class="hljs-string">&quot;FZ&quot;</span>, -<span class="hljs-number">1000</span>/mapdl.<span class="hljs-property">mesh</span>.<span class="hljs-property">n_node</span>)
+mapdl.<span class="hljs-title function_ invoke__">allsel</span>()
+mapdl.<span class="hljs-title function_ invoke__">solve</span>()
+mapdl.<span class="hljs-title function_ invoke__">finish</span>()
+mapdl.<span class="hljs-title function_ invoke__">post1</span>()
+mapdl.<span class="hljs-title function_ invoke__">set</span>(<span class="hljs-number">1</span>)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;tip&quot;</span>, mapdl.<span class="hljs-property">post_processing</span>.<span class="hljs-title function_ invoke__">nodal_displacement</span>(<span class="hljs-string">&quot;Z&quot;</span>).<span class="hljs-title function_ invoke__">min</span>())      <span class="hljs-comment"># about -1.15e-3</span>
 mapdl.<span class="hljs-title function_ invoke__">exit</span>()</code></pre></div>
-<p>Same names, lower case. Expected answer: about −1.143 mm, from <a href="../../learn/fea/beams.html">Beams and frames</a>.</p>
+<p>You can read the documentation of every command without a license, from the package itself:</p>
+<div class="code"><div class="cb"><span class="lt" data-l="bash">Shell</span><button class="cp" type="button">Copy</button></div><pre><code>pip install ansys-mapdl-core
+python <span class="hljs-attr">-c</span> <span class="hljs-string">&quot;from ansys.mapdl.core.commands import Commands; help(Commands.nsel)&quot;</span></code></pre></div>
+<aside class="note check"><b class="nt">Check it yourself</b><p>Ansys publishes a <a href="https://examples.mapdl.docs.pyansys.com/verif-manual/vm-002-beam_stresses_and_deflections.html" rel="noopener">beam example with its full printed output</a> and a comparison with Timoshenko&#39;s textbook. Read it next to this script. More in the <a href="https://mapdl.docs.pyansys.com/version/stable/" rel="noopener">PyMAPDL documentation</a>.</p>
+</aside>
 <h2 id="check-yourself">Check yourself</h2>
 <div class="q" data-q="fea/ansys-mechanical#0ad9a"></div>
 <div class="q" data-q="fea/ansys-mechanical#dfa2e"></div>
 <div class="q" data-q="fea/ansys-mechanical#624a3"></div>
 <div class="q" data-q="fea/ansys-mechanical#b4354"></div>
-<div class="q" data-q="fea/ansys-mechanical#7d4df"></div>
-<div class="q" data-q="fea/ansys-mechanical#6aaf1"></div>
+<div class="q" data-q="fea/ansys-mechanical#8d33c"></div>
+<div class="q" data-q="fea/ansys-mechanical#af803"></div>
+<div class="q" data-q="fea/ansys-mechanical#c7798"></div>
+<div class="q" data-q="fea/ansys-mechanical#541f6"></div>
+<div class="q" data-q="fea/ansys-mechanical#4bf59"></div>
+<div class="q" data-q="fea/ansys-mechanical#66a1f"></div>
 
 <section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
 <nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/fea/fenicsx.html"><span>Previous</span>FEniCSx</a><a class="next" href="../../learn/fea/nastran-abaqus.html"><span>Next lesson</span>Nastran and Abaqus</a></nav>
 </article>
-<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#static-structural-step-by-step">Static Structural, step by step</a></li><li><a href="#apdl">APDL</a></li><li><a href="#pymapdl">PyMAPDL</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
-<script type="application/json" id="qdata">[{"id":"fea/ansys-mechanical#0ad9a","q":"Write the APDL command that sets Young&#39;s modulus of material 1 to 200 GPa in SI units.","e":"Poisson&#39;s ratio is \u003ccode>PRXY\u003c/code>.","t":["MP,EX,1,200E9","MP,EX,1,2E11","mp,ex,1,200e9"]},{"id":"fea/ansys-mechanical#dfa2e","q":"Write the APDL command that selects all nodes at \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmi>x\u003c/mi>\u003cmo>=\u003c/mo>\u003cmn>0\u003c/mn>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">x=0\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.4306em;\">\u003c/span>\u003cspan class=\"mord mathnormal\">x\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003cspan class=\"mrel\">=\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">0\u003c/span>\u003c/span>\u003c/span>\u003c/span> as a new set.","e":"\u003ccode>S\u003c/code> starts a new selection, \u003ccode>R\u003c/code> narrows it, \u003ccode>A\u003c/code> adds.","t":["NSEL,S,LOC,X,0"]},{"id":"fea/ansys-mechanical#624a3","q":"Write the command that fixes all degrees of freedom of the selected nodes.","e":"The first \u003ccode>ALL\u003c/code> is the selected nodes, the second all directions.","t":["D,ALL,ALL,0","D,ALL,ALL"]},{"id":"fea/ansys-mechanical#b4354","q":"Which command selects everything again?","e":"Use it before \u003ccode>SOLVE\u003c/code>.","t":["ALLSEL","ALLSEL,ALL"]},{"id":"fea/ansys-mechanical#7d4df","q":"The buckling analysis gives a load multiplier of 0.8 for your applied load. What does it mean?","e":"And that is before a knockdown factor.","c":["The structure buckles at 80% of the load","It is safe with 20% reserve","80% of the elements have yielded"],"a":[0]},{"id":"fea/ansys-mechanical#6aaf1","q":"The default contacts in your assembly are &quot;bonded&quot;. Why might this hide a failure?","e":"","m":"Bonded contact glues the faces, so they can neither open nor slide. The model is stiffer than reality, bolts carry too little load, and gaps that would open transfer tension that cannot exist. Use frictional or frictionless contact with bolt pretension where the joint matters.","r":["Bonded cannot open or slide","Stiffness and load path are wrong at the joint"]}]</script>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#know-the-answer-first">Know the answer first</a></li><li><a href="#static-structural">Static Structural</a></li><li><a href="#contact">Contact</a></li><li><a href="#modes-and-buckling">Modes and buckling</a></li><li><a href="#submodels">Submodels</a></li><li><a href="#apdl">APDL</a></li><li><a href="#pymapdl">PyMAPDL</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"fea/ansys-mechanical#0ad9a","q":"Write the APDL command that sets Young&#39;s modulus of material 1 to 200 GPa in SI units.","e":"Poisson&#39;s ratio is \u003ccode>PRXY\u003c/code>.","t":["MP,EX,1,200E9","MP,EX,1,2E11","mp,ex,1,200e9"]},{"id":"fea/ansys-mechanical#dfa2e","q":"Write the APDL command that selects all nodes at \u003cspan class=\"katex\">\u003cspan class=\"katex-mathml\">\u003cmath xmlns=\"http://www.w3.org/1998/Math/MathML\">\u003csemantics>\u003cmrow>\u003cmi>x\u003c/mi>\u003cmo>=\u003c/mo>\u003cmn>0\u003c/mn>\u003c/mrow>\u003cannotation encoding=\"application/x-tex\">x=0\u003c/annotation>\u003c/semantics>\u003c/math>\u003c/span>\u003cspan class=\"katex-html\" aria-hidden=\"true\">\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.4306em;\">\u003c/span>\u003cspan class=\"mord mathnormal\">x\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003cspan class=\"mrel\">=\u003c/span>\u003cspan class=\"mspace\" style=\"margin-right:0.2778em;\">\u003c/span>\u003c/span>\u003cspan class=\"katex-base\">\u003cspan class=\"katex-strut\" style=\"height:0.6444em;\">\u003c/span>\u003cspan class=\"mord\">0\u003c/span>\u003c/span>\u003c/span>\u003c/span> as a new set.","e":"\u003ccode>S\u003c/code> starts a new selection, \u003ccode>R\u003c/code> narrows it, \u003ccode>A\u003c/code> adds.","t":["NSEL,S,LOC,X,0"]},{"id":"fea/ansys-mechanical#624a3","q":"Write the command that fixes all degrees of freedom of the selected nodes.","e":"The first \u003ccode>ALL\u003c/code> is the selected nodes, the second all directions.","t":["D,ALL,ALL,0","D,ALL,ALL"]},{"id":"fea/ansys-mechanical#b4354","q":"Which command selects everything again?","e":"Use it before \u003ccode>SOLVE\u003c/code>.","t":["ALLSEL","ALLSEL,ALL"]},{"id":"fea/ansys-mechanical#8d33c","q":"Write the PyMAPDL line that does the same as \u003ccode>ESIZE,0.01\u003c/code>.","e":"Same name in lower case, fields become arguments.","t":["mapdl.esize(0.01)"]},{"id":"fea/ansys-mechanical#af803","q":"What contact type does Mechanical give a new contact by default?","e":"No sliding and no opening.","t":["bonded"]},{"id":"fea/ansys-mechanical#c7798","q":"You applied 500 N, and eigenvalue buckling gives a load factor of 3.2. What is the calculated buckling load in N?","e":"The factor scales all loads. The real part usually buckles earlier.","n":1600,"tol":0,"u":"N"},{"id":"fea/ansys-mechanical#541f6","q":"A panel is 2 mm thick and moves 0.5 mm sideways. Following Ansys&#39; 10% advice, do you turn on large deflection?","e":"0.5 mm is 25% of the thickness.","c":["Yes","No"],"a":[0]},{"id":"fea/ansys-mechanical#4bf59","q":"The contacts in your assembly are all bonded. Why might this hide a failure?","e":"","m":"Bonded contact glues the faces, so they can neither open nor slide. The joint is stiffer than in reality, and a gap that would open carries tension that cannot exist. Use frictional or frictionless contact where the joint matters.","r":["Bonded cannot open or slide","Stiffness and load path are wrong at the joint"]},{"id":"fea/ansys-mechanical#66a1f","q":"How do you check that a submodel was cut far enough from the detail?","e":"","m":"Compare stresses, or displacements, along the cut boundary in the coarse model and in the submodel. If they agree, the detail does not disturb the boundary. If not, move the cut farther away.","r":["Compare along the cut boundary","Move the cut if they differ"]}]</script>
 <script type="application/json" id="cdata">{}</script>
 </main>
 <footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>

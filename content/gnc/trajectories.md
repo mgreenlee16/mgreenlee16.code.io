@@ -81,7 +81,7 @@ u = un(r.x)[2]
 print(r.success, "cost", round(r.fun, 4), " u at start and end", u[0].round(3), u[-1].round(3))
 ```
 
-For real problems: **CasADi** + IPOPT, **Dymos** (NASA, on OpenMDAO), **GPOPS-II**, **POST2**, **OTIS**.
+For real problems: **CasADi** + IPOPT, **Dymos** (NASA, on OpenMDAO).
 
 ## Check yourself
 

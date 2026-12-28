@@ -111,7 +111,7 @@ Look for the table with `thickness` and `[%]` at the end of the log. Below 95% c
 - Run the steps one at a time without `-overwrite`, and look at each in ParaView.
 
 > [!warn]
-> For $y^+\approx1$ at high Reynolds number, snappyHexMesh layers are hard to get. Structured meshes (blockMesh, Gmsh, Pointwise) or wall functions are the usual ways out.
+> For $y^+\approx1$ at high Reynolds number, snappyHexMesh layers are hard to get. Structured meshes (blockMesh, Gmsh) or wall functions are the usual ways out.
 
 ## Check yourself
 

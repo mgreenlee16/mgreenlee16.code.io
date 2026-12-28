@@ -5,7 +5,7 @@ mins: 35
 ---
 ## Where to run it
 
-Purdue students can get MATLAB, Simulink and the toolboxes through the university's license. MATLAB Online runs in a browser with nothing to install. **GNU Octave** is free and runs nearly all of the code in this track. The outputs shown here were made with Octave, so the spacing can differ a little from MATLAB's.
+Purdue's site license covers students, including MATLAB Online, which runs in a browser with nothing to install: see [Purdue's instructions](https://service.purdue.edu/TDClient/32/Purdue/KB/Article/1865/MATLAB-Licensing-Toolboxes). **GNU Octave** is free and runs nearly all of the code in this track. The outputs shown here were made with Octave, so the spacing can differ a little from MATLAB's.
 
 | Window | For |
 |---|---|

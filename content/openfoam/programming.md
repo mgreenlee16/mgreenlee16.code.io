@@ -126,7 +126,9 @@ lid
 }
 ```
 
-OpenFOAM refuses to run coded entries as the root user, because a case file can then contain any program. That is also why this snippet was not run for this lesson. **Read other people's cases for `#{ ... #}` before you run them.** `codedSource` and `coded` function objects work the same way.
+This condition was run with `icoFoam` (v2412) on the cavity case. OpenFOAM compiled it at the start, and the lid had exactly $16x^2(1-x)^2$ on every face: 0.00244 on the first of 20, 0.99875 at most.
+
+OpenFOAM refuses to run coded entries as the root user, because a case file can contain any program. **Read other people's cases for `#{ ... #}` before you run them.** `codedSource` and `coded` function objects work the same way.
 
 ## Extend an existing solver
 

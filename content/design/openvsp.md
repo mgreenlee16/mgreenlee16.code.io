@@ -1,28 +1,69 @@
 ---
 title: OpenVSP
-blurb: NASA's parametric aircraft geometry tool, with VSPAERO and a Python interface.
-mins: 30
+blurb: NASA's parametric aircraft geometry tool, its Python interface, and hand checks for its aerodynamics.
+mins: 35
+verify: docs
 ---
 > [!warn]
-> OpenVSP was not run for this lesson. The steps and script follow its public documentation. Names of parameters change between versions: check them in the program.
+> OpenVSP was not run here. The program is free, so you can check every line yourself. The Python calls are those in the official API documentation, linked below. The wing formulas on this page run in your browser.
 
-## Ten minutes to an airplane
+## What it is
 
-**OpenVSP** (Vehicle Sketch Pad) describes aircraft with aircraft words: span, sweep, taper, twist, airfoil. Free and open source, from openvsp.org.
+**OpenVSP** describes an aircraft with aircraft words: span, sweep, taper, airfoil. It is free, open source, and saves models as `.vsp3` files. You add components, such as `WING`, `FUSELAGE` and `POD`, and change their parameters. Each component has a position and a rotation in the group called `XForm`.
 
-1. **Geom Browser**: choose `WING`, Add. **Plan** tab: span, root and tip chord, sweep, dihedral. **Airfoil** tab: NACA four-digit or a `.dat` file.
-2. Add `FUSELAGE`, `POD`, `PROP`, a second `WING` with a vertical dihedral for the tail.
-3. **XForm** tab: position. Attach parts to a parent so that they move together.
-4. **Sub-surfaces**: control surfaces for VSPAERO.
-5. **Analysis** menu: Comp Geom (wetted area, volume), Mass Prop, Wave Drag, Parasite Drag, VSPAERO.
+> [!check]
+> Download it from [openvsp.org](https://openvsp.org/), add a wing and a fuselage, and save. The [Python API pages](https://openvsp.org/pyapi_docs/latest/groups/FileIO.html) use the same component names.
 
-## VSPAERO
+## The Python API
 
-Two methods: vortex lattice (thin surfaces) and panel. Good for lift, induced drag, stability derivatives, control power and propeller effects. No stall, no viscous drag except estimates, no shocks.
+```python file=wing.py
+import openvsp as vsp
 
-- Set reference area, span, chord and the moment point at the center of gravity.
-- Refine `Num_W` and `Num_U`, and cluster at tips and leading edges.
-- Check: $C_{L\alpha}$ against $\dfrac{2\pi AR}{2+\sqrt{4+AR^2}}$ for a straight wing, and span efficiency between about 0.88 and 1.
+vsp.ClearVSPModel()
+wing = vsp.AddGeom("WING")
+vsp.SetGeomName(wing, "MainWing")
+vsp.SetParmValUpdate(wing, "TotalArea", "WingGeom", 10.0)
+vsp.SetParmValUpdate(wing, "X_Rel_Location", "XForm", 2.5)
+
+body = vsp.AddGeom("FUSELAGE")
+vsp.Update()
+
+vsp.WriteVSPFile("aircraft.vsp3", vsp.SET_ALL)
+vsp.ExportFile("aircraft.stl", vsp.SET_ALL, vsp.EXPORT_STL)
+```
+
+| Call | Does |
+|---|---|
+| `AddGeom("WING")` | adds a component and returns its ID |
+| `SetParmValUpdate(id, parameter, group, value)` | changes a value and updates the model |
+| `Update()` | rebuilds the model after changes |
+| `WriteVSPFile(name, SET_ALL)` | saves the model |
+| `ExportFile(name, SET_ALL, EXPORT_STL)` | writes a mesh for CFD |
+
+A parameter always belongs to a **group**. A wrong group name is the most common error, so look both names up in the program or in the examples.
+
+> [!check]
+> [File functions](https://openvsp.org/pyapi_docs/latest/groups/FileIO.html), [VSPAERO functions](https://openvsp.org/pyapi_docs/latest/groups/VSPAERO.html) and the [workshop slides on the Python API](https://openvsp.org/wiki/lib/exe/fetch.php?media=workshop23%3A2023_vspws_python_api_and_vspscript.pdf), which list over 30 example scripts.
+
+## Analyses
+
+An analysis has a name, inputs, and a result with an ID:
+
+```python file=analysis.py
+name = "VSPAEROComputeGeometry"
+vsp.SetVSPAERORefWingID(wing)                       # reference area, span and chord from this wing
+vsp.SetAnalysisInputDefaults(name)
+result = vsp.ExecAnalysis(name)
+```
+
+`SetDoubleAnalysisInput` and `SetIntAnalysisInput` change an input, and always take a **list**. The next analysis in the usual order is `VSPAEROSweep`, which runs the angles of attack.
+
+> [!check]
+> [Analysis functions](https://openvsp.org/pyapi_docs/latest/groups/Analysis.html), and [OpenVSP's own test script](https://github.com/OpenVSP/OpenVSP/blob/main/examples/scripts/TestAnalysisVSPAERO.vspscript), which runs the geometry step and then a sweep, with all input names.
+
+## Know the answer first
+
+VSPAERO is an inviscid method, so compare it with wing theory: a formula for the lift slope, and Prandtl's lifting line for the span efficiency $e$.
 
 ```python run
 import numpy as np
@@ -43,38 +84,10 @@ for AR in (4, 8, 16):
 print("best taper for AR 8:", max(np.arange(0.1, 1.01, 0.05), key=lambda t: lifting_line(8, t)[1]).round(2))
 ```
 
-## The Python API
+A flat wing cannot have $e>1$. If your program reports more, look at the reference span and area first.
 
-```python file=wing_study.py
-import openvsp as vsp
-for sweep in (0, 15, 30):
-    vsp.ClearVSPModel()
-    w = vsp.AddGeom("WING")
-    vsp.SetParmVal(w, "Span", "XSec_1", 1.0)
-    vsp.SetParmVal(w, "Root_Chord", "XSec_1", 0.30)
-    vsp.SetParmVal(w, "Tip_Chord", "XSec_1", 0.15)
-    vsp.SetParmVal(w, "Sweep", "XSec_1", sweep)
-    vsp.Update()
-    vsp.WriteVSPFile(f"wing_{sweep}.vsp3")
-    vsp.ExportFile(f"wing_{sweep}.stl", vsp.SET_ALL, vsp.EXPORT_STL)
-    vsp.SetAnalysisInputDefaults("VSPAEROComputeGeometry")
-    vsp.ExecAnalysis("VSPAEROComputeGeometry")
-    name = "VSPAEROSweep"
-    vsp.SetAnalysisInputDefaults(name)
-    vsp.SetDoubleAnalysisInput(name, "AlphaStart", (0.0,))
-    vsp.SetDoubleAnalysisInput(name, "AlphaEnd", (6.0,))
-    vsp.SetIntAnalysisInput(name, "AlphaNpts", (4,))
-    vsp.ExecAnalysis(name)
-```
-
-The file `*.polar` holds the coefficients as text.
-
-## Where it goes next
-
-Export STEP for CAD, STL or Cart3D `.tri` for CFD, `.vsp3` into your repository as the single source of the shape.
-
-> [!aero]
-> For high-speed shapes, use **BODYOFREVOLUTION**, conformal thermal-protection layers, and the wave-drag tool. For hypersonic loads export a surface mesh and apply Newtonian theory, as in [What changes at high Mach number](@hypersonics/what-changes).
+> [!check]
+> Press Run. The formula and the lifting line are independent and differ by a few percent. The same wing in [AVL](@design/xfoil-avl) gives a third answer.
 
 ## Check yourself
 
@@ -84,11 +97,15 @@ Export STEP for CAD, STL or Cart3D `.tri` for CFD, `.vsp3` into your repository 
 ~ w = vsp.AddGeom('WING')
 ! Then `vsp.Update()` after you change parameters.
 
-??? Which effect can VSPAERO's vortex lattice not predict?
-* Stall
-- Induced drag
-- Lift curve slope
-! It is an inviscid, attached-flow method.
+??? Write the API line that sets the `TotalArea` of wing `w`, in group `WingGeom`, to 12 and updates the model.
+~ vsp.SetParmValUpdate(w, "TotalArea", "WingGeom", 12)
+~ vsp.SetParmValUpdate(w, "TotalArea", "WingGeom", 12.0)
+! Parameter first, then its group.
+
+??? Write the API line that runs the analysis `VSPAEROSweep` and keeps the result ID in `r`.
+~ r = vsp.ExecAnalysis("VSPAEROSweep")
+~ r = vsp.ExecAnalysis('VSPAEROSweep')
+! Set its inputs before.
 
 ??? $AR=6$, straight wing, incompressible. What does the formula $\frac{2\pi AR}{2+\sqrt{4+AR^2}}$ give, per radian?
 = 4.53 ~ 1%
@@ -97,9 +114,14 @@ Export STEP for CAD, STL or Cart3D `.tri` for CFD, `.vsp3` into your repository 
 ??? Which file extension do OpenVSP models have?
 ~ .vsp3
 ~ vsp3
-! It is XML text, so Git can track it.
 
-??? Your VSPAERO result shows span efficiency $e=1.15$ for a flat wing. Is this possible?
-& No. A planar wing cannot exceed 1. Likely causes: wrong reference span or area, too few panels at the tips, near-field drag integration instead of the Trefftz plane, or unconverged wake iterations. Nonplanar wings with winglets or biplanes can exceed 1.
+??? Which effect can an inviscid vortex lattice not predict?
+* Stall
+- Induced drag
+- Lift curve slope
+! Stall is separation, which needs viscosity.
+
+??? Your result shows span efficiency $e=1.15$ for a flat wing. Is this possible?
+& No. A planar wing cannot exceed 1. Check the reference span and area, the number of panels toward the tips, and how the drag is calculated. Nonplanar wings, for example with winglets, can exceed 1.
 + Planar wing limit is 1
 + Check reference values, panels, or drag method

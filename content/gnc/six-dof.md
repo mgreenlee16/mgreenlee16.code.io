@@ -90,7 +90,7 @@ The two longitudinal modes: the fast, well-damped **short period**, and the slow
 3. Trimmed flight stays trimmed.
 4. Mode frequencies agree with hand formulas.
 5. Halve the time step: same answer.
-6. Compare with another tool: JSBSim (open), Simulink's Aerospace Blockset, or the NASA check cases for 6-DOF simulations.
+6. Compare with NASA's [check cases for 6-DOF simulations](https://nescacademy.nasa.gov/flightsim/2015): a dropped sphere, a tumbling brick and more, with data files from several tools.
 
 **Aerodynamic data** come from tables over Mach, α, β: from CFD, AVL, tunnel tests, DATCOM. Interpolate linearly, and check that you never leave the table.
 

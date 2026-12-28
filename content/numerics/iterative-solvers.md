@@ -69,10 +69,10 @@ Solve $M^{-1}Ax = M^{-1}b$ with an $M$ that is close to $A$ and easy to invert. 
 | ILU(0) | the usual choice for compressible flow (SU2's `ILU`) |
 | DILU, DIC | OpenFOAM's defaults with PBiCGStab and PCG |
 | Algebraic multigrid (GAMG, hypre) | pressure equations: nearly always the best |
-| LU-SGS, line relaxation (DPLR) | implicit compressible solvers with thin wall cells |
+| LU-SGS, line relaxation | implicit compressible solvers with thin wall cells |
 
 > [!aero]
-> Boundary-layer cells are a thousand times longer than they are high, so neighbors across the layer are tied together very strongly. Point relaxation then hardly converges. **Line relaxation** solves each wall-normal line exactly with a (block) tridiagonal solver. That is the "LR" in DPLR, data-parallel line relaxation.
+> Boundary-layer cells are a thousand times longer than they are high, so neighbors across the layer are tied together very strongly. Point relaxation then hardly converges. **Line relaxation** solves each wall-normal line exactly with a (block) tridiagonal solver. That is the "LR" in the name of NASA's [DPLR](https://ntrs.nasa.gov/citations/20110006930), data-parallel line relaxation.
 
 ## When to stop
 

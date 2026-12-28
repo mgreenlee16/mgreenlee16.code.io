@@ -1,56 +1,81 @@
 ---
 title: The code landscape
-blurb: DPLR, LAURA, US3D, FUN3D, VULCAN, Eilmer, STABL, LASTRAC and the rest: what they do and who may use them.
-mins: 30
+blurb: DPLR, LAURA, US3D, FUN3D, VULCAN, Eilmer, STABL, LASTRAC and others, each with the page that says what it does and who may use it.
+mins: 35
+verify: docs
 ---
 > [!warn]
-> Access rules change, and several of these codes are **export-controlled** or limited to US persons and government-sponsored work. Ask your advisor before you request, copy or share any of them. Never put a restricted code, its input decks or its results on GitHub, in cloud storage or in an AI tool. This table was written from public descriptions; none of the restricted codes was run for this site.
+> Several of these codes are **export-controlled** or limited to US persons and government-sponsored work, and the rules change. Ask your advisor before you request, copy or share any of them. Never put a restricted code, its input decks or its results on GitHub, in cloud storage or in an AI tool. None of the restricted codes was run for this site, so nothing here tells you how to operate one.
 
-## Flow solvers
+## NASA codes
 
-| Code | From | Method | Access |
-|---|---|---|---|
-| DPLR | NASA Ames | structured finite volume, line relaxation, nonequilibrium | US, by request |
-| LAURA | NASA Langley | structured, point/line implicit, entry heating | US, by request |
-| FUN3D | NASA Langley | unstructured, adjoint, adaption | US, by request |
-| US3D | U. Minnesota | unstructured, low-dissipation fluxes, implicit | restricted |
-| VULCAN-CFD | NASA Langley | scramjets, combustion | US, by request |
-| OVERFLOW | NASA | overset structured | US, by request |
-| Kestrel, CREATE-AV | US DoD | full aircraft, multi-physics | DoD users |
-| CFD++, GASP, Fluent, STAR-CCM+ | companies | general | license |
-| **Eilmer** (GDTk) | U. Queensland and partners | structured and unstructured, gas models | open source |
-| **SU2, SU2-NEMO** | community | unstructured, adjoint | open source |
-| **hyStrath** | Strathclyde and others | OpenFOAM add-on, two temperatures, DSMC | open source |
-| **SPARTA** | Sandia | DSMC | open source |
-| **MFEM, PyFR, Trixi.jl, Nektar++** | various | high order | open source |
-| **HTR, STREAmS, UCNS3D** | universities | compressible DNS and LES, GPU | open source |
+Each link goes to the page that the description comes from.
 
-## Stability
+| Code | What it is | Access, as NASA states it |
+|---|---|---|
+| [LAURA](https://software.nasa.gov/software/LAR-19734-1) | structured solver for entry flows, with thermochemical nonequilibrium | U.S. release only |
+| [DPLR](https://ntrs.nasa.gov/citations/20110006930) | parallel structured solver for supersonic and hypersonic flow in chemical and thermal nonequilibrium | ask NASA Ames |
+| [FUN3D](https://fun3d.larc.nasa.gov/) | unstructured solver with adjoint design and mesh adaption | by request |
+| [VULCAN-CFD](https://vulcan-cfd.larc.nasa.gov/) | structured or unstructured, finite-rate chemistry | by request |
+| [OVERFLOW](https://overflow.larc.nasa.gov/) | overlapping structured grids | U.S. companies, universities and individuals, with an agreement |
+| [Cart3D](https://www.nas.nasa.gov/software/cart3d.html) | inviscid flow on Cartesian cut cells | [U.S. government purpose release](https://software.nasa.gov/software/ARC-14275-1) |
 
-| Code | Method |
+DPLR stands for **data-parallel line relaxation**: it solves implicitly along lines that run away from the wall, where the cells are thinnest. You can write that method yourself: the idea is in [Iterative solvers](@numerics/iterative-solvers).
+
+> [!check]
+> Manuals you may read in public: [LAURA](https://ntrs.nasa.gov/api/citations/20200002021/downloads/20200002021.pdf) and [DPLR](https://ntrs.nasa.gov/citations/20110006930). Look at the input lists: gas model, wall catalysis, limiter. You now know these terms.
+
+## University codes
+
+- **US3D**, University of Minnesota: an unstructured solver for aerodynamic and aerothermodynamic flows. It is licensed: see the [university's page](https://license.umn.edu/product/us3d-aerodynamic-and-aerothermodynamic-simulations-software).
+- **STABL** with **PSE-Chem**, also from Minnesota: boundary-layer stability with chemistry, for two-dimensional and axisymmetric flow. The suite includes its own mean-flow solver.
+- **Eilmer**, University of Queensland and partners: open source. It has [its own lesson](@hypersonics/eilmer).
+
+> [!check]
+> [Paper on PSE-Chem](https://experts.umn.edu/en/publications/hypersonic-boundary-layer-stability-analysis-using-pse-chem/) and a [Sandia report that describes the suite](https://www.osti.gov/servlets/purl/1670860).
+
+## Stability codes
+
+| Code | Method | Source |
+|---|---|---|
+| STABL, PSE-Chem | linear parabolized stability equations with chemistry. Linear stability theory gives the starting wavenumber | [Sandia report](https://www.osti.gov/servlets/purl/1670860) |
+| LASTRAC | linear stability theory or parabolized stability equations | [NASA](https://software.nasa.gov/software/LAR-16260-1), U.S. release only |
+
+Both need the same steps, which you can practice with open tools: a converged mean flow, its profiles at several stations, the growth rate for a range of frequencies, and the integral that gives $N$. This site's [stability lesson](@hypersonics/stability-transition) does the last two with code you can run.
+
+> [!check]
+> [LASTRAC paper](https://ntrs.nasa.gov/api/citations/20190000994/downloads/20190000994.pdf).
+
+## Open codes you can use today
+
+| Code | For |
 |---|---|
-| STABL (PSE-Chem, DPLR2D) | 2-D and axisymmetric mean flow, LST and PSE with chemistry |
-| LASTRAC | NASA, LST and PSE, 2-D and 3-D |
-| EPIC, JoKHeR, others | research codes at universities |
+| [SU2](https://su2code.github.io/) | unstructured flow solver with adjoint. SU2-NEMO adds nonequilibrium |
+| [Eilmer](https://gdtk.uqcloud.net/) | compressible flow with high-temperature gas models |
+| [OpenFOAM](https://www.openfoam.com/) | `rhoCentralFoam` for supersonic flow |
+| [SPARTA](https://sparta.github.io/) | rarefied flow with DSMC, from Sandia |
+| [PyFR](https://www.pyfr.org/) | high-order, scale-resolving simulation |
+| [Nektar++](https://www.nektar.info/) | spectral/hp elements |
+| [Dymos](https://openmdao.github.io/dymos/) | optimal trajectories in Python |
+| [GMAT](https://software.nasa.gov/software/GSC-17177-1) | space missions, from NASA |
 
-A typical STABL run: make a mesh, run the mean flow, check convergence and heating, choose stations and frequencies, run LST over a grid of $f$ and $\alpha$ for starting guesses, run PSE, plot $N$.
+These give you skills that carry over, and results you may publish.
 
-## Tools around them
-
-- **Meshing**: Pointwise/Fidelity, GridPro, Gmsh, Plot3D-format scripts.
-- **Post-processing**: Tecplot, ParaView, Python.
-- **Quick estimates**: Taylor–Maccoll, Newtonian panels, Eckert, CBAERO (NASA), MINIVER.
-- **Trajectories**: POST2 and Copernicus (NASA, by request), GMAT, Dymos and OpenAP (open).
+> [!check]
+> Every link goes to the project itself. SU2, OpenFOAM and their lessons on this site were run.
 
 ## Files that connect them
 
 | Format | Extension | Read with |
 |---|---|---|
-| Plot3D | `.x`, `.g`, `.q`, `.fun` | NumPy, Tecplot, ParaView |
-| Tecplot | `.dat`, `.plt`, `.szplt` | Tecplot, `pytecplot`, ASCII with Python |
-| CGNS | `.cgns` | ParaView, `h5py`, pyCGNS |
+| Plot3D | `.x`, `.xyz`, `.q` | NumPy, ParaView |
+| Tecplot text | `.dat` | Python, ParaView |
+| CGNS | `.cgns` | ParaView, `h5py` |
 | VTK | `.vtu`, `.vts` | ParaView, `pyvista`, `meshio` |
 | NetCDF, HDF5 | `.nc`, `.h5` | `netCDF4`, `h5py` |
+
+> [!check]
+> [Formats that ParaView reads](https://www.kitware.com/terms/PVCoveredFileFormats.pdf). The exercise below runs here.
 
 :::challenge python Read a Plot3D grid
 An unformatted Plot3D file is a pain, but the ASCII multi-block form is easy: number of blocks, then `ni nj` for each, then all x, then all y of each block, with `i` fastest. Write `read_plot3d(text)` returning a list of `(x, y)` arrays of shape (nj, ni).
@@ -85,12 +110,16 @@ def read_plot3d(text):
 ??? What does DPLR stand for?
 ~ data-parallel line relaxation
 ~ data parallel line relaxation
-! The lines run along the wall-normal direction, where cells are stiffest.
+! The lines run away from the wall, where the cells are thinnest.
 
 ??? Name an open-source solver from the University of Queensland for high-speed flow.
 ~ Eilmer
 ~ GDTk
 ! Its input files are Lua scripts.
+
+??? Which open code from Sandia solves rarefied flow with DSMC?
+~ SPARTA
+! See [Rarefied flow](@hypersonics/rarefied).
 
 ??? Which of these may you put on a public GitHub page?
 - An input deck of an export-controlled code
@@ -98,8 +127,14 @@ def read_plot3d(text):
 * A script of yours that plots a published data set
 ! When in doubt, ask first. The rules apply to you personally.
 
+??? Name the steps from a mean flow to an $N$ factor.
+& Compute and converge the mean flow. Take the profiles at many stations along the body. For a range of frequencies, find the growth rate at each station with linear stability theory or the parabolized stability equations. Integrate the growth rate along the surface from where it becomes positive. The largest value over all frequencies is N.
++ Converged mean flow and its profiles
++ Growth rate for a range of frequencies
++ Integrate along the surface to get N
+
 ??? You want to show employers your hypersonics skill without touching restricted codes. Describe a project.
-& For example: compute a Mach 6 sharp cone with SU2 or Eilmer, check pressure against Taylor–Maccoll and heating against a similarity solution, do a grid study, then run your own stability solver on the profiles and compare with published second-mode frequencies. Put code, inputs, plots and a short report in a public repository.
+& For example: compute a supersonic sharp cone with SU2 or Eilmer, check pressure against Taylor–Maccoll and heating against a similarity solution, do a grid study, then run your own stability solver on the profiles and compare with published second-mode frequencies. Put code, inputs, plots and a short report in a public repository.
 + Uses open tools and public data
 + Includes verification against theory
 + Is documented and reproducible

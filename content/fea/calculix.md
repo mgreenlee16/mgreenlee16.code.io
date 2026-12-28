@@ -5,7 +5,7 @@ mins: 45
 ---
 ## What it is
 
-**CalculiX** has two programs: `ccx`, the solver, and `cgx`, a pre- and post-processor. Input files look like Abaqus decks, so learning it teaches you both. Front ends: PrePoMax (Windows, easy), FreeCAD's FEM workbench, Mecway.
+**CalculiX** has two programs: `ccx`, the solver, and `cgx`, a pre- and post-processor. Input files look like Abaqus decks, so learning it teaches you both. Free front ends: PrePoMax on Windows, and FreeCAD's FEM workbench.
 
 ```bash
 sudo apt install calculix-ccx calculix-cgx gmsh

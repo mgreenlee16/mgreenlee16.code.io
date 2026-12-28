@@ -82,8 +82,13 @@ step 1000  RMS error: train 0.0229, validation 0.0315
 step 3000  RMS error: train 0.0193, validation 0.0248</pre></div></div>
 <p>The noise is 0.02, so no model can do better than that on new data.</p>
 <h2 id="the-same-in-pytorch">The same in PyTorch</h2>
+<div class="code"><div class="cb"><span class="lt" data-l="bash">Shell</span><button class="cp" type="button">Copy</button></div><pre><code>pip install torch</code></pre></div>
 <div class="code"><div class="cb"><span class="lt" data-l="python">net_torch.py</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">import</span> torch
 <span class="hljs-keyword">from</span> torch <span class="hljs-keyword">import</span> nn
+torch.<span class="hljs-title function_ invoke__">manual_seed</span>(<span class="hljs-number">0</span>)
+x = <span class="hljs-number">2</span>*torch.<span class="hljs-title function_ invoke__">rand</span>(<span class="hljs-number">400</span>, <span class="hljs-number">2</span>) - <span class="hljs-number">1</span>
+y = torch.<span class="hljs-title function_ invoke__">sin</span>(<span class="hljs-number">3</span>*x[:, :<span class="hljs-number">1</span>])*x[:, <span class="hljs-number">1</span>:] + <span class="hljs-number">0.02</span>*torch.<span class="hljs-title function_ invoke__">randn</span>(<span class="hljs-number">400</span>, <span class="hljs-number">1</span>)
+x_train, y_train, x_val, y_val = x[:<span class="hljs-number">300</span>], y[:<span class="hljs-number">300</span>], x[<span class="hljs-number">300</span>:], y[<span class="hljs-number">300</span>:]
 net = nn.<span class="hljs-title function_ invoke__">Sequential</span>(nn.<span class="hljs-title function_ invoke__">Linear</span>(<span class="hljs-number">2</span>, <span class="hljs-number">32</span>), nn.<span class="hljs-title function_ invoke__">Tanh</span>(), nn.<span class="hljs-title function_ invoke__">Linear</span>(<span class="hljs-number">32</span>, <span class="hljs-number">1</span>))
 opt = torch.<span class="hljs-property">optim</span>.<span class="hljs-title function_ invoke__">Adam</span>(net.<span class="hljs-title function_ invoke__">parameters</span>(), lr=<span class="hljs-number">0.01</span>)
 <span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">3000</span>):
@@ -93,8 +98,15 @@ opt = torch.<span class="hljs-property">optim</span>.<span class="hljs-title fun
     opt.<span class="hljs-title function_ invoke__">step</span>()
 net.<span class="hljs-title function_ invoke__">eval</span>()
 <span class="hljs-keyword">with</span> torch.<span class="hljs-title function_ invoke__">no_grad</span>():
-    <span class="hljs-built_in">print</span>(nn.<span class="hljs-property">functional</span>.<span class="hljs-title function_ invoke__">mse_loss</span>(net(x_val), y_val).<span class="hljs-title function_ invoke__">sqrt</span>())</code></pre></div>
-<p>PyTorch was not run here. Those five lines in the loop are the core of nearly all training code. Learn them by heart. <code>scikit-learn</code> covers everything smaller: <code>make_pipeline(StandardScaler(), Ridge()).fit(X, y)</code>.</p>
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;train RMS <span class="hljs-subst">{loss.sqrt():<span class="hljs-number">.4</span>f}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;validation RMS <span class="hljs-subst">{nn.functional.mse_loss(net(x_val), y_val).sqrt():<span class="hljs-number">.4</span>f}</span>&quot;</span>)</code></pre></div>
+<p>It printed, with version 2.16 on a CPU:</p>
+<div class="code plain"><pre><code>train RMS 0.0220
+validation RMS 0.0203</code></pre></div>
+<p>That is the size of the noise, as with the network written by hand. The five lines in the loop are the core of nearly all training code. Learn them by heart.</p>
+<aside class="note check"><b class="nt">Check it yourself</b><p>Run it: the numbers may differ slightly in another version. Then delete <code>opt.zero_grad()</code> and see the training go wrong. <a href="https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html" rel="noopener">PyTorch&#39;s optimization tutorial</a> explains each line.</p>
+</aside>
+<p><code>scikit-learn</code> covers everything smaller: <code>make_pipeline(StandardScaler(), Ridge()).fit(X, y)</code>.</p>
 <h2 id="good-habits">Good habits</h2>
 <ol>
 <li>Scale inputs and outputs to mean 0, standard deviation 1, with numbers from the <strong>training</strong> set.</li>

@@ -116,7 +116,7 @@ Compression from **aerodynamic heating** softens the panel and lowers this limit
 
 ## Tools
 
-Nastran SOL 144/145, ZAERO, ASWING, SHARPy (open), NASA's FUN3D with modal structures, SU2's Python FSI wrapper, OpenFOAM with preCICE and CalculiX. Work up from beams and strips to CFD, and compare each level with the last.
+Nastran's SOL 144 and 145 (see its [Getting Started Guide](https://documentation-be.hexagon.com/bundle/MSC_Nastran_2021.1_Getting_Started_Guide/raw/resource/enus/MSC_Nastran_2021.1_Getting_Started_Guide.pdf)), the open [SHARPy](https://github.com/ImperialCollegeLondon/sharpy), and OpenFOAM with [preCICE](https://precice.org/) and CalculiX. Work up from beams and strips to CFD, and compare each level with the last.
 
 :::challenge python Divergence speed
 Write `divergence_speed(K, rho, S, e, cla)` in m/s for torsional stiffness `K` (N·m/rad), area `S`, offset `e` and lift slope `cla`. Return `float("inf")` when the aerodynamic center lies on or behind the elastic axis (`e <= 0`).

@@ -48,8 +48,8 @@ for c, r in ((1, False), (10, False), (100, False), (1, True)):
 |---|---|
 | Point implicit, for sources only | chemistry, turbulence |
 | LU-SGS | many structured codes |
-| Line relaxation | DPLR |
-| Krylov (FGMRES) with ILU | SU2, FUN3D |
+| Line relaxation | [DPLR](https://ntrs.nasa.gov/citations/20110006930) |
+| Krylov (FGMRES) with ILU | SU2 |
 | Newton–Krylov | high-order codes |
 
 ## Choosing the CFL

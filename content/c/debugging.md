@@ -92,10 +92,13 @@ int main(void)
 
 1. Choose **Open in**, then **OnlineGDB**. The code is copied and the site opens in a new tab.
 2. Replace the example there with the copied code. Set a breakpoint on the line `sum += u[i];` by clicking beside its line number.
-3. Press **Debug** and start the program. It stops at the breakpoint.
+3. Press **Debug**. The program stops at the breakpoint.
 4. Continue from stop to stop, and watch `i` and `sum` in the list of local variables. The commands of the table above also work in its console.
 
 How many times does the loop stop, and what is `i` the last time? Then correct one character.
+
+> [!check]
+> [OnlineGDB's manual](https://docs.onlinegdb.com/IDE/) names every button: **Step Over** runs a line without entering functions, **Step Into** enters them, **Step Out** leaves. You can check the answer without a debugger too: add `printf("%d ", i);` to the loop and press Run.
 
 ## Catch NaN where it starts
 

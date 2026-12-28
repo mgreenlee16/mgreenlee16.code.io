@@ -35,6 +35,11 @@ window.SEARCH.forEach(s => ok(fs.existsSync(path.join(R, s.u.split("#")[0])), "s
 // Exercises with a rule about the source: the solution follows it and the starting code does not.
 { const { parse } = require("../src/md.js"); let k = 0; for (const t of require("../src/tracks.js")) for (const l of t.lessons) { const id = t.id + "/" + l; parse(fs.readFileSync(path.join(R, "content", id + ".md"), "utf8"), { root: "", lesson: id, outputs: {} }).challenges.forEach(c => (c.need || []).forEach(([re, , not]) => { k++; ok(new RegExp(re).test(c.solution) !== !!not, c.id + ": solution breaks its rule"); ok(new RegExp(re).test(c.start) === !!not, c.id + ": start already follows the rule"); })); } ok(k >= 2, "source rules"); }
 
+// Lessons on software that was not run here (front matter "verify: docs"): every section says how to check it, with a link or a run.
+{ let k = 0; for (const t of require("../src/tracks.js")) for (const l of t.lessons) { const id = t.id + "/" + l, md = fs.readFileSync(path.join(R, "content", id + ".md"), "utf8"); if (!md.split("\n---\n")[0].includes("\nverify: docs")) { ok(!/not (?:been )?run (?:for this lesson|for this website)|follows? the (?:public )?documentation\b/i.test(md), id + ": says it was not run, but is not marked verify: docs"); continue; } k++;
+    const bare = md.replace(/```[\s\S]*?```/g, m => m.replace(/^## /gm, "")); bare.split(/^## /m).slice(1).forEach(s => { const h = s.split("\n")[0]; if (h === "Check yourself") return; const box = (s.match(/^> \[!check\]\n(?:>.*\n?)+/m) || [""])[0]; ok(box, `${id}: "${h}" has no check box`); ok(!box || /\]\((?:https:|@|\/)/.test(box) || /run|install|download|compare|change|with \$/i.test(box), `${id}: "${h}" check box gives neither a link nor something to do`); }); }
+  ok(k >= 13, "lessons marked verify: docs: " + k); }
+
 // Data pages.
 const cards = require("../content/cards.js"), atlas = require("../content/atlas.js"); Object.entries(cards).forEach(([k, d]) => { ok(d.length >= 10, "deck " + k); d.forEach(c => ok(c.length === 2 && c[0] && c[1], "card " + c)); });
 ok(new Set(atlas.map(a => a.name)).size === atlas.length, "atlas names"); atlas.forEach(a => ok(["open", "free", "commercial", "restricted"].includes(a.lic) && a.cat && a.note && (!a.url || /^https:\/\//.test(a.url)), "atlas " + a.name));

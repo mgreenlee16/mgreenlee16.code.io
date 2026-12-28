@@ -34,7 +34,7 @@ function makeMarked(ctx) {
     blockquote(t) {
       const m = /^\[!(\w+)\]\s*/.exec(t.text);
       if (!m) return `<blockquote>${this.parser.parse(t.tokens)}</blockquote>`;
-      const name = { key: "Key idea", warn: "Watch out", tip: "Tip", aero: "In aerospace", lab: "Try it", purdue: "At Purdue" }[m[1]];
+      const name = { key: "Key idea", warn: "Watch out", tip: "Tip", aero: "In aerospace", lab: "Try it", purdue: "At Purdue", check: "Check it yourself" }[m[1]];
       if (!name) throw new Error("unknown callout " + m[1]);
       return `<aside class="note ${m[1]}"><b class="nt">${name}</b>${ctx.block(t.text.slice(m[0].length))}</aside>\n`;
     },

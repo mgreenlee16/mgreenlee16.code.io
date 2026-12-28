@@ -38,7 +38,7 @@ A CAD model for manufacture is not a CAD model for CFD. Remove bolts, small gaps
 |---|---|---|
 | STEP (`.step`) | exact surfaces, units | exchange, meshing |
 | IGES (`.igs`) | surfaces | old. Gaps are common |
-| Parasolid (`.x_t`) | exact solids | NX, SolidWorks, Ansys |
+| Parasolid (`.x_t`) | exact solids | exchange between CAD programs that use this kernel |
 | STL | triangles only | 3-D printing, snappyHexMesh |
 | DXF | 2-D curves | laser and water jet |
 
@@ -69,21 +69,29 @@ np.savetxt("naca2412.dat", c, fmt="%9.6f", header="NACA 2412", comments="")
 plt.plot(*c.T); plt.axis("equal"); plt.show()
 ```
 
-In SolidWorks: Insert, Curve, Curve Through XYZ Points (three columns). In OpenVSP and XFOIL, load the `.dat`.
+In SolidWorks: Insert, Curve, Curve Through XYZ Points (three columns). XFOIL loads the `.dat` directly.
 
-A part in CadQuery (from its documentation, not run here):
+A part in **CadQuery** (`pip install cadquery`):
 
 ```python file=cone.py
-import cadquery as cq
-L, half, r_nose = 400.0, 7.0, 0.1                        # mm, degrees
 import math
+import cadquery as cq
+L, half = 400.0, 7.0                                     # mm, degrees
 R = L*math.tan(math.radians(half))
 cone = cq.Workplane("XY").polyline([(0, 0), (L, 0), (L, R)]).close().revolve(360, (0, 0, 0), (1, 0, 0))
 for i in range(1, 5):                                    # four holes for flush sensors
     x = 80.0*i
     cone = cone.cut(cq.Workplane("XZ", origin=(x, 0, 0)).workplane(offset=-2*R).circle(1.6).extrude(R*2))
 cq.exporters.export(cone, "cone.step")
+v = cone.val().Volume()
+print(f"volume {v:.0f} mm3, solid cone {math.pi*R**2*L/3:.0f} mm3")
 ```
+
+```text
+volume 1009617 mm3, solid cone 1010406 mm3
+```
+
+The holes take away 0.08%. Comparing a volume with a formula is a quick check of any CAD script.
 
 ## Drawings and tolerances
 

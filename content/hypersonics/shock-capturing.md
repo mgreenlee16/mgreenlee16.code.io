@@ -24,7 +24,7 @@ An error made at the shock is carried by the flow to the stagnation point, and f
 3. Move the outer boundary to just outside the shock, smooth it, and make a new mesh.
 4. Repeat once or twice.
 
-DPLR and LAURA do this automatically. In your own code it is one interpolation:
+NASA's DPLR has this built in: its [manual](https://ntrs.nasa.gov/citations/20110006930) describes the same steps under grid alignment. In your own code it is one interpolation:
 
 ```python run
 import numpy as np
@@ -45,7 +45,7 @@ print("shock ", shock.round(4)); print("new outer boundary", outer.round(4))
 A pressure sensor finds the shock: $\nu=\left|\frac{p_{i+1}-2p_i+p_{i-1}}{p_{i+1}+2p_i+p_{i-1}}\right|$. Common recipes:
 
 - **Hybrid Riemann solver**: HLLC everywhere, HLL or Rusanov on faces near shocks (also on the faces *parallel* to the flow there).
-- **Modified Steger–Warming** (DPLR, US3D): low dissipation at walls, original Steger–Warming at shocks.
+- **Modified Steger–Warming**, used in [DPLR](https://ntrs.nasa.gov/citations/20110006930): low dissipation at walls, original Steger–Warming at shocks.
 - **Entropy fix** (Roe): raise small eigenvalues, not in the wall-normal direction inside the boundary layer.
 
 ```python run

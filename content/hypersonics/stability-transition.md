@@ -28,7 +28,7 @@ $$N(f,x)=\int_{x_0}^{x}-\alpha_i(f,x')\,dx',\qquad\text{transition where }\max_f
 $N_{tr}$ is about 8 to 11 in quiet tunnels and flight, and 5 to 6 or so in conventional noisy tunnels.
 
 - **LST**: local eigenvalue problem, parallel flow.
-- **PSE**: parabolized stability equations. March downstream, with history and non-parallel effects. PSE-Chem, in the STABL suite, and LASTRAC do this.
+- **PSE**: parabolized stability equations. March downstream, with history and non-parallel effects. PSE-Chem and LASTRAC do this: see [the code landscape](@hypersonics/code-landscape).
 - **DNS, resolvent, input–output**: everything else, at a cost.
 
 ## A compressible LST solver

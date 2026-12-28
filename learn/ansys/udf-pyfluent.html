@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UDFs and PyFluent | Learn Code</title>
-<meta name="description" content="Extend Fluent in C and drive it from Python, with working patterns for profiles, sources and sweeps.">
+<meta name="description" content="Extend Fluent in C and drive it from Python, and check the names without a license.">
 <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../../assets/css/style.css">
@@ -14,32 +14,33 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="top-in"><a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 4C14 5 7 10 7 16s7 11 20 12" fill="none" stroke="#f7a81b" stroke-width="2.6" stroke-linecap="round"/><path d="M27 10c-7 .6-10.500 3-10.500 6s3.500 5.400 10.500 6z" fill="#dfe8f7"/></svg>Learn Code</a><button class="menu" type="button" aria-expanded="false">Menu</button><nav aria-label="Main"><details class="nm" name="nav"><summary>Languages</summary><div class="np"><div><b>Learn one</b><a href="../../lang/python.html">Python</a><a href="../../lang/matlab.html">MATLAB</a><a href="../../lang/c.html">C</a><a href="../../lang/cpp.html">C++</a><a href="../../lang/fortran.html">Fortran</a><a href="../../lang/julia.html">Julia</a><a href="../../lang/rust.html">Rust</a><a href="../../learn/languages/web.html">JavaScript, SQL and more</a></div><div><b>Between languages</b><a href="../../compare.html">Compare two languages<small>The same code side by side</small></a><a href="../../compare.html#topics">Find a topic in each<small>Arrays, files, errors and more</small></a><a href="../../learn/languages/choosing.html">Which one to learn<small>By job and by course</small></a></div></div></details><details class="nm" name="nav" data-here><summary>Simulation</summary><div class="np"><div><b>CFD</b><a href="../../lessons.html#cfd">CFD theory</a><a href="../../lessons.html#hypersonics">Hypersonic CFD</a><a href="../../lessons.html#openfoam">OpenFOAM</a><a href="../../lessons.html#su2">SU2</a><a href="../../lessons.html#ansys" aria-current="page">Ansys and commercial CFD</a></div><div><b>Structures and control</b><a href="../../lessons.html#fea">Finite elements</a><a href="../../lessons.html#gnc">GNC and Simulink</a></div></div></details><details class="nm" name="nav"><summary>Skills</summary><div class="np"><div><b>Computing</b><a href="../../lessons.html#foundations">Shell, Git and compilers</a><a href="../../lessons.html#numerics">Numerical methods</a><a href="../../lessons.html#hpc">Parallel computing</a></div><div><b>Engineering</b><a href="../../lessons.html#design">Geometry, meshing, design</a><a href="../../lessons.html#data">Data and machine learning</a><a href="../../lessons.html#practice">Papers, codes and career</a></div></div></details><details class="nm" name="nav"><summary>Practice</summary><div class="np"><div><b>Test yourself</b><a href="../../practice.html">Questions<small>Mostly written answers</small></a><a href="../../practice.html#exercises">Coding exercises<small>Whole functions, checked</small></a><a href="../../cards.html">Flashcards<small>Commands and syntax</small></a></div><div><b>Try things</b><a href="../../playground.html">Playground<small>Write and run any code</small></a><a href="../../labs.html">Interactive labs<small>Simulations in the page</small></a></div></div></details><details class="nm" name="nav"><summary>Guide</summary><div class="np"><div><b>Find your way</b><a href="../../lessons.html">All lessons</a><a href="../../plans.html">Study plans</a><a href="../../atlas.html">Tool atlas</a><a href="../../about.html">About this site</a></div></div></details></nav><div class="tools"><button type="button" data-find aria-label="Search">Search</button><details class="nm disp" name="nav"><summary>Display</summary><div class="np"><div><b>Text size</b><span class="two"><button type="button" data-size="-1">Smaller</button><button type="button" data-size="1">Larger</button></span><b>Colors</b><button type="button" data-theme-toggle>Light or dark</button></div></div></details></div></div></header>
 <main id="main" class="wide">
-<div class="lay"><details class="rail"><summary>Ansys and commercial CFD: all 6 lessons</summary><ol><li><a href="../../learn/ansys/workbench.html" data-id="ansys/workbench">Ansys Workbench</a></li><li><a href="../../learn/ansys/geometry-meshing.html" data-id="ansys/geometry-meshing">Geometry and meshing in Ansys</a></li><li><a href="../../learn/ansys/fluent-setup.html" data-id="ansys/fluent-setup">Running Fluent</a></li><li><a href="../../learn/ansys/fluent-highspeed.html" data-id="ansys/fluent-highspeed">Fluent for supersonic and hypersonic flow</a></li><li><a href="../../learn/ansys/udf-pyfluent.html" data-id="ansys/udf-pyfluent" aria-current="page">UDFs and PyFluent</a></li><li><a href="../../learn/ansys/other-commercial.html" data-id="ansys/other-commercial">STAR-CCM+, COMSOL, CFX and others</a></li></ol></details><article class="prose" data-lesson="ansys/udf-pyfluent">
+<div class="lay"><details class="rail"><summary>Ansys and commercial CFD: all 6 lessons</summary><ol><li><a href="../../learn/ansys/workbench.html" data-id="ansys/workbench">Ansys Workbench</a></li><li><a href="../../learn/ansys/geometry-meshing.html" data-id="ansys/geometry-meshing">Geometry and meshing in Ansys</a></li><li><a href="../../learn/ansys/fluent-setup.html" data-id="ansys/fluent-setup">Running Fluent</a></li><li><a href="../../learn/ansys/fluent-highspeed.html" data-id="ansys/fluent-highspeed">Fluent for supersonic and hypersonic flow</a></li><li><a href="../../learn/ansys/udf-pyfluent.html" data-id="ansys/udf-pyfluent" aria-current="page">UDFs and PyFluent</a></li><li><a href="../../learn/ansys/other-commercial.html" data-id="ansys/other-commercial">STAR-CCM+ and moving between codes</a></li></ol></details><article class="prose" data-lesson="ansys/udf-pyfluent">
 <p class="crumb"><a href="../../lessons.html#g-simulation">Simulation</a> / <a href="../../lessons.html#ansys">Ansys and commercial CFD</a> / Lesson 5 of 6</p>
 <h1>UDFs and PyFluent</h1>
-<p class="lead">Extend Fluent in C and drive it from Python, with working patterns for profiles, sources and sweeps.</p>
-<p class="meta">About 45 minutes, 5 questions, 1 coding exercise<span id="lprog"></span></p>
+<p class="lead">Extend Fluent in C and drive it from Python, and check the names without a license.</p>
+<p class="meta">About 50 minutes, 8 questions, 1 coding exercise<span id="lprog"></span></p>
 
-<aside class="note warn"><b class="nt">Watch out</b><p>Ansys products are licensed and were not run for this site. Menus, commands and code follow Ansys documentation, and names change between releases. Check them in your version.</p>
+<aside class="note warn"><b class="nt">Watch out</b><p>Fluent was not run here. The macros follow Ansys&#39; customization manual. The setting names in the Python script were checked against the lists inside PyFluent, and you can repeat that check on your own computer without a license.</p>
 </aside>
 <h2 id="user-defined-functions">User-defined functions</h2>
-<p>A UDF is C code with macros from <code>udf.h</code>. You use it for profiles, sources, properties, and motion.</p>
+<p>A <strong>UDF</strong> is a C function that Fluent calls. It starts with <code>#include &quot;udf.h&quot;</code> and a <code>DEFINE_</code> macro that says when it is called.</p>
 <div class="code"><div class="cb"><span class="lt" data-l="c">profile.c</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;udf.h&quot;</span></span>
 
 <span class="hljs-meta">#<span class="hljs-keyword">define</span> UMAX <span class="hljs-number">30.0</span></span>
 <span class="hljs-meta">#<span class="hljs-keyword">define</span> HEIGHT <span class="hljs-number">0.1</span></span>
 
 <span class="hljs-comment">/* parabolic inlet velocity */</span>
-DEFINE_PROFILE(inlet_u, thread, index)
+DEFINE_PROFILE(inlet_u, thread, position)
 {
     real x[ND_ND];
+    real y;
     <span class="hljs-type">face_t</span> f;
 
     begin_f_loop(f, thread)
     {
         F_CENTROID(x, f, thread);
-        real y = x[<span class="hljs-number">1</span>]/HEIGHT;
-        F_PROFILE(f, thread, index) = <span class="hljs-number">4.0</span>*UMAX*y*(<span class="hljs-number">1.0</span> - y);
+        y = x[<span class="hljs-number">1</span>]/HEIGHT;
+        F_PROFILE(f, thread, position) = <span class="hljs-number">4.0</span>*UMAX*y*(<span class="hljs-number">1.0</span> - y);
     }
     end_f_loop(f, thread)
 }
@@ -48,30 +49,40 @@ DEFINE_PROFILE(inlet_u, thread, index)
 DEFINE_SOURCE(cooling, c, t, dS, eqn)
 {
     real h = <span class="hljs-number">500.0</span>, T0 = <span class="hljs-number">300.0</span>;
-    dS[eqn] = -h;                       <span class="hljs-comment">/* derivative: keeps the solver stable */</span>
+    dS[eqn] = -h;                       <span class="hljs-comment">/* derivative with respect to T */</span>
     <span class="hljs-keyword">return</span> -h*(C_T(c, t) - T0);
-}
-
-<span class="hljs-comment">/* radiation-equilibrium wall temperature */</span>
-DEFINE_PROFILE(wall_T, thread, index)
-{
-    <span class="hljs-type">face_t</span> f;
-    begin_f_loop(f, thread)
-    {
-        real q = -BOUNDARY_HEAT_FLUX(f, thread)/F_AREA_CACHE(f, thread);
-        real old = F_T(f, thread);
-        real eq = <span class="hljs-built_in">pow</span>(MAX(q, <span class="hljs-number">1.0</span>)/(<span class="hljs-number">0.85</span>*<span class="hljs-number">5.67e-8</span>), <span class="hljs-number">0.25</span>);
-        F_PROFILE(f, thread, index) = <span class="hljs-number">0.9</span>*old + <span class="hljs-number">0.1</span>*eq;     <span class="hljs-comment">/* under-relax */</span>
-    }
-    end_f_loop(f, thread)
 }</code></pre></div>
-<aside class="note warn"><b class="nt">Watch out</b><p>The last function shows the idea, not checked macros: names for heat flux and face area depend on the version. Look them up in the <em>Fluent Customization Manual</em> of your release. For simple cases, Fluent&#39;s built-in external radiation condition does the same without code.</p>
+<div class="tw"><table><thead><tr><th>Part</th><th>Is</th></tr></thead><tbody><tr><td><code>thread</code></td><td>the group of faces or cells Fluent hands to you</td></tr><tr><td><code>begin_f_loop … end_f_loop</code></td><td>a loop over the faces of that group</td></tr><tr><td><code>F_CENTROID(x, f, thread)</code></td><td>writes the face center into <code>x</code></td></tr><tr><td><code>F_PROFILE(f, thread, position)</code></td><td>the value to set</td></tr><tr><td><code>C_T</code>, <code>C_P</code>, <code>C_R</code>, <code>C_U</code>, <code>C_V</code>, <code>C_W</code></td><td>temperature, pressure, density and velocity in a cell</td></tr><tr><td><code>F_T(f, t)</code>, <code>C_CENTROID(x, c, t)</code>, <code>C_VOLUME(c, t)</code></td><td>face temperature, cell center, cell volume</td></tr><tr><td><code>dS[eqn]</code></td><td>the derivative of your source, which helps the solver converge</td></tr></tbody></table></div>
+<aside class="note check"><b class="nt">Check it yourself</b><p><a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_udf/flu_udf_StepByStepExample.html" rel="noopener">Step-by-step example</a> builds a profile like this one. <a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_udf/flu_udf_DataAccessMacros.html" rel="noopener">Data access macros</a>, <a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_udf/flu_udf_ModelSpecificDEFINE.html" rel="noopener">DEFINE_SOURCE and others</a>, <a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/flu_udf/flu_udf_DetailedExampleUDFs.html" rel="noopener">more examples</a>.</p>
 </aside>
-<div class="tw"><table><thead><tr><th>Macro</th><th>Gives</th></tr></thead><tbody><tr><td><code>C_T(c,t)</code>, <code>C_P</code>, <code>C_R</code>, <code>C_U</code></td><td>temperature, pressure, density, velocity in a cell</td></tr><tr><td><code>C_CENTROID(x,c,t)</code>, <code>C_VOLUME(c,t)</code></td><td>position, volume</td></tr><tr><td><code>F_T(f,t)</code>, <code>F_AREA(A,f,t)</code></td><td>face temperature, area vector</td></tr><tr><td><code>CURRENT_TIME</code>, <code>N_ITER</code></td><td>time, iteration</td></tr><tr><td><code>DEFINE_PROPERTY</code>, <code>DEFINE_ADJUST</code>, <code>DEFINE_ON_DEMAND</code>, <code>DEFINE_CG_MOTION</code></td><td>other kinds of hook</td></tr></tbody></table></div>
-<p><strong>Interpreted</strong> UDFs need no compiler and are slow. <strong>Compiled</strong> ones need Visual Studio (Windows) or gcc (Linux), are fast, and allow all of C. In parallel, sum over processes with <code>PRF_GRSUM1</code> and guard host-only code with <code>#if !RP_NODE</code>.</p>
-<p>Many simple cases no longer need C: <strong>named expressions</strong> such as <code>4*30[m/s]*(y/0.1[m])*(1-y/0.1[m])</code> can be typed into the field.</p>
+<h2 id="interpreted-compiled-parallel">Interpreted, compiled, parallel</h2>
+<ul>
+<li><strong>Interpreted</strong>: Fluent reads the C file directly. No compiler, but slower, and not all of C works.</li>
+<li><strong>Compiled</strong>: a compiler builds a library first. On Windows, Fluent uses Visual Studio or a Clang compiler that comes with it. On Linux it uses the system&#39;s C compiler.</li>
+</ul>
+<p>In a parallel run, a <strong>host</strong> process talks to you and <strong>node</strong> processes own the cells. So:</p>
+<div class="code"><div class="cb"><span class="lt" data-l="c">C</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-meta">#<span class="hljs-keyword">if</span> !RP_HOST</span>
+    <span class="hljs-comment">/* runs on the nodes, and in serial: loops over cells and faces */</span>
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> !RP_NODE</span>
+    <span class="hljs-comment">/* runs on the host, and in serial: messages and files */</span>
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+total = PRF_GRSUM1(total);      <span class="hljs-comment">/* sum over all nodes */</span></code></pre></div>
+<p>Do not call global sums such as <code>PRF_GRSUM1</code> inside <code>DEFINE_SOURCE</code> or <code>DEFINE_PROPERTY</code>: these are called once for each cell, and the processes do not reach the call the same number of times.</p>
+<aside class="note check"><b class="nt">Check it yourself</b><p><a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_udf/flu_udf_InterpretingandCompilingUDFs.html" rel="noopener">Interpreting and compiling</a> and <a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v251/en/flu_udf/flu_udf_sec_using_udfs_parallel.html" rel="noopener">UDFs in parallel</a>.</p>
+</aside>
+<h2 id="often-you-need-no-c-at-all">Often you need no C at all</h2>
+<p><strong>Named expressions</strong> can be typed straight into a field. The profile above becomes:</p>
+<div class="code plain"><pre><code>4*30 [m/s]*(y/0.1 [m])*(1 - y/0.1 [m])</code></pre></div>
+<ul>
+<li>A number takes its unit in square brackets: <code>0.2 [m/s]</code>.</li>
+<li>Fluent checks dimensions: it accepts <code>1 [atm] + 200 [Pa]</code>, and flags <code>1 [cm] + TotalPressure</code>.</li>
+<li>A power is <code>**</code>, as in Python.</li>
+</ul>
+<aside class="note check"><b class="nt">Check it yourself</b><p><a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_ug/flu_ug_expressions_intro.html" rel="noopener">Expressions</a> and <a href="https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_ug/flu_ug_expressions_examples.html" rel="noopener">examples</a>, including a parabolic inlet.</p>
+</aside>
 <h2 id="pyfluent">PyFluent</h2>
-<div class="code"><div class="cb"><span class="lt" data-l="bash">Shell</span><button class="cp" type="button">Copy</button></div><pre><code>pip install ansys-fluent-core</code></pre></div>
+<p>PyFluent is Ansys&#39; open Python package. It starts Fluent and changes its settings by name. This script calculates a polar:</p>
 <div class="code"><div class="cb"><span class="lt" data-l="python">polar.py</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">import</span> csv
 <span class="hljs-keyword">import</span> math
 <span class="hljs-keyword">import</span> ansys.fluent.core <span class="hljs-keyword">as</span> pyfluent
@@ -87,25 +98,62 @@ rows = []
     ff = setup.<span class="hljs-property">boundary_conditions</span>.<span class="hljs-property">pressure_far_fiel</span>d[<span class="hljs-string">&quot;farfield&quot;</span>]
     ff.<span class="hljs-property">momentum</span>.<span class="hljs-property">flow_directio</span>n[<span class="hljs-number">0</span>].<span class="hljs-property">value</span> = math.<span class="hljs-title function_ invoke__">cos</span>(a)
     ff.<span class="hljs-property">momentum</span>.<span class="hljs-property">flow_directio</span>n[<span class="hljs-number">1</span>].<span class="hljs-property">value</span> = math.<span class="hljs-title function_ invoke__">sin</span>(a)
-    <span class="hljs-keyword">for</span> name, vec <span class="hljs-keyword">in</span> ((<span class="hljs-string">&quot;cd&quot;</span>, (math.<span class="hljs-title function_ invoke__">cos</span>(a), math.<span class="hljs-title function_ invoke__">sin</span>(a), <span class="hljs-number">0</span>)), (<span class="hljs-string">&quot;cl&quot;</span>, (-math.<span class="hljs-title function_ invoke__">sin</span>(a), math.<span class="hljs-title function_ invoke__">cos</span>(a), <span class="hljs-number">0</span>))):
-        rep = solution.<span class="hljs-title function_ invoke__">report_definitions</span>
-        (rep.<span class="hljs-property">drag</span> <span class="hljs-keyword">if</span> name == <span class="hljs-string">&quot;cd&quot;</span> <span class="hljs-keyword">else</span> rep.<span class="hljs-property">lift</span>)[name].<span class="hljs-property">force_vector</span> = vec
+    solution.<span class="hljs-property">report_definitions</span>.<span class="hljs-property">dra</span>g[<span class="hljs-string">&quot;cd&quot;</span>].<span class="hljs-property">force_vector</span> = (math.<span class="hljs-title function_ invoke__">cos</span>(a), math.<span class="hljs-title function_ invoke__">sin</span>(a), <span class="hljs-number">0</span>)
+    solution.<span class="hljs-property">report_definitions</span>.<span class="hljs-property">lif</span>t[<span class="hljs-string">&quot;cl&quot;</span>].<span class="hljs-property">force_vector</span> = (-math.<span class="hljs-title function_ invoke__">sin</span>(a), math.<span class="hljs-title function_ invoke__">cos</span>(a), <span class="hljs-number">0</span>)
     solution.<span class="hljs-property">initialization</span>.<span class="hljs-title function_ invoke__">hybrid_initialize</span>()
     solution.<span class="hljs-property">run_calculation</span>.<span class="hljs-title function_ invoke__">iterate</span>(iter_count=<span class="hljs-number">800</span>)
-    out = solution.<span class="hljs-property">report_definitions</span>.<span class="hljs-title function_ invoke__">compute</span>(report_defs=[<span class="hljs-string">&quot;cd&quot;</span>, <span class="hljs-string">&quot;cl&quot;</span>])
-    rows.<span class="hljs-title function_ invoke__">append</span>((alpha, out))
+    rows.<span class="hljs-title function_ invoke__">append</span>((alpha, solution.<span class="hljs-property">report_definitions</span>.<span class="hljs-title function_ invoke__">compute</span>(report_defs=[<span class="hljs-string">&quot;cd&quot;</span>, <span class="hljs-string">&quot;cl&quot;</span>])))
 
 <span class="hljs-keyword">with</span> <span class="hljs-built_in">open</span>(<span class="hljs-string">&quot;polar.csv&quot;</span>, <span class="hljs-string">&quot;w&quot;</span>, newline=<span class="hljs-string">&quot;&quot;</span>) <span class="hljs-keyword">as</span> f:
     csv.<span class="hljs-title function_ invoke__">writer</span>(f).<span class="hljs-title function_ invoke__">writerows</span>(rows)
 solver.<span class="hljs-title function_ invoke__">exit</span>()</code></pre></div>
-<p>The names in <code>solver.settings</code> follow the tree on the left of the window. When unsure, print <code>ff.get_state()</code> or use tab completion. File &gt; Write &gt; Start Journal can record Python in recent versions.</p>
-<p>The same family: <strong>PyMAPDL</strong> and <strong>PyMechanical</strong> (structures), <strong>PyDPF</strong> (reading results), <strong>PyAnsys Geometry</strong>.</p>
-<h2 id="rules">Rules</h2>
-<ul>
-<li>Get one case right by hand first. Then script.</li>
-<li>Save case and data with the angle in the name, and log the version.</li>
-<li>Do not start 20 sessions: each takes licenses.</li>
-</ul>
+<p>It expects a case with a farfield zone named <code>farfield</code> and two report definitions named <code>cd</code> and <code>cl</code>. When a name is unclear, print the state of an object: <code>print(ff.get_state())</code>.</p>
+<aside class="note check"><b class="nt">Check it yourself</b><p><a href="https://fluent.docs.pyansys.com/version/stable/index.html" rel="noopener">PyFluent documentation</a>, and the check below.</p>
+</aside>
+<h2 id="check-the-names-without-a-license">Check the names without a license</h2>
+<p>PyFluent carries a list of all settings for each Fluent release. That list installs from PyPI and needs no Fluent:</p>
+<div class="code"><div class="cb"><span class="lt" data-l="bash">Shell</span><button class="cp" type="button">Copy</button></div><pre><code>pip install ansys-fluent-core
+python names.py</code></pre></div>
+<div class="code"><div class="cb"><span class="lt" data-l="python">names.py</span><button class="cp" type="button">Copy</button></div><pre><code><span class="hljs-keyword">from</span> importlib <span class="hljs-keyword">import</span> import_module
+
+PATHS = <span class="hljs-string">&quot;&quot;&quot;setup/boundary_conditions/pressure_far_field/[]/momentum/flow_direction
+setup/boundary_conditions/pressure_far_field/[]/momentum/mach_number
+setup/models/viscous/model
+setup/models/turbulence
+solution/report_definitions/drag/[]/force_vector
+solution/initialization/hybrid_initialize
+solution/run_calculation/iterate&quot;&quot;&quot;</span>.<span class="hljs-title function_ invoke__">split</span>()
+
+<span class="hljs-keyword">for</span> version <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;v251&quot;</span>, <span class="hljs-string">&quot;v271&quot;</span>):                      <span class="hljs-comment"># 2025 R1 and 2027 R1</span>
+    root = import_module(<span class="hljs-string">f&quot;ansys.fluent.core.generated.<span class="hljs-subst">{version}</span>.solver.settings&quot;</span>).<span class="hljs-property">root</span>
+    <span class="hljs-keyword">for</span> path <span class="hljs-keyword">in</span> PATHS:
+        node = root
+        <span class="hljs-keyword">for</span> name <span class="hljs-keyword">in</span> path.<span class="hljs-title function_ invoke__">split</span>(<span class="hljs-string">&quot;/&quot;</span>):
+            <span class="hljs-keyword">if</span> name == <span class="hljs-string">&quot;[]&quot;</span>:
+                node = <span class="hljs-built_in">getattr</span>(node, <span class="hljs-string">&quot;child_object_type&quot;</span>, <span class="hljs-literal">None</span>)     <span class="hljs-comment"># a named list</span>
+            <span class="hljs-keyword">else</span>:
+                node = (<span class="hljs-built_in">getattr</span>(node, <span class="hljs-string">&quot;_child_classes&quot;</span>, <span class="hljs-literal">None</span>) <span class="hljs-keyword">or</span> {}).<span class="hljs-title function_ invoke__">get</span>(name)
+            <span class="hljs-keyword">if</span> node <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:
+                <span class="hljs-keyword">break</span>
+        <span class="hljs-built_in">print</span>(version, <span class="hljs-string">&quot;ok     &quot;</span> <span class="hljs-keyword">if</span> node <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;MISSING&quot;</span>, path)</code></pre></div>
+<p>What it printed for this lesson, with version 0.45.1 of the package:</p>
+<div class="code plain"><pre><code>v251 ok      setup/boundary_conditions/pressure_far_field/[]/momentum/flow_direction
+v251 ok      setup/boundary_conditions/pressure_far_field/[]/momentum/mach_number
+v251 ok      setup/models/viscous/model
+v251 MISSING setup/models/turbulence
+v251 ok      solution/report_definitions/drag/[]/force_vector
+v251 ok      solution/initialization/hybrid_initialize
+v251 ok      solution/run_calculation/iterate
+v271 ok      setup/boundary_conditions/pressure_far_field/[]/momentum/flow_direction
+v271 ok      setup/boundary_conditions/pressure_far_field/[]/momentum/mach_number
+v271 MISSING setup/models/viscous/model
+v271 ok      setup/models/turbulence
+v271 ok      solution/report_definitions/drag/[]/force_vector
+v271 ok      solution/initialization/hybrid_initialize
+v271 ok      solution/run_calculation/iterate</code></pre></div>
+<p>So the polar script fits both releases, but a script that sets the turbulence model must know which release it talks to. The check proves that a name exists. It does not prove that the physics is set up well.</p>
+<aside class="note check"><b class="nt">Check it yourself</b><p>Run it. Then add a path with a spelling mistake and see it reported as missing.</p>
+</aside>
 <div class="chal" data-c="ansys/udf-pyfluent!parabolic-profile" data-lang="c"><h3 id="parabolic-profile">Exercise: Parabolic profile</h3><p>Test the formula outside Fluent first. Write <code>inlet_u(y)</code> for a channel of height 0.1 m and a top speed of 30 m/s, returning 0 outside the channel.</p>
 <div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-type">double</span> <span class="hljs-title function_">inlet_u</span><span class="hljs-params">(<span class="hljs-type">double</span> y)</span>
 {
@@ -118,14 +166,17 @@ solver.<span class="hljs-title function_ invoke__">exit</span>()</code></pre></d
 <div class="q" data-q="ansys/udf-pyfluent#bea3a"></div>
 <div class="q" data-q="ansys/udf-pyfluent#ffb86"></div>
 <div class="q" data-q="ansys/udf-pyfluent#4ecde"></div>
+<div class="q" data-q="ansys/udf-pyfluent#016be"></div>
+<div class="q" data-q="ansys/udf-pyfluent#8c94e"></div>
 <div class="q" data-q="ansys/udf-pyfluent#a0b17"></div>
-<div class="q" data-q="ansys/udf-pyfluent#3f88f"></div>
+<div class="q" data-q="ansys/udf-pyfluent#34b70"></div>
+<div class="q" data-q="ansys/udf-pyfluent#fb6de"></div>
 
 <section class="done"><h2 id="finish">Finish this lesson</h2><p id="donemsg">Answer every question correctly and this lesson lights up on the home-page mesh. You can also mark it done yourself.</p><button class="btn" id="markdone" type="button">Mark as done</button></section>
-<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/ansys/fluent-highspeed.html"><span>Previous</span>Fluent for supersonic and hypersonic flow</a><a class="next" href="../../learn/ansys/other-commercial.html"><span>Next lesson</span>STAR-CCM+, COMSOL, CFX and others</a></nav>
+<nav class="pn" aria-label="Lessons"><a class="prev" href="../../learn/ansys/fluent-highspeed.html"><span>Previous</span>Fluent for supersonic and hypersonic flow</a><a class="next" href="../../learn/ansys/other-commercial.html"><span>Next lesson</span>STAR-CCM+ and moving between codes</a></nav>
 </article>
-<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#user-defined-functions">User-defined functions</a></li><li><a href="#pyfluent">PyFluent</a></li><li><a href="#rules">Rules</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
-<script type="application/json" id="qdata">[{"id":"ansys/udf-pyfluent#bea3a","q":"Write the first line that every UDF file needs.","e":"It brings in the macros and Fluent&#39;s types.","t":["#include \"udf.h\""]},{"id":"ansys/udf-pyfluent#ffb86","q":"Which macro starts a UDF that sets a boundary profile? Write only its name.","e":"Sources use \u003ccode>DEFINE_SOURCE\u003c/code>.","t":["DEFINE_PROFILE"]},{"id":"ansys/udf-pyfluent#4ecde","q":"In a UDF, write the expression for the temperature of cell \u003ccode>c\u003c/code> in thread \u003ccode>t\u003c/code>.","e":"Face temperature is \u003ccode>F_T(f, t)\u003c/code>.","t":["C_T(c, t)","C_T(c,t)"]},{"id":"ansys/udf-pyfluent#a0b17","q":"Write the Python import line for PyFluent with the usual short name \u003ccode>pyfluent\u003c/code>.","e":"Install it with \u003ccode>pip install ansys-fluent-core\u003c/code>.","t":["import ansys.fluent.core as pyfluent"]},{"id":"ansys/udf-pyfluent#3f88f","q":"In the PyFluent script, why does the loop change the force vectors as well as the flow direction?","e":"","m":"Lift and drag are defined perpendicular and parallel to the freestream. When the flow direction turns with the angle of attack while the mesh stays fixed, the force directions must turn too. Otherwise you report normal and axial force and call them lift and drag.","r":["Lift and drag follow the freestream direction","Otherwise the numbers are normal and axial forces"]}]</script>
+<aside class="toc"><nav aria-label="On this page"><b>On this page</b><ol><li><a href="#user-defined-functions">User-defined functions</a></li><li><a href="#interpreted-compiled-parallel">Interpreted, compiled, parallel</a></li><li><a href="#often-you-need-no-c-at-all">Often you need no C at all</a></li><li><a href="#pyfluent">PyFluent</a></li><li><a href="#check-the-names-without-a-license">Check the names without a license</a></li><li><a href="#check-yourself">Check yourself</a></li></ol></nav></aside></div>
+<script type="application/json" id="qdata">[{"id":"ansys/udf-pyfluent#bea3a","q":"Write the first line that every UDF file needs.","e":"It brings in the macros and Fluent&#39;s types.","t":["#include \"udf.h\""]},{"id":"ansys/udf-pyfluent#ffb86","q":"Which macro starts a UDF that sets a boundary profile? Write only its name.","e":"Sources use \u003ccode>DEFINE_SOURCE\u003c/code>.","t":["DEFINE_PROFILE"]},{"id":"ansys/udf-pyfluent#4ecde","q":"In a UDF, write the expression for the temperature of cell \u003ccode>c\u003c/code> in thread \u003ccode>t\u003c/code>.","e":"Face temperature is \u003ccode>F_T(f, t)\u003c/code>.","t":["C_T(c, t)","C_T(c,t)"]},{"id":"ansys/udf-pyfluent#016be","q":"Write the preprocessor line that starts a block that runs on the nodes and in serial, but not on the host.","e":"\u003ccode>#if !RP_NODE\u003c/code> is the opposite: host and serial.","t":["#if !RP_HOST","#if ! RP_HOST"]},{"id":"ansys/udf-pyfluent#8c94e","q":"Write a speed of 12 meters per second as a Fluent expression.","e":"The unit goes in square brackets.","t":["12 [m/s]","12[m/s]","12.0 [m/s]"]},{"id":"ansys/udf-pyfluent#a0b17","q":"Write the Python import line for PyFluent with the usual short name \u003ccode>pyfluent\u003c/code>.","e":"Install it with \u003ccode>pip install ansys-fluent-core\u003c/code>.","t":["import ansys.fluent.core as pyfluent"]},{"id":"ansys/udf-pyfluent#34b70","q":"In PyFluent, write the line that runs 800 iterations on the object \u003ccode>solution\u003c/code>.","e":"The object is \u003ccode>solver.settings.solution\u003c/code>.","t":["solution.run_calculation.iterate(iter_count=800)"]},{"id":"ansys/udf-pyfluent#fb6de","q":"In the polar script, why does the loop change the force vectors as well as the flow direction?","e":"","m":"Lift and drag are defined perpendicular and parallel to the freestream. When the flow direction turns with the angle of attack while the mesh stays fixed, the force directions must turn too. Otherwise you report normal and axial force and call them lift and drag.","r":["Lift and drag follow the freestream direction","Otherwise the numbers are normal and axial forces"]}]</script>
 <script type="application/json" id="cdata">{"ansys/udf-pyfluent!parabolic-profile":{"lang":"c","start":"double inlet_u(double y)\n{\n    return 0.0;\n}","test":"#include \u003cstdio.h>\n#include \u003cmath.h>\nint main(void)\n{\n    double q = 0;\n    for (int i = 0; i \u003c 1000; i++) q += inlet_u((i + 0.5)*1e-4)*1e-4;\n    printf(\"%.3f %.3f %.3f\\n\", inlet_u(0.05), inlet_u(0.2), q/0.1);\n    return 0;\n}","expect":"30.000 0.000 20.000","out":1,"need":[]}}</script>
 </main>
 <footer class="foot"><div><p>Learn Code is a personal study site. Ansys, MATLAB, Simulink and other product names belong to their owners. <a href="../../about.html">About, sources and what was tested</a></p></div></footer>

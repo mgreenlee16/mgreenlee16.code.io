@@ -52,6 +52,31 @@ In finite elements: solve temperature first, then apply $\varepsilon_{th}=\alpha
 
 ## In CalculiX
 
+A nickel plate, 40 × 40 × 5 mm, starts at 293 K. Its top gets 400 kW/m² for 30 s and radiates. The bottom is held in place and insulated. This script writes the mesh and the sets:
+
+```python file=mesh.py
+# a plate 40 x 40 x 5 mm, heated on the top face, held at the bottom
+nx, ny, nz = 8, 8, 4
+X, Y, Z = 0.040, 0.040, 0.005
+node = lambda i, j, k: 1 + i + (nx + 1)*(j + (ny + 1)*k)
+elem = lambda i, j, k: 1 + i + nx*(j + ny*k)
+with open("mesh.inp", "w") as f:
+    f.write("*NODE, NSET=NALL\n")
+    for k in range(nz + 1):
+        for j in range(ny + 1):
+            for i in range(nx + 1):
+                f.write(f"{node(i, j, k)}, {X*i/nx:.6f}, {Y*j/ny:.6f}, {Z*k/nz:.6f}\n")
+    f.write("*ELEMENT, TYPE=C3D8, ELSET=EALL\n")
+    for k in range(nz):
+        for j in range(ny):
+            for i in range(nx):
+                a = [node(i, j, k), node(i+1, j, k), node(i+1, j+1, k), node(i, j+1, k)]
+                f.write(", ".join(map(str, [elem(i, j, k)] + a + [n + (nx+1)*(ny+1) for n in a])) + "\n")
+    f.write("*NSET, NSET=NFIX\n" + "".join(f"{node(i, j, 0)},\n" for j in range(ny+1) for i in range(nx+1)))
+    f.write("*NSET, NSET=NTOP\n" + "".join(f"{node(i, j, nz)},\n" for j in range(ny+1) for i in range(nx+1)))
+    f.write("*ELSET, ELSET=ETOP\n" + "".join(f"{elem(i, j, nz-1)},\n" for j in range(ny) for i in range(nx)))
+```
+
 ```inp file=heat.inp
 *INCLUDE, INPUT=mesh.inp
 *MATERIAL, NAME=INCONEL
@@ -76,9 +101,11 @@ NFIX, 1, 3
 *COUPLED TEMPERATURE-DISPLACEMENT
 0.1, 30.
 *DFLUX
-SHOT, S, 4.E5
+ETOP, S2, 4.E5
 *RADIATE
-SHOT, RCR, 293., 0.85
+ETOP, R2, 293., 0.85
+*NODE PRINT, NSET=NTOP
+NT
 *NODE FILE
 U, NT
 *EL FILE
@@ -86,7 +113,34 @@ S
 *END STEP
 ```
 
-This deck shows the keywords. Surface and set names must match your mesh, and it was not run for this lesson.
+```bash
+python mesh.py
+ccx heat
+```
+
+- `S2` and `R2` name **face 2** of each element in the set `ETOP`: a heat flux and radiation. For these bricks, face 2 is the top.
+- Radiation needs `*PHYSICAL CONSTANTS`, and temperatures in kelvin.
+
+CalculiX gave a top temperature of 972 to 973 K after 30 s. A separate one-dimensional calculation, which you can run, agrees:
+
+```python run file=plate1d.py
+import numpy as np
+from scipy.integrate import solve_ivp
+rho, cp, d, q, eps, sb, Ta = 8190.0, 435.0, 0.005, 4e5, 0.85, 5.670e-8, 293.0
+n = 50; dx = d/n
+k = lambda T: 11.4 + (T - 293)*(21.3 - 11.4)/(973 - 293)
+def rhs(t, T):
+    flux = np.zeros(n + 1)                              # upward positive, cell 0 at the bottom
+    flux[1:-1] = -k(0.5*(T[1:] + T[:-1]))*np.diff(T)/dx
+    top = T[-1] + (T[-1] - T[-2])/2
+    flux[-1] = -(q - eps*sb*(top**4 - Ta**4))
+    return -np.diff(flux)/(rho*cp*dx)
+T = solve_ivp(rhs, (0, 30), np.full(n, Ta), method="BDF", rtol=1e-7, atol=1e-5).y[:, -1]
+print(f"after 30 s: top {T[-1] + (T[-1] - T[-2])/2:.1f} K, bottom {T[0]:.1f} K")
+```
+
+> [!check]
+> Press Run, then run the deck with [CalculiX](@fea/calculix). With smaller time steps CalculiX gave 975 K. The keywords are in the [CalculiX manual](https://www.dhondt.de/).
 
 > [!aero]
 > A sharp hot leading edge conducts heat away from the stagnation point. Conductivity matters as much as temperature limit. Ultra-high-temperature ceramics (ZrB₂–SiC) conduct well for a ceramic. Their weakness is thermal shock: $R=\frac{\sigma_f(1-\nu)k}{E\alpha}$.

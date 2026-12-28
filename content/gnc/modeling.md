@@ -77,7 +77,7 @@ for name, th in (("hanging", 0.0), ("upright", np.pi)):
     print(name, "eigenvalues", np.linalg.eigvals(A).round(3))
 ```
 
-In MATLAB the same is `linearize` for Simulink models, or `jacobian` with symbolic math.
+In MATLAB, [`linmod`](https://www.mathworks.com/help/simulink/slref/linmod.html) linearizes a Simulink model, and [`jacobian`](https://www.mathworks.com/help/symbolic/sym.jacobian.html) differentiates symbolic equations.
 
 :::challenge python Step response numbers
 Write `step_info(t, y)` returning `(overshoot_percent, settling_time)`. Use the last value as the final value. Settling time is the first time after which `y` stays within 2% of it.

@@ -98,6 +98,7 @@ th{border-bottom:2px solid var(--soft)}
 .note .nt{display:block;margin-bottom:.15rem}
 .note p{margin:.35rem 0}.note :last-child{margin-bottom:0}
 .note.warn{background:var(--badbg)}.note.warn .nt{color:var(--bad)}
+.note.check{background:var(--goodbg)}.note.check .nt{color:var(--good)}
 .note.key{background:var(--navy);color:#e6ecf8}.note.key .nt{color:var(--amber)}.note.key a{color:#a9c9ff}.note.key code{background:#22345c;color:#fff}
 .note.aero .nt,.note.purdue .nt,.note.lab .nt,.note.tip .nt{color:var(--link)}
 /* code */

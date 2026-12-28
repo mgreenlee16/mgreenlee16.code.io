@@ -106,7 +106,7 @@ pend = <span class="hljs-keyword">lambda</span> x, u: np.<span class="hljs-title
     A, B = linearize(pend, [th, <span class="hljs-number">0</span>], [<span class="hljs-number">0</span>])
     <span class="hljs-built_in">print</span>(name, <span class="hljs-string">&quot;eigenvalues&quot;</span>, np.<span class="hljs-property">linalg</span>.<span class="hljs-title function_ invoke__">eigvals</span>(A).<span class="hljs-title function_ invoke__">round</span>(<span class="hljs-number">3</span>))</code></pre><div class="out"><pre>hanging eigenvalues [-0.05+4.429j -0.05-4.429j]
 upright eigenvalues [ 4.38+0.j -4.48+0.j]</pre></div></div>
-<p>In MATLAB the same is <code>linearize</code> for Simulink models, or <code>jacobian</code> with symbolic math.</p>
+<p>In MATLAB, <a href="https://www.mathworks.com/help/simulink/slref/linmod.html" rel="noopener"><code>linmod</code></a> linearizes a Simulink model, and <a href="https://www.mathworks.com/help/symbolic/sym.jacobian.html" rel="noopener"><code>jacobian</code></a> differentiates symbolic equations.</p>
 <div class="chal" data-c="gnc/modeling!step-response-numbers" data-lang="python"><h3 id="step-response-numbers">Exercise: Step response numbers</h3><p>Write <code>step_info(t, y)</code> returning <code>(overshoot_percent, settling_time)</code>. Use the last value as the final value. Settling time is the first time after which <code>y</code> stays within 2% of it.</p>
 <div class="ced"></div><details class="sol"><summary>Show a solution</summary><div class="code"><pre><code><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
 

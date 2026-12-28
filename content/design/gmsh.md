@@ -125,8 +125,6 @@ growth ratio 1.064, 24000 quads, worst scaled Jacobian 0.967
 
 Growth above 1.2 is too fast: use more cells or a larger first cell.
 
-Other meshers: **snappyHexMesh**, **cfMesh**, **Pointwise/Fidelity**, **GridPro**, **ICEM CFD**, **Salome**, **pyHyp**, **Netgen**, **TetGen**, **MMG** and **refine** (adaption).
-
 ## Check yourself
 
 ??? Write the Gmsh line that names curve 7 as physical curve `wall`.

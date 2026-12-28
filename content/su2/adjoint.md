@@ -38,7 +38,7 @@ print("largest difference", f"{abs(grad - fd).max():.0e}")
 | Program | `SU2_CFD` | `SU2_CFD_AD`, needs a build with autodiff |
 | Turbulence, all fluxes | limited | yes |
 
-Use the **discrete** adjoint. In a test for this lesson, the continuous adjoint on the transonic airfoil of [the first lesson](@su2/first-case) with default settings had a growing residual. The discrete one inherits the convergence of the flow solver. It needs the autodiff build, which these lessons did not have, so the commands below are from the documentation and not run here.
+Use the **discrete** adjoint. In a test for this lesson, the continuous adjoint on the transonic airfoil of [the first lesson](@su2/first-case) with default settings had a growing residual. The discrete one inherits the convergence of the flow solver. It needs the autodiff build, which these lessons did not have, so the commands below were not run here. They follow SU2's tutorials for an [inviscid](https://su2code.github.io/tutorials/Inviscid_2D_Unconstrained_NACA0012/) and a [turbulent airfoil](https://su2code.github.io/tutorials/Turbulent_2D_Constrained_RAE2822/), which show the expected drag at each step: repeat one of them first.
 
 ```bash
 SU2_CFD case.cfg                                  # flow

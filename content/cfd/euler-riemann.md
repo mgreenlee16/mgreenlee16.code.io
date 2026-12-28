@@ -44,7 +44,7 @@ Godunov's method solves this at every face. Practical codes use cheaper approxim
 | HLLC | adds the contact | sharp boundary layers | carbuncle at strong shocks |
 | Roe | linearized waves | very sharp | needs an entropy fix, can give negative density, carbuncle |
 | AUSM family | splits convection and pressure | good for heating, low diffusion | small pressure wiggles |
-| Steger–Warming, modified | flux splitting | DPLR, US3D | original form too diffusive at walls |
+| Steger–Warming, modified | flux splitting | used in [DPLR](https://ntrs.nasa.gov/citations/20110006930) for hypersonic flow | original form too diffusive at walls |
 
 ```python run
 import numpy as np
