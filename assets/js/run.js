@@ -81,9 +81,9 @@ const t=setInterval(()=>{const o=document.querySelector("#o .sagecell_sessionOut
   // ---------- open the code somewhere else ----------
   const copy = t => { const a = h("textarea", { style: "position:fixed;opacity:0", "aria-hidden": "true" }); a.value = t; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) { /* the async way below */ } a.remove(); if (!ok && navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {}); };
   const explorerURL = (lang, code, args) => { const c = REMOTE[lang], id = (ids[lang] || {}).id || c[1], o = { options: flagsOf(lang, args), libs: eigenOf(code).map(l => ({ name: l.id, ver: l.version })) }; if (id) o.id = id; const s = { sessions: [{ id: 1, language: c[0], source: code, compilers: id ? [o] : [], executors: id ? [{ compiler: o, stdin: "", arguments: "" }] : [] }] }; return `${CE}/clientstate/${encodeURIComponent(btoa(JSON.stringify(s).replace(/[\u007F-\uFFFF]/g, x => "\\u" + ("000" + x.charCodeAt(0).toString(16)).slice(-4))))}`; };
-  const PAGE = { c: "c_compiler", cpp: "c++_compiler", fortran: "fortran_compiler", rust: "rust_compiler" };
+  const PAGE = { c: "c_compiler", cpp: "c++_compiler", fortran: "fortran_compiler", rust: "rust_compiler", bash: "bash_shell" };
   function openIn(lang, code, args) {
-    const L = []; if (PAGE[lang]) L.push(["OnlineGDB", "Step through it with a debugger. The code is copied: paste it there, then press Debug.", () => GDB + PAGE[lang], 1]);
+    const L = []; if (PAGE[lang]) L.push(["OnlineGDB", lang === "bash" ? "Runs it in a browser terminal. The code is copied: paste it there, then press Run." : "Step through it with a debugger. The code is copied: paste it there, then press Debug.", () => GDB + PAGE[lang], 1]);
     if (REMOTE[lang]) L.push(["Compiler Explorer", "Opens with the code filled in, next to its assembly.", () => explorerURL(lang, code(), args ? args() : "")]);
     if (lang === "matlab") L.push(["Octave Online", "Opens and runs the code. Draws plots and has the control package.", () => octaveURL(code())], ["MATLAB Online", "The real MATLAB, with a MathWorks account. The code is copied: paste it there.", () => "https://matlab.mathworks.com/", 1]);
     if (!L.length) return null;
@@ -121,10 +121,10 @@ const t=setInterval(()=>{const o=document.querySelector("#o .sagecell_sessionOut
       const rb = h("button", { type: "button", class: "btn sm ghost" }, "Run"), cb = h("button", { type: "button", class: "btn sm" }, "Check my answer"), rs = h("button", { type: "button", class: "lnk" }, "Start over");
       rb.onclick = () => { vd.textContent = ""; go(rb, out, lang, get(), ""); };
       const paste = () => { const inp = h("textarea", { rows: 4, "aria-label": "Paste your program's output", placeholder: "Paste the output here" }), pb = h("button", { type: "button", class: "btn sm ghost" }, "Check this output"); pb.onclick = () => same(inp.value, d.expect) ? verdict(true, "Correct. The output matches.") : verdict(false, "Not yet: the output should be\n" + d.expect); return h("details", { class: "paste" }, h("summary", {}, "Ran it somewhere else? Paste the output"), h("div", { class: "row col" }, inp, pb)); };
-      const pd = lang === "matlab" && d.expect ? paste() : null;
+      const runs = can(lang), pd = (lang === "matlab" || !runs) && d.expect ? paste() : null; if (!runs) pd.open = true;
       cb.onclick = () => { vd.textContent = ""; if (pd && outside(get())) { pd.open = true; $("textarea", pd).focus(); verdict(false, "This code draws a plot or uses the control package, so it cannot be checked here. Press Run, then paste the output below."); return; } go(cb, out, lang, get() + (d.test ? "\n" + d.test : ""), "", (t, e) => { if (e) verdict(false, /Assertion/.test(e) ? "Not yet: a test failed. The last line above says which." : "Not yet: the program did not finish cleanly."); else if (d.test || same(t, d.expect)) verdict(true, "Correct. Every test passed."); else verdict(false, "Not yet: the output should be\n" + d.expect); }); };
       rs.onclick = () => { S.set(key, null); if (v) v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: d.start } }); vd.textContent = ""; };
-      box.append(ta, h("div", { class: "row" }, rb, cb, openIn(lang, get), rs), vd, out); if (pd) box.append(pd);
+      box.append(ta, h("div", { class: "row" }, runs ? [rb, cb] : null, openIn(lang, get), rs), vd, out); if (pd) box.append(pd);
     }
     const mk = async () => { v = await edit(ta, lang, start, () => { const r = $(".row .ghost", b); if (r) r.click(); }, s => S.set(key, s)); };
     if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); mk().catch(() => { ta.append(h("pre", {}, start)); }); } }, { rootMargin: "400px" }); io.observe(b); } else mk();
