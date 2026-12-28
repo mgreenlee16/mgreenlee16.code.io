@@ -3,6 +3,8 @@ title: Geometry and meshing in Ansys
 blurb: Clean geometry, named selections, inflation layers, and Fluent Meshing's watertight workflow.
 mins: 40
 ---
+> [!warn] Ansys products are licensed and were not run for this site. Menus, commands and code follow Ansys documentation, and names change between releases. Check them in your version.
+
 ## Clean first
 
 Most meshing trouble comes from CAD. In **SpaceClaim**:

@@ -3,6 +3,8 @@ title: Running Fluent
 blurb: Solver, models, boundary conditions, methods and monitors, by clicking and by journal.
 mins: 45
 ---
+> [!warn] Ansys products are licensed and were not run for this site. Menus, commands and code follow Ansys documentation, and names change between releases. Check them in your version.
+
 ## Start
 
 Choose 2D or 3D, **Double Precision** (always for thin wall cells and high speed), and the number of processes.

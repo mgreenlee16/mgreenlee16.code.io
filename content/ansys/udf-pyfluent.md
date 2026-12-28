@@ -3,6 +3,8 @@ title: UDFs and PyFluent
 blurb: Extend Fluent in C and drive it from Python, with working patterns for profiles, sources and sweeps.
 mins: 45
 ---
+> [!warn] Ansys products are licensed and were not run for this site. Menus, commands and code follow Ansys documentation, and names change between releases. Check them in your version.
+
 ## User-defined functions
 
 A UDF is C code with macros from `udf.h`. You use it for profiles, sources, properties, and motion.

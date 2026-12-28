@@ -3,6 +3,8 @@ title: Fluent for supersonic and hypersonic flow
 blurb: Density-based solver, start-up, wall heating, adaption and real-gas options.
 mins: 40
 ---
+> [!warn] Ansys products are licensed and were not run for this site. Menus, commands and code follow Ansys documentation, and names change between releases. Check them in your version.
+
 ## Setup
 
 - **Density-based, implicit, double precision.** Since about 2021, Fluent also has high-speed numerics options and a two-temperature model.
